@@ -88,6 +88,7 @@ describe("an open invitation", () => {
       seatKey: "secret",
       role: "guest",
       expiresAt,
+      hostName: "Mia",
     });
   });
 

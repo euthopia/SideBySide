@@ -21,11 +21,12 @@ interface LiveRoomProps {
   readonly session: LiveSession;
   readonly credentials: RoomCredentials;
   readonly invite: InviteDetails | null;
+  readonly hostName: string | null;
   readonly onReopen: () => void;
 }
 
 /** Follows one session from the door to the last save, and keeps what every stage shares. */
-export function LiveRoom({ session, credentials, invite, onReopen }: LiveRoomProps) {
+export function LiveRoom({ session, credentials, invite, hostName, onReopen }: LiveRoomProps) {
   const snapshot = useObservable(session);
   const { status } = snapshot;
   const seated = seatedRoom(snapshot);
@@ -58,6 +59,7 @@ export function LiveRoom({ session, credentials, invite, onReopen }: LiveRoomPro
         seated={seated}
         session={session}
         invitation={invitation}
+        hostName={hostName}
         booth={booth}
         prints={prints}
         onReopen={onReopen}

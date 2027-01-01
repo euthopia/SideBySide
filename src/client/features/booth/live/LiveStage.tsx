@@ -19,6 +19,7 @@ interface LiveStageProps {
   readonly seated: SeatedRoom | null;
   readonly session: LiveSession;
   readonly invitation: Invitation;
+  readonly hostName: string | null;
   readonly booth: BoothEquipment;
   readonly prints: StripPrints;
   readonly onReopen: () => void;
@@ -68,8 +69,9 @@ export function LiveStage(props: LiveStageProps) {
       />
     );
   }
-  if (status.kind === "knocking")
-    return <Doorstep camera={camera} onCancel={props.onCancelKnock} />;
+  if (status.kind === "knocking") {
+    return <Doorstep camera={camera} hostName={props.hostName} onCancel={props.onCancelKnock} />;
+  }
   return seated ? <SeatedStage {...props} seated={seated} /> : <Screen title="Opening the booth" />;
 }
 

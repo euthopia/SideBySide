@@ -29,7 +29,7 @@ export function CameraCheck({ invitation, name, onBack, onClosed }: CameraCheckP
     submit(async () => {
       try {
         const credentials = await knock({ inviteKey, name: name.trim() });
-        savedSeat.save({ ...credentials, role: "guest", expiresAt });
+        savedSeat.save({ ...credentials, role: "guest", expiresAt, hostName });
         track({ name: "guest_knocked", mode: "live" });
         navigate("/booth");
       } catch (error) {

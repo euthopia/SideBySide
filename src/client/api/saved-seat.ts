@@ -7,6 +7,8 @@ export type SavedSeat = RoomCredentials & {
   readonly role: Seat;
   readonly expiresAt: number;
   readonly invite?: InviteDetails;
+  /** Kept by a guest, who is told nothing by the room until the host lets them in. */
+  readonly hostName?: string;
 };
 
 const STORAGE_KEY = "side-by-side.seat";
@@ -19,6 +21,7 @@ const savedSeatSchema = v.object({
   invite: v.exactOptional(
     v.object({ inviteKey: v.string(), code: v.string(), expiresAt: v.number() }),
   ),
+  hostName: v.exactOptional(v.string()),
 });
 const storedSeatSchema = v.pipe(v.string(), v.parseJson(), savedSeatSchema);
 

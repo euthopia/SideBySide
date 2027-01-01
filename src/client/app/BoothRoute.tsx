@@ -28,5 +28,7 @@ export default function BoothRoute() {
     );
   }
 
-  return <LiveBooth credentials={seat} invite={seat.invite ?? null} />;
+  return (
+    <LiveBooth credentials={seat} invite={seat.invite ?? null} hostName={seat.hostName ?? null} />
+  );
 }

@@ -87,7 +87,7 @@ describe("coming in", () => {
     expect(guest.messages).toEqual([{ type: "knocking" }]);
     await host.sees(({ knock }) => knock === null);
     const again = await Phone.join(credentials);
-    await again.isClosedWith(CLOSE_CODES.unauthorized);
+    await again.isClosedWith(CLOSE_CODES.turnedAway);
   });
 
   it("withdraws a knock whose owner stays away for 20 s", async () => {

@@ -8,6 +8,8 @@ interface LiveBoothProps {
   readonly credentials: RoomCredentials;
   /** The host's invitation, if this device has it. */
   readonly invite: InviteDetails | null;
+  /** Who a guest is waiting for, known from the invitation they opened. */
+  readonly hostName: string | null;
 }
 
 export default function LiveBooth(props: LiveBoothProps) {
@@ -21,10 +23,8 @@ interface ConnectedBoothProps extends LiveBoothProps {
   readonly onReopen: () => void;
 }
 
-function ConnectedBooth({ credentials, invite, onReopen }: ConnectedBoothProps) {
-  const session = useLiveSession(credentials);
+function ConnectedBooth({ onReopen, ...booth }: ConnectedBoothProps) {
+  const session = useLiveSession(booth.credentials);
   if (!session) return <Screen title="Opening the booth" />;
-  return (
-    <LiveRoom session={session} credentials={credentials} invite={invite} onReopen={onReopen} />
-  );
+  return <LiveRoom session={session} onReopen={onReopen} {...booth} />;
 }

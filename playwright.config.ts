@@ -22,6 +22,7 @@ export default defineConfig({
     command: `pnpm build && pnpm preview --port ${port} --strictPort`,
     port,
     timeout: 120_000,
-    reuseExistingServer: !process.env.CI,
+    // A server left running would quietly test an older build.
+    reuseExistingServer: false,
   },
 });

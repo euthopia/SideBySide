@@ -19,7 +19,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "deploy": "cf deploy --prebuilt"
+    "deploy": "cf deploy --prebuilt && pnpm smoke",
+    "deploy:preview": "cf previews deploy --prebuilt",
+    "smoke": "node scripts/smoke.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",

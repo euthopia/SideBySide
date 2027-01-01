@@ -32,7 +32,7 @@ test("two people in two places finish and keep the same strip", async ({ browser
   await guest.page.getByRole("button", { name: "Choose a frame" }).click();
 
   await expect(host.page.getByRole("heading", { name: "Choose a frame" })).toBeVisible();
-  await host.page.getByRole("radio", { name: "Cherry Crush" }).check({ force: true });
+  await host.page.getByRole("radio", { name: "Cherry Crush" }).click({ force: true });
   await expect(guest.page.getByRole("heading", { name: "Cherry Crush" })).toBeVisible();
 
   await approve(host.page);
@@ -71,9 +71,7 @@ test("a guest who is turned away never sees the host", async ({ browser }) => {
   const { code } = await createInvitation(host.page, "Mia");
   await knockWithCode(guest.page, code, "Jay");
   await host.page.getByRole("button", { name: "Not now" }).click();
-  await expect(
-    guest.page.getByText(/couldn’t let you in|didn’t let you in|not now/i).first(),
-  ).toBeVisible();
+  await expect(guest.page.getByRole("heading", { name: "Not this time" })).toBeVisible();
   await expect(host.page.getByRole("heading", { name: "Invite your other half" })).toBeVisible();
 });
 

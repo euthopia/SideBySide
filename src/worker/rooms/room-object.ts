@@ -64,6 +64,7 @@ export class RoomObject extends DurableObject<Env> {
       state: createRoomState({ hostName, card, expiresAt }, transitionContext()),
       seatKeyHashes: { host: hostKeyHash, guest: null },
       applicant: null,
+      refusedKeyHash: null,
       invitation: { tokenHash: invitation.tokenHash, code: invitation.code },
     });
     await this.#session.scheduleAlarm();

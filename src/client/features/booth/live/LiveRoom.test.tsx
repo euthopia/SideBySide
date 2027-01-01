@@ -46,6 +46,7 @@ async function enter(change: Partial<LiveSnapshot>): Promise<FakeLiveSession> {
         session={session}
         credentials={{ roomId: "room", seatKey: "key" }}
         invite={INVITE}
+        hostName="Mia"
         onReopen={() => undefined}
       />,
     );

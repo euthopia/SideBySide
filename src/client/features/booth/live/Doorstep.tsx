@@ -8,17 +8,21 @@ import styles from "./live.module.css";
 
 interface DoorstepProps {
   readonly camera: CameraState;
+  readonly hostName: string | null;
   readonly onCancel: () => void;
 }
 
 /** A guest who has knocked. Nobody can see them yet, and this screen says so. */
-export function Doorstep({ camera, onCancel }: DoorstepProps) {
+export function Doorstep({ camera, hostName, onCancel }: DoorstepProps) {
   return (
     <BoothLayout
       onLeave={onCancel}
       cue={
         <div role="status">
-          <ScreenTitle title="Waiting to be let in" className={styles.title} />
+          <ScreenTitle
+            title={hostName ? `Waiting for ${hostName} to let you in` : "Waiting to be let in"}
+            className={styles.title}
+          />
           <p>Only you can see your camera until then.</p>
         </div>
       }
@@ -27,7 +31,7 @@ export function Doorstep({ camera, onCancel }: DoorstepProps) {
           seat="guest"
           guide={false}
           mine={<OwnHalf seat="guest" camera={camera} />}
-          theirs={<HalfMessage>Your host will be on this side</HalfMessage>}
+          theirs={<HalfMessage>{`${hostName ?? "Your host"} will be on this side`}</HalfMessage>}
         />
       }
       controls={

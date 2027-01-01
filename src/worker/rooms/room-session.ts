@@ -56,7 +56,10 @@ export class RoomSession {
     const seat = seatHeldBy(record, keyHash);
     if (seat) return this.#takeSeat(socket, seat);
 
-    const { applicant } = record;
+    const { applicant, refusedKeyHash } = record;
+    if (refusedKeyHash && isSameHash(refusedKeyHash, keyHash)) {
+      return this.#connections.close(socket, "turnedAway");
+    }
     if (!applicant || !isSameHash(applicant.keyHash, keyHash)) {
       return this.#connections.close(socket, "unauthorized");
     }
@@ -102,7 +105,7 @@ export class RoomSession {
       const { applicant, state } = record;
       if (applicant?.absentSince && now >= applicant.absentSince + KNOCK_ABSENCE_MS) {
         this.#apply({ type: "knock-withdrawn", knockId: applicant.knockId });
-        this.#settleApplicant();
+        this.#patch({ applicant: null });
       }
       if (now >= nextDeadline(state)) this.#apply({ type: "deadline-passed" });
     });
@@ -129,7 +132,7 @@ export class RoomSession {
     const sockets = this.#connections.withKnock(knockId);
 
     if (!record.state.people.guest) {
-      this.#patch({ applicant: null });
+      this.#patch({ applicant: null, refusedKeyHash: keyHash });
       for (const socket of sockets) this.#connections.close(socket, "turnedAway");
       return;
     }

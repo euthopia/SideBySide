@@ -15,6 +15,8 @@ export interface RoomRecord {
   readonly state: RoomState;
   readonly seatKeyHashes: Readonly<Record<Seat, Uint8Array | null>>;
   readonly applicant: Applicant | null;
+  /** The last key refused at the door, so its owner hears why even if their socket opens late. */
+  readonly refusedKeyHash: Uint8Array | null;
   readonly invitation: { readonly tokenHash: Uint8Array; readonly code: string };
 }
 
