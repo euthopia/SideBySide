@@ -7,17 +7,26 @@ interface InviteTicketProps {
   readonly card: InviteCardId;
   /** The host's first name. Left out, the line on the stub stays blank. */
   readonly from?: string | undefined;
+  /** Printed in place of the card's own words. */
+  readonly message?: string;
+  /** Printed on the stub in place of who it is from. */
+  readonly stub?: string;
 }
 
 /** The invitation as a paper photobooth ticket: a picture, a message and a tear-off stub. */
-export function InviteTicket({ card, from }: InviteTicketProps) {
+export function InviteTicket({
+  card,
+  from,
+  message = INVITE_CARDS[card].message,
+  stub,
+}: InviteTicketProps) {
   return (
     <div className={styles.shadow}>
       <div className={styles.ticket} data-card={card}>
         <CardArt card={card} />
-        <p className={styles.message}>{INVITE_CARDS[card].message}</p>
+        <p className={styles.message}>{message}</p>
         <div className={styles.stub}>
-          <p className={styles.from}>{from ? `From ${from}` : "From"}</p>
+          <p className={styles.from}>{stub ?? (from ? `From ${from}` : "From")}</p>
           <p>Admits one</p>
         </div>
       </div>

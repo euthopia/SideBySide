@@ -15,6 +15,8 @@ const PrivacyScreen = lazy(() => import("../features/privacy/PrivacyScreen.tsx")
 const ReportScreen = lazy(() => import("../features/report/ReportScreen.tsx"));
 const BoothRoute = lazy(loadBooth);
 const SoloBooth = lazy(loadSoloBooth);
+const StartHeartScreen = lazy(() => import("../features/heart/StartHeartScreen.tsx"));
+const HeartScreen = lazy(() => import("../features/heart/HeartScreen.tsx"));
 const NotFoundScreen = lazy(() => import("./NotFoundScreen.tsx"));
 
 export function App() {
@@ -33,6 +35,10 @@ export function App() {
           <Route path="/code" component={CodeScreen} />
           <Route path="/booth" component={BoothRoute} />
           <Route path="/solo" component={SoloBooth} />
+          <Route path="/heart" component={StartHeartScreen} />
+          <Route path="/heart/:heartId">
+            {({ heartId }) => <HeartScreen key={heartId} heartId={heartId} />}
+          </Route>
           <Route path="/privacy" component={PrivacyScreen} />
           <Route path="/report" component={ReportScreen} />
           <Route component={NotFoundScreen} />

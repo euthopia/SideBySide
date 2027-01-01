@@ -9,6 +9,8 @@ import styles from "./Cue.module.css";
 
 interface CueProps {
   readonly slot: number;
+  /** How many photos there are in all. */
+  readonly of?: number;
   readonly promptId: string | undefined;
   /** Null while lining up. */
   readonly count: ShotCount | null;
@@ -19,9 +21,17 @@ interface CueProps {
 }
 
 /** The pose, then the count, in one place. It sits by the lens so nobody looks away to read it. */
-export function Cue({ slot, promptId, count, voice, onSkipPrompt, children }: CueProps) {
+export function Cue({
+  slot,
+  of = SHOTS_PER_STRIP,
+  promptId,
+  count,
+  voice,
+  onSkipPrompt,
+  children,
+}: CueProps) {
   const pose = promptId === undefined ? "" : promptText(promptId);
-  const line = count && spoken(count, slot, pose);
+  const line = count && spoken(count, { slot, of, pose });
   useSpokenCue(voice, line);
   return (
     <div className={styles.cue}>
@@ -65,10 +75,13 @@ export function ShotPosition({ slot }: { readonly slot: number }) {
   );
 }
 
-function spoken(count: ShotCount, slot: number, pose: string): string {
+function spoken(
+  count: ShotCount,
+  { slot, of, pose }: { slot: number; of: number; pose: string },
+): string {
   switch (count.kind) {
     case "pose":
-      return `Photo ${slot + 1} of ${SHOTS_PER_STRIP}. ${pose}`;
+      return of === 1 ? pose : `Photo ${slot + 1} of ${of}. ${pose}`;
     case "count":
       return String(count.seconds);
     case "taken":

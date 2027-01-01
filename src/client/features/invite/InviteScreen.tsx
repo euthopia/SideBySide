@@ -1,6 +1,6 @@
 import type { InviteCardId } from "@shared/booth/vocabulary.ts";
 import { type SubmitEvent, useId, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { createRoom, savedSeat, track } from "../../api/index.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
 import { Button, InlineNotice, Screen } from "../../ui/index.ts";
@@ -51,6 +51,10 @@ export default function InviteScreen() {
           onChange={setName}
         />
       </form>
+      <p>
+        Not free at the same time? <Link href="/heart">Finish a heart in turns</Link> instead. You
+        take half now, and they have seven days to take theirs.
+      </p>
       {problem && <InlineNotice tone="problem">{problem}</InlineNotice>}
     </Screen>
   );

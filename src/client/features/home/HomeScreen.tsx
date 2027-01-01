@@ -5,6 +5,7 @@ import { ButtonLink, ScreenTitle } from "../../ui/index.ts";
 import styles from "./HomeScreen.module.css";
 import { HowItWorks } from "./HowItWorks.tsx";
 import { ReturnToBooth } from "./ReturnToBooth.tsx";
+import { ReturnToHeart } from "./ReturnToHeart.tsx";
 import { TapedPhoto } from "./TapedPhoto.tsx";
 
 export default function HomeScreen() {
@@ -24,6 +25,7 @@ export default function HomeScreen() {
           </div>
           <div className={styles.offer}>
             <ReturnToBooth />
+            <ReturnToHeart />
             <ScreenTitle title="Two cities, one strip." className={styles.brandLine} />
             <div className={styles.actions}>
               <ButtonLink to="/invite" icon={<Link2 size={20} strokeWidth={1.5} aria-hidden />}>

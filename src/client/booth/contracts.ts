@@ -144,6 +144,8 @@ export type StripLayout = "single" | "double";
 export interface StripRenderer {
   /** 1080 x 3240 JPEG. */
   strip(content: StripContent): Promise<Blob>;
+  /** One joined picture on a card, 1080 pixels wide. Draws the first row only. */
+  card(content: StripContent): Promise<Blob>;
   /** 2160 x 3240 JPEG: two matching copies with complementary edges and a cut guide. */
   sheet(content: StripContent): Promise<Blob>;
   /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */

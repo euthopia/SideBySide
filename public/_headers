@@ -14,3 +14,6 @@
 
 /booth
   X-Robots-Tag: noindex
+
+/heart/*
+  X-Robots-Tag: noindex

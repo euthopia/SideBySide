@@ -22,3 +22,5 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Reveal               | The printer moment, shown to both people at the same server time.                      |
 | Mark                 | Where the coach asks someone to put their head, and a hand if the pose needs one.      |
 | Solo session         | The one-phone booth, for one person or a group. Nothing is uploaded.                   |
+| Heart                | One picture made in turns. Lives seven days, outside any room.                         |
+| Packet               | What one person sends the other for a heart, sealed so the server cannot read it.      |

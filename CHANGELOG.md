@@ -2,6 +2,12 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.6.0 (2027-01-02)
+
+### Added
+
+- Finish My Heart, for two people who are never free at the same time. Take half a heart, send a link, and they have seven days to take theirs. Both photos are locked before they leave the phone, and we can’t open them.
+
 ## 0.5.0 (2027-01-02)
 
 ### Added

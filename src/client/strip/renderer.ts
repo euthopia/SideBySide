@@ -13,6 +13,11 @@ export function createStripRenderer(): StripRenderer {
     async strip(content) {
       return toJpeg(await printStrip(content));
     },
+    async card(content) {
+      return toJpeg(
+        await printRows({ ...content, rows: content.rows.slice(0, 1) }, printLayout(1)),
+      );
+    },
     async sheet(content) {
       return toJpeg(composeSheet(await printStrip(content), content.frame));
     },
@@ -23,9 +28,10 @@ export function createStripRenderer(): StripRenderer {
   };
 }
 
-async function printStrip(content: StripContent): Promise<HTMLCanvasElement> {
-  const photos = await prepare(content, STRIP_LAYOUT, 1);
-  return composePrint(content, STRIP_LAYOUT, photos);
+const printStrip = (content: StripContent) => printRows(content, STRIP_LAYOUT);
+
+async function printRows(content: StripContent, layout: PrintLayout): Promise<HTMLCanvasElement> {
+  return composePrint(content, layout, await prepare(content, layout, 1));
 }
 
 /** Each still is the same small card holding one photo. */

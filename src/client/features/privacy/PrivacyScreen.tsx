@@ -36,6 +36,16 @@ export default function PrivacyScreen() {
         </p>
       </Topic>
 
+      <Topic title="If you finish a heart in turns">
+        <p>
+          Your half is locked on your phone before it is sent. The key is inside the link, in a part
+          that browsers never send to us, so we hold a photo we can’t open. The first person to
+          accept the link can see it, and nobody after them. We delete it when it has been
+          delivered, when either of you ends it, or after seven days at most. If you lose the link
+          and clear your browser, nobody can get it back.
+        </p>
+      </Topic>
+
       <Topic title="If you ask for coaching">
         <p>
           The pose coach looks at your own camera to see where your head and hands are, so it can
