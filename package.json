@@ -1,6 +1,6 @@
 {
   "name": "side-by-side",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "The photobooth for people who are apart.",
@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "vite",
     "build": "cf build",
+    "postbuild": "node scripts/budget.ts",
     "preview": "vite preview",
     "typecheck": "cf workers types && tsc -b",
     "lint": "biome check .",

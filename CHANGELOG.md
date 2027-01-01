@@ -2,6 +2,14 @@
 
 Every release that reaches production, newest first. The version matches `package.json` and the Git tag.
 
+## 0.4.1 (2027-01-02)
+
+### Changed
+
+- The home page appears sooner, and booths load in the background so they open on the first tap. Phones set to save data skip this.
+- Returning visitors download much less after each release.
+- The checks now fail if the first visit grows past 100 KB of code and styles.
+
 ## 0.4.0 (2027-01-01)
 
 ### Added

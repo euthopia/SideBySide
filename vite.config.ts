@@ -17,5 +17,15 @@ export default defineConfig(({ mode }) => ({
     __RELEASE__: JSON.stringify(`${RELEASE.version} (${RELEASE.commit.slice(0, 7)})`),
   },
   resolve: { tsconfigPaths: true },
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    rolldownOptions: {
+      output: {
+        // React rarely changes, so returning visitors keep it when a release replaces our own code.
+        codeSplitting: {
+          groups: [{ name: "react", test: /node_modules\/.*\/(react|react-dom|scheduler)\// }],
+        },
+      },
+    },
+  },
 }));

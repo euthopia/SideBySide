@@ -1,21 +1,25 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Switch, useLocation } from "wouter";
+import HomeScreen from "../features/home/HomeScreen.tsx";
 import { EnvironmentBadge } from "./EnvironmentBadge.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { OfflineNotice } from "./OfflineNotice.tsx";
 
-const HomeScreen = lazy(() => import("../features/home/HomeScreen.tsx"));
+const loadBooth = () => import("./BoothRoute.tsx");
+const loadSoloBooth = () => import("../features/solo/index.ts");
+
 const InviteScreen = lazy(() => import("../features/invite/InviteScreen.tsx"));
 const JoinScreen = lazy(() => import("../features/join/JoinScreen.tsx"));
 const CodeScreen = lazy(() => import("../features/join/CodeScreen.tsx"));
 const PrivacyScreen = lazy(() => import("../features/privacy/PrivacyScreen.tsx"));
 const ReportScreen = lazy(() => import("../features/report/ReportScreen.tsx"));
-const BoothRoute = lazy(() => import("./BoothRoute.tsx"));
-const SoloBooth = lazy(() => import("../features/solo/index.ts"));
+const BoothRoute = lazy(loadBooth);
+const SoloBooth = lazy(loadSoloBooth);
 const NotFoundScreen = lazy(() => import("./NotFoundScreen.tsx"));
 
 export function App() {
   useTopOfPageOnNavigation();
+  useBoothReadyInAdvance();
   return (
     <ErrorBoundary>
       <OfflineNotice />
@@ -45,4 +49,17 @@ function useTopOfPageOnNavigation() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [path]);
+}
+
+/** Fetches the booths once the first screen has settled, so the next tap opens one at once. */
+function useBoothReadyInAdvance() {
+  useEffect(() => {
+    const connection: { saveData?: boolean } | undefined = Reflect.get(navigator, "connection");
+    if (connection?.saveData) return;
+    const timer = setTimeout(() => {
+      // A failure here costs nothing: opening a booth asks again and reports any problem.
+      void Promise.allSettled([loadBooth(), loadSoloBooth()]);
+    }, 4_000);
+    return () => clearTimeout(timer);
+  }, []);
 }
