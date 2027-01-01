@@ -1,0 +1,32 @@
+.progress {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-sheet);
+  background: var(--panel);
+}
+
+/* A strip on its side. */
+.film {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.4rem;
+  background: var(--paper-print);
+  box-shadow: 0 10px 18px -8px rgb(40 0 10 / 0.8);
+  list-style: none;
+  transform: rotate(-1deg);
+}
+
+.film li {
+  aspect-ratio: 4 / 3;
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 1px),
+      var(--panel) 0,
+      transparent calc(50% + 1px)
+    ),
+    var(--oatmeal);
+}

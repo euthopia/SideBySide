@@ -30,7 +30,7 @@ interface CameraHelpProps {
 export function CameraHelp({ fault, onRetry, continueAt, onLeave }: CameraHelpProps) {
   const insideApp = detectInAppBrowser(navigator.userAgent) !== null;
   return (
-    <main className={styles.help}>
+    <main className={styles.help} data-theme="booth">
       <ScreenTitle title={TITLES[fault]} className={styles.title} />
       {insideApp ? (
         <OpenInBrowserHelp url={new URL(continueAt, window.location.origin).href} />

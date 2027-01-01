@@ -1,5 +1,5 @@
 .ticket {
-  --ticket-width: clamp(7rem, 20dvh, 15rem);
+  --ticket-width: clamp(6.5rem, 20svh, 15rem);
 }
 
 .section {

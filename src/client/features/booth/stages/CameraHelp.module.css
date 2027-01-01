@@ -5,7 +5,10 @@
   max-width: 28rem;
   min-height: 100dvh;
   margin-inline: auto;
-  padding: var(--space-5);
+  padding: var(--space-6);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  background: var(--paper);
+  clip-path: inset(0 -100vmax);
 }
 
 .title {

@@ -51,7 +51,7 @@ test("two people do four days and a strip prints", async ({ browser }) => {
     await expect(theo.page.getByText("Mina has done theirs. Add yours to see it.")).toBeVisible();
     await addHalf(theo.page);
     await expect(theo.page.getByRole("heading", { name: "Done for today" })).toBeVisible();
-    const total = index === 0 ? "One day together" : `${index + 1} days together`;
+    const total = index === 0 ? "1 day together" : `${index + 1} days together`;
     await expect(theo.page.getByRole("heading", { name: total })).toBeVisible();
   }
 
@@ -66,7 +66,7 @@ test("two people do four days and a strip prints", async ({ browser }) => {
   expect(strip.suggestedFilename()).toBe("side-by-side.jpg");
 
   await theo.page.getByRole("button", { name: "Leave the booth" }).click();
-  await expect(theo.page.getByText("4 more days together and a strip prints.")).toBeVisible();
+  await expect(theo.page.getByText("4 more days together and this prints.")).toBeVisible();
   await theo.page
     .getByRole("button", { name: /^\d+ \w+: / })
     .first()

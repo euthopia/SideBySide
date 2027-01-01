@@ -62,3 +62,21 @@
     font-size: 1.5rem;
   }
 }
+
+/* The smallest phones: the three helpers stay on one line, so Start stays on the screen. */
+@media (max-width: 23.5rem) {
+  .help {
+    flex-wrap: nowrap;
+  }
+
+  .help > button {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .pose {
+    font-size: 1.625rem;
+  }
+}

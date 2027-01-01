@@ -137,3 +137,21 @@
     gap: var(--space-2);
   }
 }
+
+@media (orientation: landscape) and (min-width: 35rem) and (max-height: 24rem) {
+  .booth {
+    --headroom: var(--space-2);
+  }
+
+  .cue {
+    padding-block: 0;
+  }
+
+  .controls {
+    gap: var(--space-1);
+  }
+
+  .controls button {
+    min-height: var(--target-min);
+  }
+}

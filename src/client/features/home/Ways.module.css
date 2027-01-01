@@ -1,0 +1,129 @@
+.ways {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: var(--space-7) var(--space-4);
+}
+
+.ways h2 {
+  padding-inline: var(--space-2);
+  font-size: clamp(2.5rem, 11vw, 4.5rem);
+  font-style: italic;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Each is its own colour all the way through, like a card of stock. */
+.way {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: var(--radius-sheet);
+  overflow: clip;
+  text-decoration: none;
+  transition: transform var(--fast) var(--ease);
+}
+
+.way:active {
+  transform: scale(0.985);
+}
+
+.way[data-look="days"] {
+  background: var(--panel);
+  color: #fff6ea;
+}
+
+.way[data-look="live"] {
+  background: var(--blush);
+}
+
+.way[data-look="heart"] {
+  background: var(--oatmeal);
+}
+
+.picture {
+  display: grid;
+  margin: var(--space-3) var(--space-3) 0;
+  border-radius: calc(var(--radius-sheet) - var(--space-3));
+  overflow: clip;
+}
+
+.picture svg {
+  width: 100%;
+  height: auto;
+}
+
+.words {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.words h3 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.words p {
+  max-width: 34ch;
+}
+
+.note {
+  font-weight: 500;
+}
+
+@media (min-width: 44rem) {
+  .ways {
+    gap: var(--space-6);
+    padding: var(--space-8) clamp(var(--space-5), 5vw, var(--space-8));
+  }
+
+  .list {
+    grid-template-columns: 1.35fr 1fr;
+    gap: var(--space-5);
+  }
+
+  .way[data-look="days"] {
+    grid-row: span 2;
+  }
+
+  .way[data-look="days"] .words {
+    align-content: end;
+    padding: var(--space-6);
+  }
+
+  .way[data-look="days"] .words h3 {
+    font-size: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .way:not([data-look="days"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .way:not([data-look="days"]) {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    align-items: center;
+  }
+
+  .way:not([data-look="days"]) .picture {
+    margin-block: var(--space-3);
+    margin-inline-end: 0;
+  }
+
+  .way:not([data-look="days"]) .words {
+    align-content: center;
+  }
+}

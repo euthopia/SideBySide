@@ -2,24 +2,33 @@
   overflow-x: clip;
 }
 
+/* The painted side of the booth, exactly one screen tall, so the buttons are never below it. */
 .opening {
   display: flex;
   flex-direction: column;
+  height: 100svh;
+  min-height: 29rem;
+  background: var(--panel);
+}
+
+/* Someone coming back sees more here, and may have to scroll for it on a small phone. */
+.opening:has(.offer > :nth-child(3)) {
+  height: auto;
   min-height: 100svh;
 }
 
 .bar {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   min-height: var(--control-height);
-  padding: env(safe-area-inset-top) max(var(--space-5), env(safe-area-inset-right)) 0
-    max(var(--space-5), env(safe-area-inset-left));
+  padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0
+    max(var(--space-4), env(safe-area-inset-left));
 }
 
 .wordmark {
-  color: var(--cherry);
   font-size: 1.625rem;
 }
 
@@ -35,55 +44,43 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.25em;
+  text-decoration: none;
 }
 
 .links a:hover,
 .footer a:hover {
-  text-decoration-color: currentColor;
+  text-decoration: underline;
 }
 
 .main {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
 }
 
-/* The photo takes whatever height the words and buttons leave. */
-.photo {
-  --print-border: 0.5rem;
-
-  flex: 1 1 18rem;
-  min-height: 15rem;
-  max-height: 32rem;
-  padding: var(--space-5) var(--space-4) var(--space-2);
-}
-
-.photo > * {
-  max-width: 34rem;
-  margin-inline: auto;
+.front {
+  flex: 1 1 11rem;
+  min-height: 10rem;
+  padding: var(--space-2) var(--space-5) var(--space-3) var(--space-4);
 }
 
 .offer {
   display: grid;
+  flex: none;
   gap: var(--space-4);
   width: 100%;
   max-width: 34rem;
   margin-inline: auto;
-  padding: var(--space-4) var(--space-5) max(var(--space-3), env(safe-area-inset-bottom));
+  padding: 0 max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
 }
 
 .brandLine {
-  max-width: 4.9em;
-  color: var(--cherry);
-  font-size: var(--text-hero);
+  font-size: clamp(3rem, min(15.5vw, 11svh), 5.5rem);
   font-style: italic;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
-  margin-bottom: var(--space-2);
+  line-height: 0.88;
+  letter-spacing: -0.015em;
 }
 
 .brandLine:focus {
@@ -92,83 +89,98 @@
 
 .actions {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.actions > :first-child {
+  grid-column: 1 / -1;
+}
+
+.actions > * {
+  padding-inline: var(--space-2);
+}
+
+.papers {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-7) var(--space-5);
+  background: linear-gradient(rgb(40 0 10 / 0.15), rgb(40 0 10 / 0.6)), var(--velvet);
+}
+
+.papers h2 {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+  font-size: clamp(2.5rem, 11vw, 4.5rem);
+  font-style: italic;
+  line-height: 0.95;
+}
+
+/* Its height is known before the strips are, so nothing below it moves. */
+.papersRow {
+  min-width: 0;
+  min-height: calc(clamp(7.5rem, 34vw, 10rem) * 3 + 6.5rem);
 }
 
 .footer {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-5);
-  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-left))
-    max(var(--space-5), env(safe-area-inset-bottom));
-  color: var(--ink-soft);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) max(var(--space-5), env(safe-area-inset-right))
+    max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left));
+  background: var(--panel);
   font-size: var(--text-sm);
 }
 
-/* Phones on their side and wider: the photo on a sheet of blush, the words beside it. */
-@media (min-width: 48rem) {
-  .opening {
-    position: relative;
-  }
+.footer nav {
+  display: flex;
+  gap: var(--space-5);
+}
 
-  .opening::before {
-    position: absolute;
-    inset: 0 42% 0 0;
-    background: var(--blush);
-    content: "";
-  }
+.footerMark {
+  font-size: clamp(2.5rem, 10vw, 4rem);
+}
 
+/* Tablets, desktops, and phones on their side: words on one side of the booth, the window on the other. */
+@media (min-width: 44rem) {
   .bar {
-    position: relative;
+    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
   }
 
   .main {
-    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     align-items: center;
+    gap: clamp(var(--space-5), 4vw, var(--space-8));
+    padding: 0 clamp(var(--space-6), 5vw, 6rem) clamp(var(--space-4), 5svh, var(--space-7))
+      clamp(var(--space-5), 4vw, var(--space-8));
   }
 
-  .photo {
-    --print-border: clamp(0.5rem, 1vw, 0.875rem);
-
-    flex: none;
-    width: 100%;
-    max-height: none;
-    padding: var(--space-4) 0 var(--space-5) clamp(var(--space-5), 5vw, 6rem);
-  }
-
-  .photo > * {
-    width: 100%;
-    max-width: calc((100svh - 9rem) * 4 / 3);
-    height: auto;
-    margin-inline: auto 0;
-    aspect-ratio: 4 / 3;
-  }
-
-  .brandLine {
-    margin-bottom: var(--space-4);
+  .front {
+    grid-area: 1 / 2;
+    height: 100%;
+    padding: 0;
   }
 
   .offer {
-    max-width: 30rem;
-    margin-inline: 0;
-    padding-inline: clamp(var(--space-5), 4vw, 5rem);
+    grid-area: 1 / 1;
+    gap: clamp(var(--space-4), 4svh, var(--space-6));
+    margin: 0;
+    padding: 0;
+  }
+
+  .brandLine {
+    font-size: clamp(3rem, min(8.5vw, 19svh), 9rem);
   }
 }
 
-@media (min-width: 48rem) and (max-height: 30rem) {
-  .brandLine {
-    margin-bottom: var(--space-1);
-    font-size: 3rem;
-  }
-
-  .offer {
-    gap: var(--space-3);
-    padding-block: 0;
-  }
-
-  .actions {
-    gap: var(--space-2);
+/* A phone on its side has width to spare and no height. */
+@media (min-width: 44rem) and (max-height: 30rem) {
+  .opening {
+    min-height: 100svh;
   }
 }

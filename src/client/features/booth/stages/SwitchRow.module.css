@@ -56,3 +56,9 @@
     display: none;
   }
 }
+
+@media (orientation: portrait) and (max-height: 38rem) {
+  fieldset .row small {
+    display: none;
+  }
+}

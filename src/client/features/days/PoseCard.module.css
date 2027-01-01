@@ -1,0 +1,43 @@
+.picture {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  background: linear-gradient(to right, var(--blush) 50%, var(--oatmeal) 50%);
+  color: var(--panel);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 8vw, 3rem);
+  font-style: italic;
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.picture span {
+  padding: var(--space-5);
+}
+
+.drawing {
+  width: 100%;
+  height: 100%;
+}
+
+.card {
+  width: min(100%, 22rem, 26svh * 4 / 3);
+  margin: 0;
+  padding: var(--space-2) var(--space-2) 0;
+  background: var(--paper-print);
+  box-shadow: 0 18px 30px -14px rgb(40 0 10 / 0.9);
+  transform: rotate(-1.5deg);
+}
+
+.card figcaption {
+  padding: var(--space-3) var(--space-1);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+@media (min-width: 44rem) {
+  .card {
+    width: min(100%, 30rem, 60svh * 4 / 3);
+  }
+}

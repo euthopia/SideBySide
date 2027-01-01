@@ -55,7 +55,7 @@ export function Printer({ url, alt, startsIn, playSound, onDone }: PrinterProps)
 
   return (
     <div className={styles.printer}>
-      <div className={styles.machine} aria-hidden>
+      <div className={styles.machine} data-theme="paper" aria-hidden>
         <span className={styles.brand}>
           <Wordmark />
         </span>

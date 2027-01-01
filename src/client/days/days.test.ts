@@ -13,7 +13,7 @@ const finishedOn = (day: string, ordinal: number): DayEntry => ({
 
 describe("progress towards a strip", () => {
   it("starts with nothing", () => {
-    expect(stripProgress(0, [])).toEqual({ strips: 0, towardsNext: 0, latest: null });
+    expect(stripProgress(0, [])).toEqual({ strips: 0, towardsNext: 0, current: [], latest: null });
   });
 
   it("prints the newest four in date order, whatever order they were finished in", () => {
@@ -28,6 +28,7 @@ describe("progress towards a strip", () => {
     expect(stripProgress(5, days)).toEqual({
       strips: 1,
       towardsNext: 1,
+      current: ["2027-01-21"],
       latest: ["2027-01-05", "2027-01-06", "2027-01-07", "2027-01-20"],
     });
   });
@@ -36,6 +37,7 @@ describe("progress towards a strip", () => {
     expect(stripProgress(9, [finishedOn("2027-03-01", 9)])).toEqual({
       strips: 2,
       towardsNext: 1,
+      current: ["2027-03-01"],
       latest: null,
     });
   });

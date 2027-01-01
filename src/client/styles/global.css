@@ -41,6 +41,11 @@ textarea {
   color: inherit;
 }
 
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
 img,
 video,
 canvas,

@@ -3,7 +3,7 @@
   gap: var(--space-7);
   max-width: 34rem;
   margin-inline: auto;
-  padding: var(--space-8) var(--space-5) var(--space-7);
+  padding: var(--space-7) var(--space-5);
 }
 
 .ticket {
@@ -19,7 +19,9 @@
 }
 
 .words h2 {
-  font-size: var(--text-title);
+  font-size: clamp(2.5rem, 11vw, 4.5rem);
+  font-style: italic;
+  line-height: 0.95;
 }
 
 .steps {
@@ -62,9 +64,5 @@
     --ticket-width: min(20rem, 28vw);
 
     grid-area: 1 / 1;
-  }
-
-  .words h2 {
-    font-size: calc(var(--text-title) * 1.5);
   }
 }

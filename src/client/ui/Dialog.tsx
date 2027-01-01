@@ -36,6 +36,7 @@ export function Dialog({ open, title, onClose, children, actions }: DialogProps)
     <dialog
       ref={ref}
       className={styles.dialog}
+      data-theme="paper"
       aria-labelledby={titleId}
       onClick={closeWhenOutside}
       onCancel={(event) => {

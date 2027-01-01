@@ -1,0 +1,152 @@
+/* Sized by the height it is given, so it always leaves room for the words and the buttons. */
+.front {
+  position: relative;
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  place-items: center;
+  container-type: size;
+}
+
+/* 4:3 inside whatever space there is. */
+.window {
+  position: relative;
+  width: min(100cqw, 100cqh * 4 / 3);
+  aspect-ratio: 4 / 3;
+  border: 0.375rem solid var(--panel-deep);
+  border-radius: 1.25rem 1.25rem 0.5rem 0.5rem;
+  background: var(--oatmeal);
+  box-shadow:
+    0 0 0 1px rgb(255 241 220 / 0.18),
+    0 18px 30px -18px rgb(40 0 10 / 0.9);
+  overflow: clip;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+}
+
+.pair img,
+.shot img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+/* The dotted line both halves meet at, which every strip has. */
+.pair img:first-child {
+  border-right: 1px solid var(--on-cherry);
+}
+
+.curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  background: linear-gradient(rgb(40 0 10 / 0.05), rgb(40 0 10 / 0.5)), var(--velvet);
+  animation-duration: 1500ms;
+  animation-delay: 250ms;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  animation-fill-mode: backwards;
+}
+
+/* Gathered to the sides once it is open. */
+.curtainLeft {
+  left: 0;
+  box-shadow: 6px 0 14px -4px rgb(40 0 10 / 0.7);
+  transform: translateX(-82%);
+  animation-name: part-left;
+}
+
+.curtainRight {
+  right: 0;
+  box-shadow: -6px 0 14px -4px rgb(40 0 10 / 0.7);
+  transform: translateX(82%);
+  animation-name: part-right;
+}
+
+/* The short frill along the top, with a scalloped edge. */
+.valance {
+  --scallop: 1.15rem;
+
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12%;
+  background: var(--velvet);
+  filter: drop-shadow(0 3px 3px rgb(40 0 10 / 0.5));
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) / 2) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--scallop) / 2), transparent 0) bottom /
+    var(--scallop) calc(var(--scallop) / 2) repeat-x;
+}
+
+.slot {
+  position: absolute;
+  top: 34%;
+  right: calc(50% - min(50cqw, 50cqh * 4 / 3) - 0.5rem);
+  width: clamp(3.25rem, 17cqw, 7.5rem);
+  transform: rotate(4deg);
+  transform-origin: 50% 0;
+  animation: hang 1100ms 1400ms var(--ease) backwards;
+}
+
+.strip {
+  display: grid;
+  gap: 4%;
+  padding: 7% 7% 26%;
+  background: var(--paper-print);
+  box-shadow:
+    0 2px 3px rgb(40 0 10 / 0.35),
+    0 14px 22px -8px rgb(40 0 10 / 0.75);
+}
+
+.shot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+/* The same two people, four moments: each frame sits a little closer than the one before. */
+.shot[data-shot="second"] img {
+  scale: 1.25;
+}
+
+.shot[data-shot="third"] img {
+  scale: 1.1;
+  translate: 0 4%;
+}
+
+.shot[data-shot="fourth"] img {
+  scale: 1.45;
+  translate: 0 12%;
+}
+
+@keyframes part-left {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes part-right {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: translateY(-2.5rem) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain,
+  .slot {
+    animation: none;
+  }
+}

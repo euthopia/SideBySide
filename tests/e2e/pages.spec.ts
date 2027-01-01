@@ -48,3 +48,31 @@ test("an unknown invitation reveals nothing", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByLabel("Your first name")).toHaveCount(0);
 });
+
+const MAIN_ACTIONS = {
+  "/": "Invite someone",
+  "/invite": "Create invitation",
+  "/code": "Find the booth",
+  "/solo": "Start",
+  "/heart": "Take my half",
+  "/days": "Start Day by Day",
+} as const;
+/** The smallest phone we support, a common iPhone with Safari's bars showing, and a phone on its side. */
+const TIGHT_SCREENS = [
+  { width: 320, height: 568 },
+  { width: 390, height: 664 },
+  { width: 844, height: 340 },
+];
+
+for (const [path, name] of Object.entries(MAIN_ACTIONS)) {
+  test(`the main button of ${path} never needs scrolling to`, async ({ page }) => {
+    for (const viewport of TIGHT_SCREENS) {
+      await page.setViewportSize(viewport);
+      await page.goto(path);
+      const button = page
+        .getByRole("button", { name, exact: true })
+        .or(page.getByRole("link", { name, exact: true }));
+      await expect(button.first()).toBeInViewport({ ratio: 1 });
+    }
+  });
+}

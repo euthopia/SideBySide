@@ -2,11 +2,10 @@
   /* Strips are 1:3, so the height available decides the width. */
   --strip-width: clamp(6rem, calc((100dvh - 21rem) / 3), 13rem);
   --machine-height: 5.5rem;
-  --choice-fill: var(--paper);
 
   min-height: 100dvh;
   overflow-x: clip;
-  background: var(--blush);
+  background: linear-gradient(rgb(40 0 10 / 0.1), rgb(40 0 10 / 0.6)), var(--velvet);
 }
 
 .bar {
@@ -23,14 +22,20 @@
 .main {
   display: grid;
   gap: var(--space-5);
-  max-width: 28rem;
-  margin-inline: auto;
-  padding: 0 var(--space-5) max(var(--space-6), env(safe-area-inset-bottom));
+  padding: 0;
 }
 
+.print {
+  padding-inline: var(--space-5);
+}
+
+/* A sheet of paper under the strip, like the page it is stuck into. */
 .choices {
   display: grid;
   gap: var(--space-5);
+  padding: var(--space-5) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--paper);
   animation: arrive var(--medium) var(--ease);
 }
 
@@ -57,6 +62,8 @@
     align-items: center;
     gap: clamp(var(--space-5), 6vw, 6rem);
     max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--space-5);
     min-height: 100dvh;
     padding-block: var(--space-5);
   }
@@ -69,7 +76,8 @@
   }
 
   .choices {
-    padding-block: var(--space-7) var(--space-5);
+    padding: var(--space-6);
+    border-radius: var(--radius-sheet);
   }
 }
 

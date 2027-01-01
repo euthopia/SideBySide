@@ -3,8 +3,10 @@ import { useLocation } from "wouter";
 import { lookupInvite } from "../../api/index.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
 import { Button, InlineNotice, Screen, TextField } from "../../ui/index.ts";
+import { InviteTicket } from "../invite/InviteTicket.tsx";
 import styles from "./CodeScreen.module.css";
 import { readInvitation } from "./read-invitation.ts";
+import { TicketFigure } from "./TicketFigure.tsx";
 
 const PROBLEMS = {
   unreadable: "A code is a word and four numbers, like MINT 4207.",
@@ -39,6 +41,15 @@ export default function CodeScreen() {
     <Screen
       title="Enter your code"
       back="/"
+      figure={
+        <TicketFigure>
+          <InviteTicket
+            card="classic"
+            message={typed.trim().slice(0, 24) || "MINT 4207"}
+            stub="Your code"
+          />
+        </TicketFigure>
+      }
       actions={
         <Button type="submit" form={formId} busy={busy}>
           Find the booth

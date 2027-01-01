@@ -1,13 +1,13 @@
 .ticket {
-  --ticket-width: 11rem;
+  --ticket-width: clamp(6.5rem, 20svh, 13rem);
 
   justify-self: center;
   margin-inline: auto;
   transform: rotate(-2deg);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 44rem) {
   .ticket {
-    --ticket-width: min(22rem, (100dvh - 9rem) / 1.38);
+    --ticket-width: min(22rem, 32vw, (100dvh - 9rem) / 1.38);
   }
 }

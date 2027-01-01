@@ -46,7 +46,7 @@ export function TodayFrame({ duo, seat, today, progress, onOpen }: TodayFramePro
       </>
     );
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} data-theme="paper">
       <JoinedView
         left={seat === "left" ? mine : theirs}
         right={seat === "left" ? theirs : mine}

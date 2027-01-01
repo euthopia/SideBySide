@@ -1,26 +1,23 @@
+/*
+ * A sheet of paper in front of the booth. With a figure, the curtain hangs behind it and the sheet
+ * slides up from below. Without one, the sheet is the page.
+ */
 .screen {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding-inline: max(var(--space-5), env(safe-area-inset-left))
-    max(var(--space-5), env(safe-area-inset-right));
-}
-
-.paper {
   background: var(--paper);
-}
-
-.blush {
-  background: var(--blush);
 }
 
 .bar {
   display: grid;
+  flex: none;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   min-height: var(--control-height);
-  margin-inline: calc(var(--space-3) * -1);
-  padding-top: env(safe-area-inset-top);
+  padding: env(safe-area-inset-top) max(var(--space-3), env(safe-area-inset-right)) 0
+    max(var(--space-3), env(safe-area-inset-left));
+  background: var(--panel);
 }
 
 .bar > button {
@@ -29,8 +26,7 @@
 
 .wordmark {
   grid-column: 2;
-  color: var(--cherry);
-  font-size: var(--text-lg);
+  font-size: 1.375rem;
 }
 
 .aside {
@@ -42,15 +38,47 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
+}
+
+/* Pleats lit from above, with the floor of the booth in shadow. */
+.figure {
+  display: grid;
+  flex: 1 0 auto;
+  place-items: center;
+  min-width: 0;
+  padding: var(--space-5) var(--space-5) calc(var(--space-5) + var(--radius-sheet));
+  background: linear-gradient(rgb(40 0 10 / 0.1), rgb(40 0 10 / 0.55)), var(--velvet);
+  overflow-x: clip;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
   width: 100%;
-  max-width: 28rem;
+  max-width: 34rem;
   margin-inline: auto;
-  padding-block: var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right)) 0
+    max(var(--space-5), env(safe-area-inset-left));
+}
+
+.screen:not([data-figure]) .sheet {
+  flex: 1;
+}
+
+.screen[data-figure] .sheet {
+  max-width: none;
+  margin-top: calc(var(--radius-sheet) * -1);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--paper);
+  animation: slide-up calc(var(--medium) * 1.5) var(--ease);
 }
 
 .title {
-  font-size: var(--text-title);
+  font-size: clamp(2rem, 8.5vw, 2.5rem);
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
@@ -63,77 +91,109 @@
   gap: var(--space-5);
 }
 
+/* Always within reach of a thumb, however long the page is. */
 .actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-top: auto;
+  margin-inline: calc(var(--space-5) * -1);
+  padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--paper) var(--space-3));
 }
 
-/* Wide screens, and phones on their side: the figure becomes a panel of its own. */
-@media (min-width: 48rem) {
+.main:not(:has(.actions)) .sheet {
+  padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(var(--space-7));
+  }
+}
+
+/* Tablets, desktops, and phones on their side: the curtain on one side, the sheet on the other. */
+@media (min-width: 44rem) {
+  .screen {
+    background: var(--panel);
+  }
+
   .screen:not([data-figure]) .main {
-    padding-block: var(--space-7);
+    padding: var(--space-5);
+    background: linear-gradient(rgb(40 0 10 / 0.1), rgb(40 0 10 / 0.55)), var(--velvet);
   }
 
-  .screen:not([data-figure]) .actions {
-    margin-top: var(--space-4);
-  }
-
-  .screen[data-figure] {
-    position: relative;
-  }
-
-  .screen[data-figure] .bar {
-    position: absolute;
-    inset: 0 max(var(--space-5), env(safe-area-inset-left)) auto;
-    z-index: 1;
-    grid-template-columns: auto auto 1fr;
-    gap: var(--space-2);
-  }
-
-  .screen[data-figure] .wordmark:first-child {
-    margin-inline-start: var(--space-3);
+  .screen:not([data-figure]) .sheet {
+    flex: none;
+    margin-block: auto;
+    border-radius: var(--radius-sheet);
+    background: var(--paper);
+    padding: var(--space-7) clamp(var(--space-5), 5vw, var(--space-7)) var(--space-6);
   }
 
   .screen[data-figure] .main {
     display: grid;
-    grid-template:
-      "figure . " 1fr
-      "figure title" auto
-      "figure body" auto
-      "figure actions" auto
-      "figure ." 1fr
-      / minmax(0, 1fr) minmax(0, 26rem);
-    column-gap: clamp(var(--space-6), 7vw, 7rem);
-    max-width: none;
-    padding-block: 0;
-    padding-inline-end: clamp(var(--space-2), 5vw, 6rem);
-  }
-
-  .screen[data-figure] .title {
-    grid-area: title;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr);
+    background: var(--paper);
   }
 
   .screen[data-figure] .figure {
-    display: grid;
-    grid-area: figure;
     position: sticky;
     top: 0;
-    align-content: center;
     align-self: start;
-    justify-items: center;
-    height: 100dvh;
-    margin-inline-start: calc(max(var(--space-5), env(safe-area-inset-left)) * -1);
-    padding: var(--control-height) var(--space-5) var(--space-5);
-    background: var(--blush);
+    height: calc(100dvh - var(--control-height));
+    padding: var(--space-5);
+    overflow: clip;
   }
 
-  .screen[data-figure] .body {
-    grid-area: body;
-  }
-
-  .screen[data-figure] .actions {
-    grid-area: actions;
+  .screen[data-figure] .sheet {
+    align-self: center;
+    max-width: 32rem;
     margin-top: 0;
+    padding: var(--space-6) clamp(var(--space-5), 4vw, var(--space-7));
+    border-radius: 0;
+    animation: none;
+  }
+
+  .title {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  .sheet .actions {
+    position: static;
+    margin-top: 0;
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+  }
+}
+
+/* A phone on its side: nothing is centred in height that isn't there, and the buttons stay put. */
+@media (min-width: 44rem) and (max-height: 34rem) {
+  .bar {
+    min-height: var(--target-min);
+  }
+
+  .screen[data-figure] .figure {
+    height: calc(100dvh - var(--target-min));
+  }
+
+  .screen[data-figure] .sheet {
+    align-self: stretch;
+    gap: var(--space-3);
+    padding-block: var(--space-4) 0;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .sheet .actions {
+    position: sticky;
+    margin-top: auto;
+    padding-block: var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--paper) var(--space-3));
   }
 }

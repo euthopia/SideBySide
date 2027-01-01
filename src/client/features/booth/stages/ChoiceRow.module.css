@@ -45,7 +45,7 @@
 }
 
 .options label:has(:checked) {
-  background: var(--choice-fill, var(--blush));
+  background: var(--blush);
   box-shadow: inset 0 0 0 1px var(--cherry);
   font-weight: 500;
 }

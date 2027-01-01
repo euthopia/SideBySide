@@ -13,35 +13,28 @@ interface ScreenProps {
   readonly back?: string | (() => void);
   /** Sits at the top right, across from the back button. */
   readonly aside?: ReactNode;
-  /** The screen's picture or ticket. Above the text on phones, a full-height panel on wide screens. */
+  /** The screen's picture or ticket, in front of the curtain. Above the text on phones, beside it on wide screens. */
   readonly figure?: ReactNode;
   /** The main buttons, kept within thumb reach at the bottom on phones. */
   readonly actions?: ReactNode;
-  readonly tone?: "paper" | "blush";
   readonly children?: ReactNode;
 }
 
-export function Screen({
-  title,
-  back,
-  aside,
-  figure,
-  actions,
-  tone = "paper",
-  children,
-}: ScreenProps) {
+export function Screen({ title, back, aside, figure, actions, children }: ScreenProps) {
   return (
-    <div className={`${styles.screen} ${styles[tone]}`} data-figure={figure ? "" : undefined}>
-      <header className={styles.bar}>
+    <div className={styles.screen} data-figure={figure ? "" : undefined}>
+      <header className={styles.bar} data-theme="booth">
         {back !== undefined && <BackButton back={back} />}
         <Wordmark className={styles.wordmark} />
         {aside && <div className={styles.aside}>{aside}</div>}
       </header>
       <main className={styles.main}>
-        {title && <ScreenTitle title={title} />}
         {figure && <div className={styles.figure}>{figure}</div>}
-        {children && <div className={styles.body}>{children}</div>}
-        {actions && <div className={styles.actions}>{actions}</div>}
+        <div className={styles.sheet}>
+          {title && <ScreenTitle title={title} className={styles.title} />}
+          {children && <div className={styles.body}>{children}</div>}
+          {actions && <div className={styles.actions}>{actions}</div>}
+        </div>
       </main>
     </div>
   );

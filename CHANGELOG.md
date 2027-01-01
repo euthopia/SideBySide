@@ -2,6 +2,19 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.9.0 (2027-01-02)
+
+### Changed
+
+- A new look that puts people inside the booth: a curtain that parts on the home page, velvet behind every ticket and strip, and a dark booth around the camera.
+- The home page asks when you are both free and shows all three ways to take a picture together, and the six papers.
+- Day by Day shows the next strip filling with your own pictures.
+
+### Fixed
+
+- The main button is always on the screen, on small phones, with the browser’s bars showing, and with the phone on its side.
+- The invitation ticket is no longer cut off on tablets, and no screen is mostly empty on a desktop.
+
 ## 0.8.0 (2027-01-02)
 
 ### Added

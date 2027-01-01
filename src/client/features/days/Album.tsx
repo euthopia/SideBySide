@@ -28,7 +28,9 @@ export function Album({ duo, seat, except, onOpen }: AlbumProps) {
 
   return (
     <section className={styles.album} aria-labelledby="album-title">
-      <h2 id="album-title">{finished === 1 ? "One day together" : `${finished} days together`}</h2>
+      <h2 id="album-title">
+        <strong>{finished}</strong> {finished === 1 ? "day together" : "days together"}
+      </h2>
       {past.length > 0 && (
         <ul>
           {past.slice(0, shown).map((day) => (

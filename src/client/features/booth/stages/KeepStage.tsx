@@ -15,7 +15,7 @@ interface KeepStageProps {
 /** Blush paper with the finished strip on it, and what to do with the strip. */
 export function KeepStage({ print, children, tools, onLeave }: KeepStageProps) {
   return (
-    <div className={styles.keep}>
+    <div className={styles.keep} data-theme="booth">
       <header className={styles.bar}>
         <IconButton
           label="Leave the booth"
@@ -26,7 +26,11 @@ export function KeepStage({ print, children, tools, onLeave }: KeepStageProps) {
       </header>
       <main className={styles.main}>
         <div className={styles.print}>{print}</div>
-        {children && <div className={styles.choices}>{children}</div>}
+        {children && (
+          <div className={styles.choices} data-theme="paper">
+            {children}
+          </div>
+        )}
       </main>
     </div>
   );

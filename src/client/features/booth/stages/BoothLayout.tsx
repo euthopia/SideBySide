@@ -30,7 +30,7 @@ export function BoothLayout({
   offline = false,
 }: BoothLayoutProps) {
   return (
-    <div className={styles.booth}>
+    <div className={styles.booth} data-theme="booth">
       <header className={styles.bar}>
         <IconButton
           label="Leave the booth"
@@ -42,7 +42,9 @@ export function BoothLayout({
       </header>
       <main className={styles.stage}>
         <div className={styles.cue}>{cue}</div>
-        <div className={styles.picture}>{picture}</div>
+        <div className={styles.picture} data-theme="paper">
+          {picture}
+        </div>
         <fieldset className={styles.controls} disabled={offline}>
           {controls}
         </fieldset>

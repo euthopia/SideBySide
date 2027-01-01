@@ -63,7 +63,7 @@ export function CardPicker({ value, from, onChange }: CardPickerProps) {
           </label>
         ))}
       </div>
-      <div className={styles.caption}>
+      <div className={styles.caption} data-theme="booth">
         <IconButton
           label="Previous card"
           icon={<ChevronLeft size={24} strokeWidth={1.5} aria-hidden />}
