@@ -1,9 +1,9 @@
 import { type InviteLookup, knockSchema, lookupInviteSchema } from "@shared/room/protocol.ts";
+import { unwrap } from "../http/answer.ts";
 import { HttpError, json } from "../http/errors.ts";
 import { readJson } from "../http/request.ts";
 import { type Route, type RouteContext, route } from "../http/router.ts";
 import { roomObject } from "../objects.ts";
-import { unwrap } from "../rooms/room-routes.ts";
 import { resolveInvitation } from "./invitation.ts";
 import { formatInviteKey, parseInviteKey } from "./invite-key.ts";
 

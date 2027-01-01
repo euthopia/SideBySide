@@ -12,6 +12,8 @@ export interface BoothPreferences {
   readonly guide: boolean;
   /** Advice from this device's own camera. Off until asked for, because it is a download. */
   readonly coach: boolean;
+  /** The phone's own voice reads each pose and number. */
+  readonly voice: boolean;
   /** Smoother skin in the preview and the print. The partner sees it too. */
   readonly touchUp: TouchUp;
 }
@@ -23,6 +25,7 @@ const storedPreferences = v.object({
   sound: v.exactOptional(v.boolean()),
   flash: v.exactOptional(v.boolean()),
   guide: v.exactOptional(v.boolean()),
+  voice: v.exactOptional(v.boolean()),
   coach: v.exactOptional(v.boolean()),
   touchUp: v.exactOptional(v.picklist(TOUCH_UPS)),
 });
@@ -48,6 +51,7 @@ function readPreferences(): BoothPreferences {
     flash: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     guide: true,
     coach: false,
+    voice: false,
     touchUp: "off",
   };
   try {

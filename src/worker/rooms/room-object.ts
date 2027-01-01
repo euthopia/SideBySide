@@ -15,6 +15,7 @@ import {
 import { createRoomState } from "@shared/room/transition.ts";
 import * as v from "valibot";
 import type { Env } from "../env.ts";
+import { type Answer, answer, refuse } from "../http/answer.ts";
 import { parseJson } from "../http/request.ts";
 import { issueInvitation } from "../invites/invitation.ts";
 import { displayShortCode } from "../invites/short-code.ts";
@@ -27,13 +28,6 @@ import { stillStatus } from "./stills.ts";
 
 /** Session descriptions are the largest thing people send as text, at around 10 kB. */
 const MAX_TEXT_LENGTH = 64_000;
-
-export type RoomRefusal = "unavailable" | "unauthorized" | "forbidden" | "full" | "busy";
-export type RoomAnswer<T> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly refusal: RoomRefusal };
-
-const answer = <T>(value: T): RoomAnswer<T> => ({ ok: true, value });
-const refuse = (refusal: RoomRefusal): RoomAnswer<never> => ({ ok: false, refusal });
 
 /**
  * One live session's front door: checks keys and invitations, understands messages, relays what the
@@ -78,7 +72,7 @@ export class RoomObject extends DurableObject<Env> {
   }
 
   /** Replaces the invitation, so the old link and code stop working. Host only. */
-  async rotateInvite(seatKey: string): Promise<RoomAnswer<InviteDetails>> {
+  async rotateInvite(seatKey: string): Promise<Answer<InviteDetails>> {
     const permission = await this.authorize(seatKey);
     if (!permission.ok) return permission;
     if (permission.value !== "host") return refuse("forbidden");
@@ -104,14 +98,14 @@ export class RoomObject extends DurableObject<Env> {
 
   async lookup(
     token: string,
-  ): Promise<RoomAnswer<Omit<InviteLookup & { status: "open" }, "inviteKey">>> {
+  ): Promise<Answer<Omit<InviteLookup & { status: "open" }, "inviteKey">>> {
     const invited = await this.#roomInvitedTo(token);
     if (!invited.ok) return invited;
     const { people, card, expiresAt } = invited.value.state;
     return answer({ status: "open", hostName: people.host?.name ?? "", card, expiresAt });
   }
 
-  async knock(token: string, name: string): Promise<RoomAnswer<RoomCredentials>> {
+  async knock(token: string, name: string): Promise<Answer<RoomCredentials>> {
     const seatKey = randomToken(256);
     const keyHash = await hashSecret(seatKey);
     const invited = await this.#roomInvitedTo(token);
@@ -122,7 +116,7 @@ export class RoomObject extends DurableObject<Env> {
   }
 
   /** Which seat a key belongs to. Someone still knocking has none. */
-  async authorize(seatKey: string): Promise<RoomAnswer<Seat>> {
+  async authorize(seatKey: string): Promise<Answer<Seat>> {
     const keyHash = await hashSecret(seatKey);
     const record = this.#store.record;
     if (!record) return refuse("unavailable");
@@ -130,7 +124,7 @@ export class RoomObject extends DurableObject<Env> {
     return seat ? answer(seat) : refuse("unauthorized");
   }
 
-  async putStill(seatKey: string, takeId: string, jpeg: Uint8Array): Promise<RoomAnswer<null>> {
+  async putStill(seatKey: string, takeId: string, jpeg: Uint8Array): Promise<Answer<null>> {
     const permission = await this.authorize(seatKey);
     if (!permission.ok) return permission;
     const state = this.#store.record?.state;
@@ -140,7 +134,7 @@ export class RoomObject extends DurableObject<Env> {
     return answer(null);
   }
 
-  async getPartnerStill(seatKey: string, takeId: string): Promise<RoomAnswer<ArrayBuffer>> {
+  async getPartnerStill(seatKey: string, takeId: string): Promise<Answer<ArrayBuffer>> {
     const permission = await this.authorize(seatKey);
     if (!permission.ok) return permission;
     if (!this.#store.record) return refuse("unavailable");
@@ -264,7 +258,7 @@ export class RoomObject extends DurableObject<Env> {
     await inviteCodeObject(code).release(roomId);
   }
 
-  async #roomInvitedTo(token: string): Promise<RoomAnswer<RoomRecord>> {
+  async #roomInvitedTo(token: string): Promise<Answer<RoomRecord>> {
     const tokenHash = await hashSecret(token);
     const record = this.#store.record;
     if (!record || !isSameHash(record.invitation.tokenHash, tokenHash)) {

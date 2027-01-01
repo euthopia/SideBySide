@@ -30,11 +30,11 @@ jobs:
     outputs:
       commit: ${{ steps.move.outputs.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.to == 'production' && 'uat' || 'main' }}
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
       - name: Refuse a version that was already released from another commit

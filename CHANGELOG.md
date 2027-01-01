@@ -1,6 +1,18 @@
 # Changelog
 
-Every release that reaches production, newest first. The version matches `package.json` and the Git tag.
+Every version, newest first. One that reached production also has a Git tag.
+
+## 0.5.0 (2027-01-02)
+
+### Added
+
+- A spoken count, in booth settings, that reads each pose and number aloud when you step back from the phone.
+- A caption you can edit before sharing.
+- The server side of Finish My Heart, a picture two people make in turns. Its screens follow in the next version.
+
+### Changed
+
+- Reports are now covered by a browser test from the form to the server.
 
 ## 0.4.1 (2027-01-02)
 

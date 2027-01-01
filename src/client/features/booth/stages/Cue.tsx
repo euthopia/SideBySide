@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "../../../ui/index.ts";
 import type { ShotCount } from "../hooks/useShotCount.ts";
+import { useSpokenCue } from "../hooks/useSpokenCue.ts";
 import styles from "./Cue.module.css";
 
 interface CueProps {
@@ -11,14 +12,17 @@ interface CueProps {
   readonly promptId: string | undefined;
   /** Null while lining up. */
   readonly count: ShotCount | null;
+  readonly voice: boolean;
   readonly onSkipPrompt?: (() => void) | undefined;
   /** More ways to get ready, next to the choice of pose. */
   readonly children?: ReactNode;
 }
 
 /** The pose, then the count, in one place. It sits by the lens so nobody looks away to read it. */
-export function Cue({ slot, promptId, count, onSkipPrompt, children }: CueProps) {
+export function Cue({ slot, promptId, count, voice, onSkipPrompt, children }: CueProps) {
   const pose = promptId === undefined ? "" : promptText(promptId);
+  const line = count && spoken(count, slot, pose);
+  useSpokenCue(voice, line);
   return (
     <div className={styles.cue}>
       {count?.kind === "count" ? (
@@ -46,7 +50,7 @@ export function Cue({ slot, promptId, count, onSkipPrompt, children }: CueProps)
       )}
       {count && (
         <p className="visually-hidden" aria-live="assertive">
-          {spoken(count, slot, pose)}
+          {line}
         </p>
       )}
     </div>

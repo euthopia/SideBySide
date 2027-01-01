@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => {
       exports: {
         RoomObject: exports.durableObject({ storage: "sqlite" }),
         InviteCodeObject: exports.durableObject({ storage: "sqlite" }),
+        HeartObject: exports.durableObject({ storage: "sqlite" }),
         LedgerObject: exports.durableObject({ storage: "sqlite" }),
       },
     },

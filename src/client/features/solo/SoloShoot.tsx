@@ -60,6 +60,7 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
             slot={slot}
             promptId={snapshot.prompts[slot]}
             count={count}
+            voice={booth.preferences.voice}
             onSkipPrompt={shot ? undefined : () => session.skipPrompt(slot)}
           >
             <PoseHelp booth={booth} canCoach={canCoach} />

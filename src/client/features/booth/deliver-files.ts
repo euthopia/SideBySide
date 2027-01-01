@@ -17,9 +17,9 @@ export async function saveFiles(files: readonly File[]): Promise<SaveAttempt> {
 
 export type ShareAttempt = "opened" | "cancelled" | "failed";
 
-export async function shareFiles(files: readonly File[]): Promise<ShareAttempt> {
+export async function shareFiles(files: readonly File[], caption = ""): Promise<ShareAttempt> {
   try {
-    await navigator.share({ files: [...files] });
+    await navigator.share({ files: [...files], ...(caption.trim() && { text: caption.trim() }) });
     return "opened";
   } catch (error) {
     return error instanceof DOMException && error.name === "AbortError" ? "cancelled" : "failed";

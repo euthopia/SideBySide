@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { LiveSession } from "../../../booth/contracts.ts";
 import { Button } from "../../../ui/index.ts";
 import { canShareFiles, shareFiles } from "../deliver-files.ts";
+import { CaptionField, DEFAULT_CAPTION } from "../stages/CaptionField.tsx";
 import styles from "./ShareTogether.module.css";
 
 interface ShareTogetherProps {
@@ -103,22 +104,26 @@ function Answer({ medium, partnerName, canAsk, send }: ShareTogetherProps) {
 
 function ApprovedShare({ medium, files, onShared }: ShareTogetherProps) {
   const [failed, setFailed] = useState(false);
+  const [caption, setCaption] = useState(DEFAULT_CAPTION);
   if (files.length > 0 && (failed || !canShareFiles(files))) {
     return <p>This browser can’t open a share menu. Save it, then post it from your photos.</p>;
   }
   const share = async () => {
-    const result = await shareFiles(files);
+    const result = await shareFiles(files, caption);
     if (result === "opened") onShared();
     setFailed(result === "failed");
   };
   return (
-    <Button
-      variant="secondary"
-      busy={files.length === 0}
-      icon={<Share size={20} strokeWidth={1.5} aria-hidden />}
-      onClick={() => void share()}
-    >
-      Share {THING[medium]}
-    </Button>
+    <>
+      <CaptionField value={caption} onChange={setCaption} />
+      <Button
+        variant="secondary"
+        busy={files.length === 0}
+        icon={<Share size={20} strokeWidth={1.5} aria-hidden />}
+        onClick={() => void share()}
+      >
+        Share {THING[medium]}
+      </Button>
+    </>
   );
 }

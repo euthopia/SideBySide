@@ -1,25 +1,12 @@
 import { createRoomSchema, MAX_STILL_BYTES } from "@shared/room/protocol.ts";
+import { unwrap } from "../http/answer.ts";
 import { HttpError, json } from "../http/errors.ts";
 import { bearerToken, readBody, readJson } from "../http/request.ts";
 import { type Route, type RouteContext, route } from "../http/router.ts";
 import { iceServers } from "../ice.ts";
 import { isRoomId, newRoomId } from "../invites/invite-key.ts";
 import { roomObject } from "../objects.ts";
-import type { RoomAnswer, RoomRefusal } from "./room-object.ts";
 import { looksLikeJpeg } from "./stills.ts";
-
-const REFUSAL_STATUS: Record<RoomRefusal, number> = {
-  unavailable: 404,
-  unauthorized: 401,
-  forbidden: 403,
-  full: 409,
-  busy: 409,
-};
-
-export function unwrap<T>(answer: RoomAnswer<T>): T {
-  if (answer.ok) return answer.value;
-  throw new HttpError(REFUSAL_STATUS[answer.refusal], answer.refusal);
-}
 
 /** Checked before the room is contacted, so made-up addresses never wake one. */
 function roomAt({ params }: RouteContext) {

@@ -12,7 +12,7 @@ export interface RouteContext {
 type Limiter = "CREATE_LIMITER" | "INVITE_LIMITER" | "EVENT_LIMITER";
 
 export interface Route {
-  readonly method: "GET" | "POST" | "PUT";
+  readonly method: "GET" | "POST" | "PUT" | "DELETE";
   readonly pattern: URLPattern;
   readonly limiter: Limiter | null;
   readonly handle: (context: RouteContext) => Promise<Response>;

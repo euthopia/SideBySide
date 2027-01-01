@@ -86,6 +86,7 @@ export function LineUp({
             slot={slot}
             promptId={promptId}
             count={count}
+            voice={booth.preferences.voice}
             onSkipPrompt={
               shot || reconnecting ? undefined : () => session.send({ type: "skip-prompt", slot })
             }
