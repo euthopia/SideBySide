@@ -20,4 +20,5 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Composition revision | Number naming one exact look and set of takes. Approval is always for a revision.      |
 | Strip / sheet        | One finished 1 x 4 print, and two matching copies side by side.                        |
 | Reveal               | The printer moment, shown to both people at the same server time.                      |
+| Mark                 | Where the coach asks someone to put their head, and a hand if the pose needs one.      |
 | Solo session         | The one-phone booth, for one person or a group. Nothing is uploaded.                   |

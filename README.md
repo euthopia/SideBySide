@@ -28,6 +28,7 @@ src/worker    One Durable Object per room, short codes, the ledger
 src/client
   booth/        contracts.ts: the seams every client module is built against
   camera/       getUserMedia, cropping, capture
+  coach/        Reading a pose and giving one piece of advice, all on the phone
   live/         Socket, clock, WebRTC, delivering photos
   solo/         The one-phone session
   strip/        Drawing strips, sheets and GIFs

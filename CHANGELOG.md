@@ -2,6 +2,16 @@
 
 Every release that reaches production, newest first. The version matches `package.json` and the Git tag.
 
+## 0.3.0 (2027-01-01)
+
+### Added
+
+- The pose coach. Tap “Coach my pose” and the booth says how to line up: closer, higher, nearer the line, where to put your hand. The outline joins up when you are in place. It runs on your phone and sends nothing.
+
+### Fixed
+
+- A deploy started by hand now reports its commit instead of the branch name.
+
 ## 0.2.0 (2027-01-01)
 
 ### Added

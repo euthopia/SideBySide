@@ -1,5 +1,5 @@
 import type { SeamPose } from "@shared/booth/prompts.ts";
-import { GUIDE_BOX, POSE_DRAWINGS, type PoseDrawing } from "./seam-poses.ts";
+import { GUIDE_BOX, HEAD, POSE_DRAWINGS, type PoseDrawing } from "./seam-poses.ts";
 
 export interface SeamPoseGuideProps {
   readonly pose: SeamPose;
@@ -45,8 +45,8 @@ function HalfPose({ drawing: { head, hand, handTransform } }: { readonly drawing
       <ellipse
         cx={head.x}
         cy={head.y}
-        rx="42"
-        ry="54"
+        rx={HEAD.rx}
+        ry={HEAD.ry}
         transform={`rotate(${head.tilt} ${head.x} ${head.y})`}
         strokeDasharray="0.1 7"
       />

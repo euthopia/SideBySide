@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import type { LiveSession, PartnerView } from "../../../booth/contracts.ts";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
+import { type PoseCoaching, usePoseCoach } from "../hooks/usePoseCoach.ts";
 import { useShotCount } from "../hooks/useShotCount.ts";
 import { useShotFeedback } from "../hooks/useShotFeedback.ts";
 import { BoothLayout } from "../stages/BoothLayout.tsx";
@@ -12,7 +13,7 @@ import { Cue, ShotPosition } from "../stages/Cue.tsx";
 import { ShotRow } from "../stages/ShotRow.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { FramingControls } from "./FramingControls.tsx";
-import { OwnHalf, PartnerHalf, SeamGuide, SeatedFrame } from "./LiveFrame.tsx";
+import { OwnHalf, PartnerHalf, SeamGuide, SeatedFrame, sideOf } from "./LiveFrame.tsx";
 import { ReportLink } from "./ReportLink.tsx";
 import { currentSlot, partnerName, type SeatedRoom, slotPhotos } from "./room-view.ts";
 
@@ -57,6 +58,13 @@ export function LineUp({
 
   const promptId = room.prompts[slot];
   const isTaken = count?.kind === "taken";
+  // Quiet from the first number on, so nothing competes with the shutter.
+  const coaching = usePoseCoach({
+    active: booth.preferences.coach && (!count || count.kind === "pose"),
+    camera: camera.state,
+    promptId,
+    place: sideOf(seat),
+  });
 
   return (
     <BoothLayout
@@ -80,6 +88,9 @@ export function LineUp({
             onSkipPrompt={
               shot || reconnecting ? undefined : () => session.send({ type: "skip-prompt", slot })
             }
+            onCoach={
+              booth.preferences.coach ? undefined : () => booth.changePreferences({ coach: true })
+            }
           />
         </>
       }
@@ -90,6 +101,7 @@ export function LineUp({
           reconnecting={reconnecting}
           booth={booth}
           isTaken={isTaken}
+          coaching={coaching}
         />
       }
       controls={
@@ -119,10 +131,18 @@ export function LineUp({
 
 type JoinedPreviewProps = Omit<LineUpProps, "session" | "inviteKey" | "onLeave"> & {
   readonly isTaken: boolean;
+  readonly coaching: PoseCoaching | null;
 };
 
 /** Both cameras as they will print, with the guides and the shutter over them. */
-function JoinedPreview({ seated, partner, reconnecting, booth, isTaken }: JoinedPreviewProps) {
+function JoinedPreview({
+  seated,
+  partner,
+  reconnecting,
+  booth,
+  isTaken,
+  coaching,
+}: JoinedPreviewProps) {
   const { room, seat } = seated;
   const { shot } = room;
   const { guide, flash } = booth.preferences;
@@ -133,7 +153,7 @@ function JoinedPreview({ seated, partner, reconnecting, booth, isTaken }: Joined
     <SeatedFrame
       seat={seat}
       guide={guide && !shot}
-      mine={<OwnHalf seat={seat} camera={booth.camera.state} />}
+      mine={<OwnHalf seat={seat} camera={booth.camera.state} coaching={coaching} />}
       theirs={
         <PartnerHalf
           seat={seat}

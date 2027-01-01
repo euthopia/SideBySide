@@ -6,6 +6,8 @@ export interface BoothPreferences {
   readonly flash: boolean;
   /** Eye-level marks and the pose outline over the preview. */
   readonly guide: boolean;
+  /** Advice from this device's own camera. Off until asked for, because it is a download. */
+  readonly coach: boolean;
 }
 
 const STORAGE_KEY = "side-by-side.booth-preferences";
@@ -30,6 +32,7 @@ function readPreferences(): BoothPreferences {
     sound: true,
     flash: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     guide: true,
+    coach: false,
   };
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
@@ -51,7 +54,8 @@ function onlyBooleans(stored: unknown): Partial<BoothPreferences> {
   if (typeof stored !== "object" || stored === null) return {};
   return Object.fromEntries(
     Object.entries(stored).filter(
-      ([key, value]) => ["sound", "flash", "guide"].includes(key) && typeof value === "boolean",
+      ([key, value]) =>
+        ["sound", "flash", "guide", "coach"].includes(key) && typeof value === "boolean",
     ),
   );
 }

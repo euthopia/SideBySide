@@ -44,6 +44,12 @@ export function BoothTools({ booth, onSwitchCamera, children }: BoothToolsProps)
           onChange={(guide) => changePreferences({ guide })}
         />
         <SwitchRow
+          label="Pose coach"
+          hint="Watches your own camera and says how to line up. It runs on this phone and nothing is kept."
+          checked={preferences.coach}
+          onChange={(coach) => changePreferences({ coach })}
+        />
+        <SwitchRow
           label="Sound"
           hint="A quiet tick, the shutter and the printer."
           checked={preferences.sound}

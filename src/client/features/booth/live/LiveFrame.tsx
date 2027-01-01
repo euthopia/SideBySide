@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { SeamPoseGuide } from "../../../art/index.ts";
 import type { PartnerView } from "../../../booth/contracts.ts";
 import type { CameraState } from "../hooks/useCamera.ts";
+import type { PoseCoaching } from "../hooks/usePoseCoach.ts";
+import { CoachTip } from "../stages/CoachTip.tsx";
 import {
   CameraFeed,
   HalfMessage,
@@ -14,7 +16,7 @@ import {
 import styles from "./LiveFrame.module.css";
 
 /** The host is on the left on every screen and in print. */
-const sideOf = (seat: Seat): "left" | "right" => (seat === "host" ? "left" : "right");
+export const sideOf = (seat: Seat): "left" | "right" => (seat === "host" ? "left" : "right");
 
 interface SeatedFrameProps {
   readonly seat: Seat;
@@ -34,7 +36,13 @@ export function SeatedFrame({ seat, mine, theirs, guide, children }: SeatedFrame
   );
 }
 
-export function OwnHalf({ seat, camera }: { readonly seat: Seat; readonly camera: CameraState }) {
+interface OwnHalfProps {
+  readonly seat: Seat;
+  readonly camera: CameraState;
+  readonly coaching?: PoseCoaching | null;
+}
+
+export function OwnHalf({ seat, camera, coaching }: OwnHalfProps) {
   return (
     <>
       {camera.status === "ready" ? (
@@ -46,6 +54,7 @@ export function OwnHalf({ seat, camera }: { readonly seat: Seat; readonly camera
       ) : (
         <HalfMessage>Your camera is starting</HalfMessage>
       )}
+      {coaching && <CoachTip {...coaching} />}
       <NameTag side={sideOf(seat)}>You</NameTag>
     </>
   );

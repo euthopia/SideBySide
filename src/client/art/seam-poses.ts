@@ -3,6 +3,9 @@ import type { SeamPose } from "@shared/booth/prompts.ts";
 /** A full 4:3 frame with the seam down the middle. */
 export const GUIDE_BOX = { width: 400, height: 300, seamX: 200 } as const;
 
+/** Half the width and height of the dotted head. */
+export const HEAD = { rx: 42, ry: 54 } as const;
+
 /**
  * Most of a pose is drawn once, for the left half, and mirrored for the right. That is what makes
  * the two halves meet at the same height. `shared` is drawn once, across the seam.
@@ -11,6 +14,8 @@ export interface PoseDrawing {
   /** Where the head goes, dotted. */
   readonly head: { readonly x: number; readonly y: number; readonly tilt: number };
   readonly hand: readonly string[];
+  /** Where the fingertips go, for poses in which the hands meet. */
+  readonly reach?: { readonly x: number; readonly y: number };
   /** Places a hand that was drawn around its own origin. */
   readonly handTransform?: string;
   readonly shared?: readonly string[];
@@ -19,6 +24,7 @@ export interface PoseDrawing {
 export const POSE_DRAWINGS: Readonly<Record<SeamPose, PoseDrawing>> = {
   heart: {
     head: { x: 110, y: 80, tilt: 8 },
+    reach: { x: 186, y: 165 },
     hand: [
       // Back of the hand, over the knuckles to the fingertips.
       "M52 300 C70 262 84 232 97 200 C108 166 134 136 166 136 C186 136 196 148 200 162",
@@ -33,6 +39,7 @@ export const POSE_DRAWINGS: Readonly<Record<SeamPose, PoseDrawing>> = {
   },
   "pinky-promise": {
     head: { x: 92, y: 92, tilt: 4 },
+    reach: { x: 180, y: 240 },
     hand: [
       // Thumb resting along the top of the fist.
       "M30 246 C48 230 62 214 76 198 C88 182 108 172 128 174 C140 175 142 188 130 191 C118 193 110 196 102 204",
@@ -60,6 +67,7 @@ export const POSE_DRAWINGS: Readonly<Record<SeamPose, PoseDrawing>> = {
   },
   cheers: {
     head: { x: 88, y: 88, tilt: 0 },
+    reach: { x: 176, y: 196 },
     hand: [
       // The cup, tipped towards the seam so the rims touch.
       "M141 156 L200 142",
@@ -76,6 +84,7 @@ export const POSE_DRAWINGS: Readonly<Record<SeamPose, PoseDrawing>> = {
   },
   "pass-object": {
     head: { x: 88, y: 86, tilt: 4 },
+    reach: { x: 160, y: 236 },
     hand: [
       // Thumb on the side of the box, fingers under it.
       "M36 268 C62 258 84 246 104 236 C116 228 126 216 136 208 C146 202 154 212 146 220 C138 228 132 236 130 246",
@@ -91,6 +100,7 @@ export const POSE_DRAWINGS: Readonly<Record<SeamPose, PoseDrawing>> = {
   },
   "pull-rope": {
     head: { x: 84, y: 92, tilt: -8 },
+    reach: { x: 136, y: 200 },
     hand: [
       // A fist closed round the rope.
       "M104 186 C102 174 116 172 119 184 L120 214 C120 226 105 225 104 214 Z",
@@ -105,6 +115,7 @@ export const POSE_DRAWINGS: Readonly<Record<SeamPose, PoseDrawing>> = {
   },
   "high-five": {
     head: { x: 74, y: 76, tilt: 4 },
+    reach: { x: 172, y: 136 },
     handTransform: "translate(131 196) rotate(35) scale(-1.28 1.28)",
     hand: [
       "M-20 84 C-20 58 -26 36 -27 18 C-28 4 -33 -12 -40 -28 C-44 -38 -32 -43 -28 -34 L-19 -10 C-20 -24 -23 -40 -24 -52 C-25 -62 -12 -64 -11 -54 L-6 -16 C-5 -30 -4 -46 -3 -60 C-2 -70 11 -69 10 -59 L8 -15 C12 -28 16 -40 20 -51 C24 -60 35 -56 33 -47 C30 -34 26 -18 24 -2 C24 4 27 6 30 2 C34 -4 40 -11 46 -16 C54 -22 62 -14 56 -7 C46 6 38 20 32 32 C28 42 22 58 20 84",

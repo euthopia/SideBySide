@@ -14,7 +14,13 @@
   text-wrap: balance;
 }
 
-.skip {
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.help > button {
   font-size: var(--text-sm);
 }
 

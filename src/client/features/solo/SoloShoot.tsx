@@ -2,10 +2,12 @@ import { Pause } from "lucide-react";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { Button, ScreenTitle } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
+import { usePoseCoach } from "../booth/hooks/usePoseCoach.ts";
 import { useShotCount } from "../booth/hooks/useShotCount.ts";
 import { useShotFeedback } from "../booth/hooks/useShotFeedback.ts";
 import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
+import { CoachTip } from "../booth/stages/CoachTip.tsx";
 import { Cue, ShotPosition } from "../booth/stages/Cue.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShootingSettings } from "../booth/stages/ShootingSettings.tsx";
@@ -36,6 +38,15 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
   useShotFeedback(count, booth.feedback);
   const openCamera = camera.state.status === "ready" ? camera.state.camera : null;
 
+  // It follows one person, so it has nothing useful to say to a group.
+  const canCoach = !snapshot.group;
+  const coaching = usePoseCoach({
+    active: preferences.coach && canCoach && (!count || count.kind === "pose"),
+    camera: camera.state,
+    promptId: snapshot.prompts[slot],
+    place: "whole",
+  });
+
   return (
     <BoothLayout
       onLeave={onLeave}
@@ -49,6 +60,11 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
             promptId={snapshot.prompts[slot]}
             count={count}
             onSkipPrompt={shot ? undefined : () => session.skipPrompt(slot)}
+            onCoach={
+              canCoach && !preferences.coach
+                ? () => booth.changePreferences({ coach: true })
+                : undefined
+            }
           />
         </>
       }
@@ -63,6 +79,7 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
           ) : (
             <HalfMessage>Your camera is starting</HalfMessage>
           )}
+          {coaching && <CoachTip {...coaching} />}
           {isTaken && <ShutterFlash key={shot?.fireAt} bright={preferences.flash} />}
         </WholeView>
       }

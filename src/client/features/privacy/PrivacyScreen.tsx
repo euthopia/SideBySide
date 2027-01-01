@@ -36,6 +36,15 @@ export default function PrivacyScreen() {
         </p>
       </Topic>
 
+      <Topic title="If you ask for coaching">
+        <p>
+          The pose coach looks at your own camera to see where your head and hands are, so it can
+          tell you how to line up. It doesn’t work out who you are, and it never rates how you look.
+          It runs in your browser. Nothing it sees is sent or kept, and it is off until you turn it
+          on.
+        </p>
+      </Topic>
+
       <Topic title="Sharing">
         <p>
           The booth offers to share a strip only after you both agree, and either of you can change
