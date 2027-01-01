@@ -17,3 +17,6 @@
 
 /heart/*
   X-Robots-Tag: noindex
+
+/days/*
+  X-Robots-Tag: noindex

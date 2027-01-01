@@ -17,6 +17,8 @@ const BoothRoute = lazy(loadBooth);
 const SoloBooth = lazy(loadSoloBooth);
 const StartHeartScreen = lazy(() => import("../features/heart/StartHeartScreen.tsx"));
 const HeartScreen = lazy(() => import("../features/heart/HeartScreen.tsx"));
+const DaysScreen = lazy(() => import("../features/days/DaysScreen.tsx"));
+const DuoScreen = lazy(() => import("../features/days/DuoScreen.tsx"));
 const NotFoundScreen = lazy(() => import("./NotFoundScreen.tsx"));
 
 export function App() {
@@ -38,6 +40,10 @@ export function App() {
           <Route path="/heart" component={StartHeartScreen} />
           <Route path="/heart/:heartId">
             {({ heartId }) => <HeartScreen key={heartId} heartId={heartId} />}
+          </Route>
+          <Route path="/days" component={DaysScreen} />
+          <Route path="/days/:duoId">
+            {({ duoId }) => <DuoScreen key={duoId} duoId={duoId} />}
           </Route>
           <Route path="/privacy" component={PrivacyScreen} />
           <Route path="/report" component={ReportScreen} />

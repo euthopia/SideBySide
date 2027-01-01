@@ -1,7 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/invite", "/code", "/solo", "/privacy", "/report", "/heart", "/nowhere"];
+const PAGES = [
+  "/",
+  "/invite",
+  "/code",
+  "/solo",
+  "/privacy",
+  "/report",
+  "/heart",
+  "/days",
+  "/nowhere",
+];
 const SIZES = [
   { width: 320, height: 640 },
   { width: 390, height: 844 },

@@ -1,24 +1,27 @@
 import { COUNTDOWN_SECONDS, type CountdownSeconds, type Seat } from "@shared/booth/vocabulary.ts";
 import { type ReactNode, useState } from "react";
-import { Button, ScreenTitle } from "../../ui/index.ts";
-import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
-import { usePoseCoach } from "../booth/hooks/usePoseCoach.ts";
-import { useShotCount } from "../booth/hooks/useShotCount.ts";
-import { useShotFeedback } from "../booth/hooks/useShotFeedback.ts";
-import { OwnHalf, SeamGuide, SeatedFrame, sideOf } from "../booth/live/LiveFrame.tsx";
-import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
-import { BoothTools } from "../booth/stages/BoothTools.tsx";
-import { CameraHelp } from "../booth/stages/CameraHelp.tsx";
-import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
-import { Cue } from "../booth/stages/Cue.tsx";
-import { PoseHelp } from "../booth/stages/PoseHelp.tsx";
-import { ShutterFlash } from "../booth/stages/Viewfinder.tsx";
+import { Button, ScreenTitle } from "../../../ui/index.ts";
+import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
+import { usePoseCoach } from "../hooks/usePoseCoach.ts";
+import { useShotCount } from "../hooks/useShotCount.ts";
+import { useShotFeedback } from "../hooks/useShotFeedback.ts";
+import { OwnHalf, SeamGuide, SeatedFrame, sideOf } from "../live/LiveFrame.tsx";
+import { BoothLayout } from "../stages/BoothLayout.tsx";
+import { BoothTools } from "../stages/BoothTools.tsx";
+import { CameraHelp } from "../stages/CameraHelp.tsx";
+import { ChoiceRow } from "../stages/ChoiceRow.tsx";
+import { Cue } from "../stages/Cue.tsx";
+import { PoseHelp } from "../stages/PoseHelp.tsx";
+import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { now, useTimedShot } from "./useTimedShot.ts";
 
-export const HEART_POSE = "half-a-heart";
+/** Enough for a print that fills a page. */
+const FULL_HEIGHT = 1080;
 
 interface TakeHalfProps {
   readonly seat: Seat;
+  readonly promptId: string;
+  readonly height?: number;
   readonly booth: BoothEquipment;
   /** What fills the other person's side: their half, or an empty place for it. */
   readonly other: ReactNode;
@@ -29,13 +32,23 @@ interface TakeHalfProps {
   readonly onLeave: () => void;
 }
 
-/** One half of a heart, lined up and taken on a timer. */
+/** One half of a picture, lined up and taken on a timer. */
 export function TakeHalf(props: TakeHalfProps) {
-  const { seat, booth, other, continueAt, note, onTaken, onLeave } = props;
+  const {
+    seat,
+    promptId,
+    height = FULL_HEIGHT,
+    booth,
+    other,
+    continueAt,
+    note,
+    onTaken,
+    onLeave,
+  } = props;
   const { camera, preferences } = booth;
   const [countdown, setCountdown] = useState<CountdownSeconds>(3);
   const opened = camera.state.status === "ready" ? camera.state.camera : null;
-  const shot = useTimedShot({ camera: opened, countdown, onTaken });
+  const shot = useTimedShot({ camera: opened, countdown, height, onTaken });
   const shotCount = useShotCount(shot.shotAt, countdown, now);
   const count = shot.shotAt === null ? null : shotCount;
   const isTaken = count?.kind === "taken";
@@ -43,7 +56,7 @@ export function TakeHalf(props: TakeHalfProps) {
   const coaching = usePoseCoach({
     active: preferences.coach && (!count || count.kind === "pose"),
     camera: camera.state,
-    promptId: HEART_POSE,
+    promptId,
     place: sideOf(seat),
   });
 
@@ -65,7 +78,7 @@ export function TakeHalf(props: TakeHalfProps) {
       cue={
         <>
           <ScreenTitle title="Take your half" className="visually-hidden" />
-          <Cue slot={0} of={1} promptId={HEART_POSE} count={count} voice={preferences.voice}>
+          <Cue slot={0} of={1} promptId={promptId} count={count} voice={preferences.voice}>
             <PoseHelp booth={booth} />
           </Cue>
         </>
@@ -77,7 +90,7 @@ export function TakeHalf(props: TakeHalfProps) {
           mine={<OwnHalf seat={seat} camera={camera.state} coaching={coaching} />}
           theirs={other}
         >
-          {preferences.guide && !isTaken && <SeamGuide promptId={HEART_POSE} />}
+          {preferences.guide && !isTaken && <SeamGuide promptId={promptId} />}
           {isTaken && <ShutterFlash bright={preferences.flash} />}
         </SeatedFrame>
       }

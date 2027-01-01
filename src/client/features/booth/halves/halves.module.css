@@ -1,0 +1,30 @@
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.title {
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-style: italic;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.card {
+  display: block;
+  width: min(100%, 24rem);
+  height: auto;
+  margin-inline: auto;
+  box-shadow: var(--shadow-print);
+  transform: rotate(-1.5deg);
+}

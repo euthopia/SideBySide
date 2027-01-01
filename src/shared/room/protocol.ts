@@ -104,6 +104,10 @@ export const FUNNEL_EVENTS = [
   "solo_to_invite",
   "saved",
   "share_sheet_opened",
+  "days_started",
+  "days_joined",
+  "day_half_added",
+  "day_finished",
 ] as const;
 export const funnelEventSchema = v.object({
   name: v.picklist(FUNNEL_EVENTS),

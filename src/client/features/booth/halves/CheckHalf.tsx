@@ -1,11 +1,11 @@
 import type { Seat } from "@shared/booth/vocabulary.ts";
 import { type ReactNode, useState } from "react";
-import { useSubmission } from "../../app/hooks/index.ts";
-import { Button, InlineNotice, ScreenTitle } from "../../ui/index.ts";
-import { SeatedFrame } from "../booth/live/LiveFrame.tsx";
-import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
-import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
-import styles from "./heart.module.css";
+import { useSubmission } from "../../../app/hooks/index.ts";
+import { Button, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
+import { SeatedFrame } from "../live/LiveFrame.tsx";
+import { BoothLayout } from "../stages/BoothLayout.tsx";
+import { SwitchRow } from "../stages/SwitchRow.tsx";
+import styles from "./halves.module.css";
 import { StillHalf } from "./StillHalf.tsx";
 
 interface CheckHalfProps {
@@ -16,6 +16,8 @@ interface CheckHalfProps {
   /** Who will be able to see it, and for how long it is held. */
   readonly explanation: string;
   readonly sendLabel: string;
+  /** The answer about sharing to begin with. */
+  readonly mayShareAtFirst?: boolean;
   readonly onSend: (mayShare: boolean) => Promise<void>;
   readonly onRetake: () => void;
   readonly onLeave: () => void;
@@ -23,8 +25,19 @@ interface CheckHalfProps {
 
 /** The last look before a half leaves this phone. */
 export function CheckHalf(props: CheckHalfProps) {
-  const { seat, photo, other, title, explanation, sendLabel, onSend, onRetake, onLeave } = props;
-  const [mayShare, setMayShare] = useState(false);
+  const {
+    seat,
+    photo,
+    other,
+    title,
+    explanation,
+    sendLabel,
+    onSend,
+    onRetake,
+    onLeave,
+    mayShareAtFirst = false,
+  } = props;
+  const [mayShare, setMayShare] = useState(mayShareAtFirst);
   const { busy, problem, submit } = useSubmission();
 
   return (

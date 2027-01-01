@@ -1,5 +1,5 @@
-import { useObjectUrl } from "../booth/hooks/useObjectUrl.ts";
-import styles from "./heart.module.css";
+import { useObjectUrl } from "../hooks/useObjectUrl.ts";
+import styles from "./halves.module.css";
 
 /** A half that has already been taken, in its place in the frame. */
 export function StillHalf({ photo, label }: { readonly photo: Blob; readonly label: string }) {

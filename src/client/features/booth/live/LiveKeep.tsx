@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useState } from "react";
 import { track } from "../../../api/index.ts";
 import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
-import { Button, Dialog, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
+import { Button, ButtonLink, Dialog, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../hooks/useKeepsake.ts";
 import { useReveal } from "../hooks/useReveal.ts";
@@ -112,6 +112,12 @@ export function LiveKeep({
             <Button variant="quiet" onClick={onMakeAnother}>
               Make another
             </Button>
+          </div>
+          <div className={styles.everyDay}>
+            <p>Want to see {name} every day? Take half a photo each, whenever you’re free.</p>
+            <ButtonLink to="/days" variant="quiet">
+              Try Day by Day
+            </ButtonLink>
           </div>
           <div>
             <PrivacyNote mode="live" />

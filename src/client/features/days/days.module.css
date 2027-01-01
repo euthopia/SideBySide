@@ -1,0 +1,160 @@
+.people {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.people a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  border-bottom: 1px solid var(--hairline);
+  color: inherit;
+  font-size: var(--text-lg);
+}
+
+/* A print with nothing on it yet. */
+.poseCard {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 22rem);
+  margin: 0;
+}
+
+.poseCard figcaption {
+  font-size: var(--text-sm);
+}
+
+.blankPrint {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  border: var(--space-2) solid var(--paper-raised);
+  background: linear-gradient(to right, var(--blush) 50%, var(--oatmeal) 50%);
+  box-shadow: var(--shadow-print);
+  color: var(--cherry);
+}
+
+.poseArt {
+  width: 100%;
+  height: 100%;
+}
+
+.poseWords {
+  padding: var(--space-5);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-style: italic;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.frame {
+  display: block;
+  width: min(100%, 26rem);
+  padding: 0;
+  border: var(--space-2) solid var(--paper-raised);
+  background: none;
+  box-shadow: var(--shadow-print);
+}
+
+button.frame,
+.print {
+  cursor: pointer;
+}
+
+.poseOver {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--cherry);
+  pointer-events: none;
+}
+
+.today,
+.progress,
+.invite,
+.settings {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.progress,
+.invite {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--blush);
+}
+
+.places {
+  display: flex;
+  gap: var(--space-3);
+  padding: 0;
+  color: var(--blush-deep);
+  list-style: none;
+}
+
+.places li[data-filled] {
+  color: var(--cherry);
+}
+
+.places svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.album {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.album ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.print {
+  display: grid;
+  width: 100%;
+  padding: var(--space-1) var(--space-1) 0;
+  border: 0;
+  background: var(--paper-raised);
+  box-shadow: 0 1px 3px var(--hairline);
+  color: inherit;
+  font: inherit;
+}
+
+.undeveloped {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  background: var(--blush);
+  font-size: var(--text-sm);
+}
+
+.printDate {
+  padding: var(--space-2);
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
+.settings {
+  justify-items: stretch;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.stripTitle {
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-style: italic;
+}
+
+.stripTitle:focus {
+  outline: none;
+}

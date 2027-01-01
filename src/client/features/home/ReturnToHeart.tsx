@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { savedHearts } from "../../heart/access.ts";
+import { savedHearts } from "../../heart/saved-hearts.ts";
 import { Button } from "../../ui/index.ts";
 import styles from "./ReturnToBooth.module.css";
 
@@ -14,7 +14,7 @@ export function ReturnToHeart() {
     <div className={styles.return}>
       <p>Your half-heart is out there.</p>
       <div className={styles.choices}>
-        <Button variant="quiet" onClick={() => navigate(`/heart/${newest.heartId}`)}>
+        <Button variant="quiet" onClick={() => navigate(`/heart/${newest.id}`)}>
           See if it’s finished
         </Button>
       </div>

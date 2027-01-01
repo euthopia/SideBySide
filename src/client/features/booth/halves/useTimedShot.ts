@@ -1,9 +1,8 @@
 import { type CountdownSeconds, HALF_ASPECT } from "@shared/booth/vocabulary.ts";
 import { useEffect, useEffectEvent, useState } from "react";
-import type { Camera } from "../../booth/contracts.ts";
-import { fireAt, MAX_LATENESS_MS } from "../../camera/index.ts";
+import type { Camera } from "../../../booth/contracts.ts";
+import { fireAt, MAX_LATENESS_MS } from "../../../camera/index.ts";
 
-const HALF_HEIGHT = 1080;
 /** Time to read the pose before the first number. */
 const POSE_MS = 1_200;
 export const now = (): number => performance.now();
@@ -11,18 +10,20 @@ export const now = (): number => performance.now();
 interface TimedShotOptions {
   readonly camera: Camera | null;
   readonly countdown: CountdownSeconds;
+  /** In pixels. */
+  readonly height: number;
   readonly onTaken: (photo: Blob) => void;
 }
 
 /** One photo on a timer, for a picture that nobody else has to be ready for. */
-export function useTimedShot({ camera, countdown, onTaken }: TimedShotOptions) {
+export function useTimedShot({ camera, countdown, height, onTaken }: TimedShotOptions) {
   const [shotAt, setShotAt] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
 
   const expose = useEffectEvent(async (lateness: number) => {
     try {
       if (!camera || lateness > MAX_LATENESS_MS) throw new Error("The shutter was missed");
-      onTaken(await camera.capture({ aspect: HALF_ASPECT, height: HALF_HEIGHT }));
+      onTaken(await camera.capture({ aspect: HALF_ASPECT, height }));
     } catch {
       setFailed(true);
       setShotAt(null);

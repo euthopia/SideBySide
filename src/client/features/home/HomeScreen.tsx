@@ -2,11 +2,13 @@ import { Link2 } from "lucide-react";
 import { Link } from "wouter";
 import { Wordmark } from "../../art/index.ts";
 import { ButtonLink, ScreenTitle } from "../../ui/index.ts";
+import { EveryDay } from "./EveryDay.tsx";
 import styles from "./HomeScreen.module.css";
 import { HowItWorks } from "./HowItWorks.tsx";
 import { ReturnToBooth } from "./ReturnToBooth.tsx";
 import { ReturnToHeart } from "./ReturnToHeart.tsx";
 import { TapedPhoto } from "./TapedPhoto.tsx";
+import { TodayWith } from "./TodayWith.tsx";
 
 export default function HomeScreen() {
   return (
@@ -24,6 +26,7 @@ export default function HomeScreen() {
             <TapedPhoto />
           </div>
           <div className={styles.offer}>
+            <TodayWith />
             <ReturnToBooth />
             <ReturnToHeart />
             <ScreenTitle title="Two cities, one strip." className={styles.brandLine} />
@@ -42,6 +45,7 @@ export default function HomeScreen() {
         </main>
       </div>
       <HowItWorks />
+      <EveryDay />
       <footer className={styles.footer}>
         <Link href="/privacy">Privacy</Link>
         <Link href="/report">Report a problem</Link>

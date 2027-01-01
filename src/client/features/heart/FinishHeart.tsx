@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { type HeartAccess, heartLink, returnHeart } from "../../heart/index.ts";
+import { returnHeart } from "../../heart/index.ts";
+import { type Access, linkTo } from "../../sealed/index.ts";
+import { CheckHalf } from "../booth/halves/CheckHalf.tsx";
+import { StillHalf } from "../booth/halves/StillHalf.tsx";
+import { TakeHalf } from "../booth/halves/TakeHalf.tsx";
 import { useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
-import { CheckHalf } from "./CheckHalf.tsx";
 import { FinishedHeart } from "./FinishedHeart.tsx";
-import { StillHalf } from "./StillHalf.tsx";
-import { TakeHalf } from "./TakeHalf.tsx";
-import { formatDeadline } from "./words.ts";
+import { formatDeadline, HEART_POSE } from "./words.ts";
 
 interface FinishHeartProps {
-  readonly access: HeartAccess;
+  readonly access: Access;
   readonly theirs: Blob;
   readonly partnerAgrees: boolean;
   readonly expiresAt: number;
@@ -56,9 +57,10 @@ export function FinishHeart({ access, theirs, partnerAgrees, expiresAt }: Finish
         />
       ) : (
         <TakeHalf
+          promptId={HEART_POSE}
           {...shared}
           booth={booth}
-          continueAt={heartLink(access)}
+          continueAt={linkTo("heart", access)}
           note="Nobody else can see this. You’ll check it before it goes back."
           onTaken={setMine}
         />

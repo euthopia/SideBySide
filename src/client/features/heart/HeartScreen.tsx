@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { failureMessage } from "../../app/hooks/index.ts";
 import {
   confirmSaved,
-  type HeartPacket,
   type LocatedHeart,
   locateHeart,
   readPacket,
   savedHearts,
 } from "../../heart/index.ts";
+import type { PhotoPacket } from "../../sealed/index.ts";
 import { Button, ButtonLink, InlineNotice, Screen } from "../../ui/index.ts";
 import { BlankTicket } from "../invite/InviteTicket.tsx";
 import { FinishedHeart } from "./FinishedHeart.tsx";
@@ -19,7 +19,7 @@ type Loaded =
   | { readonly kind: "loading" }
   | { readonly kind: "failed"; readonly message: string }
   | { readonly kind: "gone" }
-  | { readonly kind: "found"; readonly heart: LocatedHeart; readonly packet: HeartPacket | null };
+  | { readonly kind: "found"; readonly heart: LocatedHeart; readonly packet: PhotoPacket | null };
 
 /** Whoever opens a heart, at whatever point it is. Nothing is accepted just by opening it. */
 export default function HeartScreen({ heartId }: { readonly heartId: string }) {
@@ -76,7 +76,7 @@ async function load(heartId: string): Promise<Loaded> {
 
 interface OpenHeartProps {
   readonly heart: LocatedHeart;
-  readonly packet: HeartPacket | null;
+  readonly packet: PhotoPacket | null;
   readonly onAccepted: () => void;
 }
 
@@ -120,17 +120,14 @@ function OpenHeart({ heart, packet, onAccepted }: OpenHeartProps) {
         onSaved={() => {
           // If this fails, the copy is still deleted when the seven days are up.
           void confirmSaved(access).catch(() => undefined);
-          savedHearts.settle(access.heartId);
+          savedHearts.settle(access.id);
         }}
       />
     );
   }
   if (status === "waiting" || status === "claimed") {
     return (
-      <SentHeart
-        heart={savedHearts.find(access.heartId) ?? { ...access, expiresAt }}
-        status={status}
-      />
+      <SentHeart heart={savedHearts.find(access.id) ?? { ...access, expiresAt }} status={status} />
     );
   }
   return (

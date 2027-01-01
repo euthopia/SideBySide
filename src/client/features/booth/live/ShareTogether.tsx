@@ -6,7 +6,7 @@ import type { LiveSession } from "../../../booth/contracts.ts";
 import { Button } from "../../../ui/index.ts";
 import { canShareFiles, shareFiles } from "../deliver-files.ts";
 import { CaptionField, DEFAULT_CAPTION } from "../stages/CaptionField.tsx";
-import styles from "./ShareTogether.module.css";
+import styles from "../stages/ShareTogether.module.css";
 
 interface ShareTogetherProps {
   readonly medium: ShareMedium;

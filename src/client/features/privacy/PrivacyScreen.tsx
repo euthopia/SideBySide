@@ -46,6 +46,16 @@ export default function PrivacyScreen() {
         </p>
       </Topic>
 
+      <Topic title="If you do Day by Day">
+        <p>
+          Both names and every photo are locked on your phones, with a key we never receive. Neither
+          of you can see the other’s half of a day until both are in. We keep the locked photos for
+          40 days so you can come back to them, and know only which days have a half. If either of
+          you ends it, we delete everything straight away. If neither of you adds a photo for 90
+          days, we do the same.
+        </p>
+      </Topic>
+
       <Topic title="If you ask for coaching">
         <p>
           The pose coach looks at your own camera to see where your head and hands are, so it can

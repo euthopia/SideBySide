@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { type SavedHeart, startHeart } from "../../heart/index.ts";
+import { CheckHalf } from "../booth/halves/CheckHalf.tsx";
+import { TakeHalf } from "../booth/halves/TakeHalf.tsx";
 import { useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
-import { CheckHalf } from "./CheckHalf.tsx";
 import { EmptyHalf } from "./EmptyHalf.tsx";
 import { SentHeart } from "./SentHeart.tsx";
-import { TakeHalf } from "./TakeHalf.tsx";
+import { HEART_POSE } from "./words.ts";
 
 /** Takes the first half and sends it off. */
 export default function StartHeartScreen() {
@@ -21,6 +22,7 @@ export default function StartHeartScreen() {
   if (!photo) {
     return (
       <TakeHalf
+        promptId={HEART_POSE}
         seat="host"
         booth={booth}
         other={<EmptyHalf outlined={booth.preferences.guide} />}

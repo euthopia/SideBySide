@@ -2,6 +2,13 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.8.0 (2027-01-02)
+
+### Added
+
+- Day by Day, a small daily habit for two. Everyone gets the same pose each day, you each take half when you have a minute, and neither sees the other’s until both are in. Every four days together print a strip, and missing a day costs nothing.
+- A daily reminder for the phone’s own calendar.
+
 ## 0.7.0 (2027-01-02)
 
 ### Added

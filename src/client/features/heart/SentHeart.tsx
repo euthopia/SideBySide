@@ -1,10 +1,11 @@
 import type { HeartStatus } from "@shared/heart/protocol.ts";
-import { Share } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useSubmission } from "../../app/hooks/index.ts";
-import { endHeart, heartLink, type SavedHeart } from "../../heart/index.ts";
+import { endHeart, type SavedHeart } from "../../heart/index.ts";
+import { linkTo } from "../../sealed/index.ts";
 import { Button, CopyButton, Dialog, InlineNotice, Screen } from "../../ui/index.ts";
+import { SendLink } from "../booth/stages/SendLink.tsx";
 import { HeartTicket } from "./HeartTicket.tsx";
 import styles from "./heart.module.css";
 import { formatDeadline, INVITATION } from "./words.ts";
@@ -27,7 +28,13 @@ export function SentHeart({ heart, status, isNew = false }: SentHeartProps) {
       figure={<HeartTicket />}
       actions={
         <>
-          {!isAccepted && claimKey && <SendLink link={heartLink({ ...heart, key: claimKey })} />}
+          {!isAccepted && claimKey && (
+            <SendLink
+              link={linkTo("heart", { ...heart, key: claimKey })}
+              text={INVITATION}
+              copyLabel="Copy link for them"
+            />
+          )}
           <TakeBack heart={heart} />
         </>
       }
@@ -43,29 +50,9 @@ export function SentHeart({ heart, status, isNew = false }: SentHeartProps) {
           Come back here to see the finished picture. This phone will remember. To open it somewhere
           else, keep your own link and don’t pass it on.
         </p>
-        <CopyButton text={heartLink(heart)} label="Copy my own link" variant="quiet" />
+        <CopyButton text={linkTo("heart", heart)} label="Copy my own link" variant="quiet" />
       </div>
     </Screen>
-  );
-}
-
-function SendLink({ link }: { readonly link: string }) {
-  const canOpenShareMenu = typeof navigator.share === "function";
-  // Closing the share menu is not a failure, and the browser does not say what was chosen.
-  const share = () => void navigator.share({ text: INVITATION, url: link }).catch(() => undefined);
-  return (
-    <>
-      {canOpenShareMenu && (
-        <Button icon={<Share size={20} strokeWidth={1.5} aria-hidden />} onClick={share}>
-          Send the link
-        </Button>
-      )}
-      <CopyButton
-        text={link}
-        label="Copy link for them"
-        variant={canOpenShareMenu ? "secondary" : "primary"}
-      />
-    </>
   );
 }
 

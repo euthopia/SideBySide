@@ -104,3 +104,9 @@
   font-size: var(--text-sm);
   text-underline-offset: 0.25em;
 }
+
+.everyDay {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
