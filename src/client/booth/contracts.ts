@@ -1,0 +1,150 @@
+/**
+ * The seams between the client's modules. Screens depend on these types and never on WebRTC,
+ * WebSockets, getUserMedia or canvas directly.
+ */
+import type { CountdownSeconds, FrameId, Mood, Seat } from "@shared/booth/vocabulary.ts";
+import type { Rejection, RoomCommand } from "@shared/room/commands.ts";
+import type { RoomState } from "@shared/room/state.ts";
+import type { Observable } from "./observable.ts";
+
+/* ---------------------------------------------------------------- Camera: client/camera */
+
+export type Facing = "front" | "rear";
+
+export type CameraFault = "denied" | "missing" | "busy" | "insecure" | "unsupported";
+
+export interface Camera {
+  readonly stream: MediaStream;
+  readonly facing: Facing;
+  /**
+   * Front cameras are shown mirrored and saved mirrored, so a raised hand stays on the side the
+   * person saw it. The seam depends on this being consistent from preview to print.
+   */
+  readonly mirrored: boolean;
+  /** A centre-cropped JPEG still, oriented and mirrored as previewed. */
+  capture(crop: { aspect: number; height: number }): Promise<Blob>;
+  stop(): void;
+}
+
+/* ------------------------------------------------------------- Live session: client/live */
+
+export type LiveEnding =
+  | "left"
+  | "partner-left"
+  | "turned-away"
+  | "expired"
+  | "unauthorized"
+  /** The same seat was opened in another tab. */
+  | "replaced";
+
+export type PartnerView =
+  | { readonly kind: "none" }
+  | { readonly kind: "stream"; readonly stream: MediaStream }
+  /** The direct connection is unavailable; about one still per second instead. */
+  | { readonly kind: "stills"; readonly url: string };
+
+export type LiveStatus =
+  | { readonly kind: "connecting" }
+  | { readonly kind: "knocking" }
+  | { readonly kind: "online" }
+  | { readonly kind: "reconnecting" }
+  | { readonly kind: "ended"; readonly because: LiveEnding };
+
+export interface LiveSnapshot {
+  readonly status: LiveStatus;
+  readonly seat: Seat | null;
+  /** The last room state the server confirmed. Kept while reconnecting. */
+  readonly room: RoomState | null;
+  readonly partner: PartnerView;
+  /** Halves held on this device, by take id. A take can be printed once both are present. */
+  readonly stills: ReadonlyMap<string, Partial<Readonly<Record<Seat, Blob>>>>;
+  readonly lastRejection: { readonly command: string; readonly reason: Rejection } | null;
+}
+
+export interface LiveSession extends Observable<LiveSnapshot> {
+  send(command: RoomCommand): void;
+  /** Current time on the server's clock. Compare with `shot.fireAt` and `revealAt`. */
+  serverNow(): number;
+  /** Shares this camera with the partner and uses it for every exposure. Replaces any previous one. */
+  useCamera(camera: Camera): void;
+  /** Ends the session for both people. */
+  leave(): void;
+  /** Releases resources without leaving; the seat can be resumed later. */
+  dispose(): void;
+}
+
+/* ------------------------------------------------------------- Solo session: client/solo */
+
+export type SoloPhase = "framing" | "shooting" | "review" | "decorating" | "finished";
+
+export interface SoloSnapshot {
+  readonly phase: SoloPhase;
+  readonly countdown: CountdownSeconds;
+  readonly mood: Mood;
+  /** Group prompts are offered only when this is on. */
+  readonly group: boolean;
+  readonly prompts: readonly string[];
+  readonly photos: readonly (Blob | null)[];
+  /** The slot being shot and the performance.now() time of its shutter. */
+  readonly shot: { readonly slot: number; readonly fireAt: number } | null;
+  /** A retake waiting to be compared with the kept photo in the same slot. */
+  readonly challenger: { readonly slot: number; readonly photo: Blob } | null;
+  readonly retakesUsed: readonly number[];
+  readonly look: SoloLook;
+  readonly captureFailed: boolean;
+}
+
+export interface SoloLook {
+  readonly frame: FrameId;
+  readonly showDate: boolean;
+  readonly city: string | null;
+}
+
+export interface SoloSession extends Observable<SoloSnapshot> {
+  useCamera(camera: Camera): void;
+  setCountdown(seconds: CountdownSeconds): void;
+  setMood(mood: Mood): void;
+  setGroup(group: boolean): void;
+  skipPrompt(slot: number): void;
+  start(): void;
+  pause(): void;
+  retake(slot: number): void;
+  judgeRetake(accept: boolean): void;
+  continueToDecorate(): void;
+  backToReview(): void;
+  setLook(change: Partial<SoloLook>): void;
+  finish(): void;
+  editAgain(): void;
+  startOver(): void;
+  dispose(): void;
+}
+
+/* --------------------------------------------------------------------- Strip: client/strip */
+
+export type StripRow =
+  | { readonly kind: "split"; readonly left: Blob; readonly right: Blob }
+  | { readonly kind: "full"; readonly photo: Blob };
+
+/** Everything needed to draw a strip. The same content always draws the same pixels. */
+export interface StripContent {
+  readonly frame: FrameId;
+  readonly rows: readonly StripRow[];
+  /** Already formatted for display, e.g. "1 January 2027". Null hides the line. */
+  readonly date: string | null;
+  /** City names as display text, left to right. Empty hides the line. */
+  readonly places: readonly string[];
+  /** e.g. "about 10,550 km apart". Null hides the line. */
+  readonly distance: string | null;
+  readonly firstStrip: boolean;
+}
+
+export type StripLayout = "single" | "double";
+
+export interface StripRenderer {
+  /** 1080 x 3240 JPEG. */
+  strip(content: StripContent): Promise<Blob>;
+  /** 2160 x 3240 JPEG: two matching copies with complementary edges and a cut guide. */
+  sheet(content: StripContent): Promise<Blob>;
+  /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */
+  gif(content: StripContent): Promise<Blob>;
+}

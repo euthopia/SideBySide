@@ -1,0 +1,46 @@
+/** The words the whole product shares. See CONTEXT.md for what each one means. */
+
+export const SHOTS_PER_STRIP = 4;
+export const RETAKES_PER_SLOT = 3;
+
+export const SEATS = ["host", "guest"] as const;
+export type Seat = (typeof SEATS)[number];
+
+export const partnerOf = (seat: Seat): Seat => (seat === "host" ? "guest" : "host");
+
+export const COUNTDOWN_SECONDS = [3, 5, 10] as const;
+export type CountdownSeconds = (typeof COUNTDOWN_SECONDS)[number];
+
+export const MOODS = ["sweet", "chaotic", "cool", "nostalgic", "surprise"] as const;
+export type Mood = (typeof MOODS)[number];
+
+export const FRAME_IDS = [
+  "ivory-classic",
+  "cherry-crush",
+  "sunday-morning",
+  "midnight-flash",
+  "red-thread",
+  "side-by-side",
+] as const;
+export type FrameId = (typeof FRAME_IDS)[number];
+
+export const INVITE_CARD_IDS = [
+  "classic",
+  "romantic",
+  "friendship",
+  "long-distance",
+  "playful",
+] as const;
+export type InviteCardId = (typeof INVITE_CARD_IDS)[number];
+
+/** What both people must separately agree to before the product offers to share it. */
+export const SHARE_MEDIA = ["strip", "gif"] as const;
+export type ShareMedium = (typeof SHARE_MEDIA)[number];
+
+/**
+ * One person's half of a frame, portrait. Both the viewfinder crop and the transferred still use
+ * this ratio, so what someone sees in the preview is exactly what is printed.
+ */
+export const HALF_ASPECT = 2 / 3;
+/** A full frame is two halves side by side. */
+export const FRAME_ASPECT = HALF_ASPECT * 2;

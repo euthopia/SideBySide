@@ -1,0 +1,51 @@
+/* Warm ivory paper, cherry ink. Every colour, size and duration in the product comes from here. */
+:root {
+  --paper: #fffbf4;
+  --paper-raised: #ffffff;
+  --blush: #f5dedf;
+  --blush-deep: #e6b9bc;
+  --cherry: #ab0627;
+  --cherry-pressed: #85041e;
+  --ink: #211c1b;
+  --ink-soft: #70635d;
+  --on-cherry: #fffbf4;
+  --hairline: color-mix(in srgb, var(--ink) 12%, transparent);
+  --positive: #2f6b45;
+
+  /* Artwork only. Not for text or controls. */
+  --cocoa: #654435;
+  --oatmeal: #ead9c4;
+  --rosewood: #b9695c;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "DM Sans Variable", system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-title: 2rem;
+  --text-hero: clamp(3rem, 14vw, 5.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --control-height: 3.5rem;
+  --target-min: 2.75rem;
+  --radius-pill: 999px;
+  --radius-card: 0.75rem;
+  --radius-photo: 0.25rem;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 140ms;
+  --medium: 320ms;
+  --reveal: 4s;
+
+  --shadow-print: 0 1px 2px rgb(33 28 27 / 0.1), 0 14px 32px -12px rgb(33 28 27 / 0.28);
+}
