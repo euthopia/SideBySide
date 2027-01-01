@@ -1,0 +1,57 @@
+.cue {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+}
+
+.pose {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.skip {
+  font-size: var(--text-sm);
+}
+
+.numeral {
+  color: var(--cherry);
+  font-family: var(--font-display);
+  font-size: clamp(7.5rem, calc((100dvh - 75vw - 20rem) * 1.15), 17rem);
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  line-height: 0.8;
+  animation: land 260ms var(--ease);
+}
+
+.position {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 35rem) {
+  .pose {
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .numeral {
+    font-size: clamp(8.5rem, 34dvh, 18rem);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 35rem) and (max-height: 30rem) {
+  .pose {
+    font-size: 1.5rem;
+  }
+}

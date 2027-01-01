@@ -1,0 +1,139 @@
+.booth {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--paper);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: env(safe-area-inset-top) max(var(--space-2), env(safe-area-inset-right)) 0
+    max(var(--space-2), env(safe-area-inset-left));
+}
+
+.bar > button {
+  justify-self: start;
+}
+
+.label {
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.tools {
+  display: flex;
+  justify-self: end;
+}
+
+.stage {
+  display: grid;
+  grid-template-rows: minmax(6.75rem, 1fr) auto auto;
+  justify-items: center;
+}
+
+.cue {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 30rem;
+  padding: var(--space-1) var(--space-4);
+  text-align: center;
+}
+
+/* Edge to edge on a phone, and never so tall that the buttons leave the screen. */
+.picture {
+  width: min(100%, calc((100dvh - 23rem) * 4 / 3));
+  min-width: min(100%, 20rem);
+}
+
+/* Tall enough for the fullest set of controls, so the picture stays put as they change. */
+.controls {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  max-width: 30rem;
+  border: 0;
+  min-height: 16.75rem;
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+/* Short phones, and browsers with their bars showing. */
+@media (orientation: portrait) and (max-height: 44rem) {
+  .controls {
+    gap: var(--space-2);
+    min-height: 13.25rem;
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+  }
+}
+
+/* Phones on their side, and every larger screen: controls beside the picture, as tall as it is. */
+@media (orientation: landscape) and (min-width: 35rem) {
+  .booth {
+    --edge: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
+    --column: clamp(17rem, 30vw, 25rem);
+    --gap: clamp(var(--space-4), 3vw, var(--space-7));
+    --headroom: var(--space-4);
+    --picture-width: min(
+      min(100vw, 90rem) -
+      var(--column) -
+      var(--gap) -
+      2 *
+      var(--edge),
+      (100dvh - 2 * var(--headroom)) *
+      4 / 3
+    );
+
+    grid-template:
+      "picture bar" auto
+      "picture cue" minmax(0, 1fr)
+      "picture controls" auto
+      / var(--picture-width) var(--column);
+    justify-content: center;
+    column-gap: var(--gap);
+    padding-block: calc((100dvh - var(--picture-width) * 3 / 4) / 2);
+  }
+
+  .bar {
+    grid-area: bar;
+    padding: 0;
+  }
+
+  .stage {
+    display: contents;
+  }
+
+  .picture {
+    grid-area: picture;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cue {
+    grid-area: cue;
+    padding-inline: 0;
+  }
+
+  .controls {
+    grid-area: controls;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+/* A tall desktop window has room to hold everything away from its edges. */
+@media (orientation: landscape) and (min-width: 64rem) and (min-height: 40rem) {
+  .booth {
+    --headroom: var(--space-7);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 35rem) and (max-height: 30rem) {
+  .controls {
+    gap: var(--space-2);
+  }
+}

@@ -1,0 +1,15 @@
+import { exports } from "cloudflare:workers";
+import type { InviteCodeObject } from "./invites/invite-code-object.ts";
+import type { LedgerObject } from "./ledger/ledger-object.ts";
+import type { RoomObject } from "./rooms/room-object.ts";
+
+/** How each Durable Object is addressed. Return types are explicit because the classes import this. */
+
+export const roomObject = (roomId: string): DurableObjectStub<RoomObject> =>
+  exports.RoomObject.getByName(roomId);
+
+export const inviteCodeObject = (code: string): DurableObjectStub<InviteCodeObject> =>
+  exports.InviteCodeObject.getByName(code);
+
+export const ledgerObject = (): DurableObjectStub<LedgerObject> =>
+  exports.LedgerObject.getByName("main");

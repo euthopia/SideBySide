@@ -1,0 +1,13 @@
+.return {
+  display: grid;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--blush);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-inline: calc(var(--space-3) * -1);
+}

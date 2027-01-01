@@ -1,0 +1,61 @@
+/* A line to write on, like the back of a print. */
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.control {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink-soft);
+  border-radius: 0;
+  background: none;
+  font-size: var(--text-lg);
+  transition: border-color var(--fast) var(--ease);
+}
+
+.control:focus-visible {
+  outline: none;
+  border-bottom-color: var(--cherry);
+  box-shadow: 0 1px 0 var(--cherry);
+}
+
+.control::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.control[aria-invalid="true"] {
+  border-bottom-color: var(--cherry);
+}
+
+.multiline {
+  display: block;
+  resize: vertical;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.hint,
+.error {
+  font-size: var(--text-sm);
+}
+
+.hint {
+  color: var(--ink-soft);
+}
+
+.error {
+  color: var(--cherry);
+}
+
+.hint:empty {
+  display: none;
+}

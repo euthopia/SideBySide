@@ -1,0 +1,57 @@
+import type { InviteCardId } from "@shared/booth/vocabulary.ts";
+import { type SubmitEvent, useId, useState } from "react";
+import { useLocation } from "wouter";
+import { createRoom, savedSeat, track } from "../../api/index.ts";
+import { useSubmission } from "../../app/hooks/index.ts";
+import { Button, InlineNotice, Screen } from "../../ui/index.ts";
+import { CardPicker } from "./CardPicker.tsx";
+import { FirstNameField } from "./FirstNameField.tsx";
+
+export default function InviteScreen() {
+  const [, navigate] = useLocation();
+  const formId = useId();
+  const [card, setCard] = useState<InviteCardId>("classic");
+  const [name, setName] = useState("");
+  const [nameMissing, setNameMissing] = useState(false);
+  const { busy, problem, submit } = useSubmission();
+
+  const createInvitation = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const hostName = name.trim();
+    setNameMissing(!hostName);
+    if (!hostName) {
+      event.currentTarget.querySelector("input")?.focus();
+      return;
+    }
+
+    submit(async () => {
+      const { roomId, seatKey, ...invite } = await createRoom({ hostName, card });
+      savedSeat.save({ roomId, seatKey, role: "host", expiresAt: invite.expiresAt, invite });
+      track({ name: "invite_created", mode: "live" });
+      navigate("/booth");
+    });
+  };
+
+  return (
+    <Screen
+      title="Write an invitation"
+      back="/"
+      figure={<CardPicker value={card} from={name.trim()} onChange={setCard} />}
+      actions={
+        <Button type="submit" form={formId} busy={busy}>
+          Create invitation
+        </Button>
+      }
+    >
+      <form id={formId} onSubmit={createInvitation} noValidate>
+        <FirstNameField
+          value={name}
+          hint="It goes on the ticket."
+          missing={nameMissing}
+          onChange={setName}
+        />
+      </form>
+      {problem && <InlineNotice tone="problem">{problem}</InlineNotice>}
+    </Screen>
+  );
+}

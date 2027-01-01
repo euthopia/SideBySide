@@ -1,0 +1,39 @@
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.reasons {
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reasons legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.reasons label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  border-bottom: 1px solid var(--hairline);
+  cursor: pointer;
+}
+
+.reasons input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--cherry);
+}
+
+.missing {
+  padding-top: var(--space-2);
+  color: var(--cherry);
+  font-size: var(--text-sm);
+}

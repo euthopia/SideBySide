@@ -84,6 +84,8 @@ export interface Shot {
   /** Also the id of the resulting take. */
   readonly id: string;
   readonly slot: number;
+  /** Server-clock time the shot was proposed. Both phones must acknowledge it soon after. */
+  readonly openedAt: number;
   readonly acknowledged: readonly Seat[];
   /** Server-clock time of the shutter. Null until both phones have acknowledged the shot. */
   readonly fireAt: number | null;
@@ -102,6 +104,7 @@ export type ShareAgreement =
   | { readonly status: "private" }
   | { readonly status: "requested"; readonly by: Seat }
   | { readonly status: "approved" }
-  | { readonly status: "declined" };
+  /** Only the person who declined may ask again. */
+  | { readonly status: "declined"; readonly by: Seat };
 
 export type RoomNotice = "paused" | "partner-dropped" | "capture-failed";

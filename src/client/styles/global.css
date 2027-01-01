@@ -63,6 +63,7 @@ svg {
   white-space: nowrap;
 }
 
+/* biome-ignore-start lint/complexity/noImportantStyles: a person's motion preference outranks every component. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -72,3 +73,4 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: see above. */

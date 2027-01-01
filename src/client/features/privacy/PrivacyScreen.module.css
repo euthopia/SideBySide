@@ -1,0 +1,31 @@
+.promise {
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+
+.topic {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.topic h2 {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.topic h2 + * {
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.topic ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-4);
+}
+
+.topic a {
+  color: var(--cherry);
+  text-underline-offset: 0.25em;
+}

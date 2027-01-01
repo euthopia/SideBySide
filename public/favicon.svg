@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Side by Side</title>
+  <rect width="64" height="64" rx="12" fill="#fffbf4" />
+  <path fill="#ab0627" d="M31 19.5C27 10 10 11 10 26c0 12 12.5 18.5 21 27z" />
+  <path fill="#e6b9bc" d="M33 19.5C37 10 54 11 54 26c0 12-12.5 18.5-21 27z" />
+</svg>

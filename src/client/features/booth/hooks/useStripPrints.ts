@@ -1,0 +1,70 @@
+import { useCallback, useMemo, useState } from "react";
+import type { StripContent, StripRenderer } from "../../../booth/contracts.ts";
+import { createStripRenderer } from "../../../strip/index.ts";
+import { type Rendered, useRendered } from "./useRendered.ts";
+
+type Extra = "sheet" | "gif";
+
+export interface StripPrints {
+  readonly strip: Rendered;
+  readonly sheet: Rendered;
+  readonly gif: Rendered;
+  /** Sheets and GIFs take a moment, so they are made only once somebody asks. */
+  request(extra: Extra): void;
+}
+
+/** Draws the strip, and the other ways to keep it, for the content on screen. Null draws nothing. */
+export function useStripPrints(latest: StripContent | null): StripPrints {
+  const [renderer] = useState<StripRenderer>(createStripRenderer);
+  const [requested, setRequested] = useState<Readonly<Record<Extra, boolean>>>({
+    sheet: false,
+    gif: false,
+  });
+  const content = useUnchanged(latest);
+
+  const strip = useRendered(
+    useMemo(() => content && (() => renderer.strip(content)), [renderer, content]),
+  );
+  const sheet = useRendered(
+    useMemo(
+      () => (content && requested.sheet ? () => renderer.sheet(content) : null),
+      [renderer, content, requested.sheet],
+    ),
+  );
+  const gif = useRendered(
+    useMemo(
+      () => (content && requested.gif ? () => renderer.gif(content) : null),
+      [renderer, content, requested.gif],
+    ),
+  );
+  const request = useCallback(
+    (extra: Extra) => setRequested((current) => ({ ...current, [extra]: true })),
+    [],
+  );
+  return { strip, sheet, gif, request };
+}
+
+/** Room updates arrive for many reasons. Only a real change to the strip should draw it again. */
+function useUnchanged(latest: StripContent | null): StripContent | null {
+  const [content, setContent] = useState(latest);
+  if (latest !== content && !isSameStrip(latest, content)) {
+    setContent(latest);
+    return latest;
+  }
+  return content;
+}
+
+function isSameStrip(a: StripContent | null, b: StripContent | null): boolean {
+  if (!a || !b) return a === b;
+  return (
+    a.frame === b.frame &&
+    a.date === b.date &&
+    a.distance === b.distance &&
+    a.firstStrip === b.firstStrip &&
+    a.places.join() === b.places.join() &&
+    blobsOf(a).every((blob, index) => blob === blobsOf(b)[index])
+  );
+}
+
+const blobsOf = (content: StripContent): Blob[] =>
+  content.rows.flatMap((row) => (row.kind === "split" ? [row.left, row.right] : [row.photo]));

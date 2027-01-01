@@ -10,16 +10,16 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "cf build",
     "preview": "vite preview",
-    "typecheck": "tsc -b",
+    "typecheck": "cf workers types && tsc -b",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "deploy": "wrangler deploy"
+    "deploy": "cf deploy --prebuilt"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",
@@ -34,7 +34,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
-    "@cloudflare/vite-plugin": "^2.2.3",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@playwright/test": "^1.66.1",
     "@testing-library/react": "^16.3.3",
@@ -42,10 +42,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "cf": "^1.4.0",
     "happy-dom": "^21.0.4",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^4.1.12",
-    "wrangler": "^4.177.0"
+    "vitest": "^4.1.12"
   }
 }

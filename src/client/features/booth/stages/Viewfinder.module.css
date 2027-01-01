@@ -1,0 +1,128 @@
+.view {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.whole {
+  grid-template-columns: 1fr;
+}
+
+.half {
+  position: relative;
+  overflow: hidden;
+  background: var(--blush);
+}
+
+.feed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mirrored {
+  transform: scaleX(-1);
+}
+
+/* The dotted line both people aim for. */
+.seam {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 1px);
+  border-left: 2px dotted var(--paper);
+  filter: drop-shadow(0 0 1px var(--ink));
+}
+
+.eyeLevel,
+.eyeLevel::after {
+  position: absolute;
+  width: var(--space-4);
+  border-top: 2px solid var(--paper);
+}
+
+.eyeLevel {
+  inset-inline: 0;
+  top: 38%;
+  filter: drop-shadow(0 0 1px var(--ink));
+  width: auto;
+  border-top: 0;
+}
+
+.eyeLevel::before {
+  position: absolute;
+  left: 0;
+  width: var(--space-4);
+  border-top: 2px solid var(--paper);
+  content: "";
+}
+
+.eyeLevel::after {
+  right: 0;
+  content: "";
+}
+
+.name {
+  position: absolute;
+  z-index: 1;
+  bottom: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-2));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-photo);
+  background: var(--paper);
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: 1.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.left {
+  left: var(--space-2);
+}
+
+.right {
+  right: var(--space-2);
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--blush);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.flash {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  background: var(--paper-raised);
+  opacity: 0;
+  pointer-events: none;
+  animation: flash 420ms ease-out;
+}
+
+/* Stays until the photo is in, so it also works for someone who asked for no motion. */
+.border {
+  position: absolute;
+  inset: 0;
+  border: var(--space-2) solid var(--cherry);
+}
+
+@keyframes flash {
+  0%,
+  22% {
+    opacity: 1;
+  }
+}

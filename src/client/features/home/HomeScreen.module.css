@@ -1,0 +1,174 @@
+.home {
+  overflow-x: clip;
+}
+
+.opening {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: env(safe-area-inset-top) max(var(--space-5), env(safe-area-inset-right)) 0
+    max(var(--space-5), env(safe-area-inset-left));
+}
+
+.wordmark {
+  color: var(--cherry);
+  font-size: 1.625rem;
+}
+
+.links {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.links a,
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+}
+
+.links a:hover,
+.footer a:hover {
+  text-decoration-color: currentColor;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The photo takes whatever height the words and buttons leave. */
+.photo {
+  --print-border: 0.5rem;
+
+  flex: 1 1 18rem;
+  min-height: 15rem;
+  max-height: 32rem;
+  padding: var(--space-5) var(--space-4) var(--space-2);
+}
+
+.photo > * {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.offer {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-5) max(var(--space-3), env(safe-area-inset-bottom));
+}
+
+.brandLine {
+  max-width: 4.9em;
+  color: var(--cherry);
+  font-size: var(--text-hero);
+  font-style: italic;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-2);
+}
+
+.brandLine:focus {
+  outline: none;
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-left))
+    max(var(--space-5), env(safe-area-inset-bottom));
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+/* Phones on their side and wider: the photo on a sheet of blush, the words beside it. */
+@media (min-width: 48rem) {
+  .opening {
+    position: relative;
+  }
+
+  .opening::before {
+    position: absolute;
+    inset: 0 42% 0 0;
+    background: var(--blush);
+    content: "";
+  }
+
+  .bar {
+    position: relative;
+  }
+
+  .main {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    align-items: center;
+  }
+
+  .photo {
+    --print-border: clamp(0.5rem, 1vw, 0.875rem);
+
+    flex: none;
+    width: 100%;
+    max-height: none;
+    padding: var(--space-4) 0 var(--space-5) clamp(var(--space-5), 5vw, 6rem);
+  }
+
+  .photo > * {
+    width: 100%;
+    max-width: calc((100svh - 9rem) * 4 / 3);
+    height: auto;
+    margin-inline: auto 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .brandLine {
+    margin-bottom: var(--space-4);
+  }
+
+  .offer {
+    max-width: 30rem;
+    margin-inline: 0;
+    padding-inline: clamp(var(--space-5), 4vw, 5rem);
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 30rem) {
+  .brandLine {
+    margin-bottom: var(--space-1);
+    font-size: 3rem;
+  }
+
+  .offer {
+    gap: var(--space-3);
+    padding-block: 0;
+  }
+
+  .actions {
+    gap: var(--space-2);
+  }
+}

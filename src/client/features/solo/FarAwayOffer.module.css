@@ -1,0 +1,18 @@
+.offer {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-block: 2px dotted var(--cherry);
+}
+
+.offer h2 {
+  font-size: var(--text-title);
+  font-style: italic;
+}
+
+.offer div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

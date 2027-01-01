@@ -1,0 +1,28 @@
+/* Room for the machine is kept, so nothing jumps when it slides away. */
+.rest {
+  display: grid;
+  justify-items: center;
+  padding-top: calc(var(--machine-height) - var(--space-3) - 0.4375rem);
+}
+
+.strip,
+.sheet {
+  height: auto;
+  box-shadow: var(--shadow-print);
+  transform: rotate(-2deg);
+  animation: lay-down 620ms var(--ease);
+}
+
+.strip {
+  width: var(--strip-width);
+}
+
+.sheet {
+  width: calc(var(--strip-width) * 2);
+}
+
+@keyframes lay-down {
+  from {
+    transform: translateY(calc(var(--space-2) * -1)) rotate(0deg);
+  }
+}

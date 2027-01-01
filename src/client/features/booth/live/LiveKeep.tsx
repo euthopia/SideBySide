@@ -1,0 +1,163 @@
+import { partnerOf, type ShareMedium } from "@shared/booth/vocabulary.ts";
+import { type ReactNode, useCallback, useState } from "react";
+import { track } from "../../../api/index.ts";
+import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
+import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
+import { Button, Dialog, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
+import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
+import { useKeepsake } from "../hooks/useKeepsake.ts";
+import { useReveal } from "../hooks/useReveal.ts";
+import type { StripPrints } from "../hooks/useStripPrints.ts";
+import { SoundToggle } from "../stages/BoothTools.tsx";
+import { GifKeepsake } from "../stages/GifKeepsake.tsx";
+import { KeepStage } from "../stages/KeepStage.tsx";
+import { PrivacyNote } from "../stages/PrivacyNote.tsx";
+import { RevealPrint } from "../stages/RevealPrint.tsx";
+import { SaveChoices } from "../stages/SaveChoices.tsx";
+import styles from "./live.module.css";
+import { ReportLink } from "./ReportLink.tsx";
+import { partnerName, type SeatedRoom } from "./room-view.ts";
+import { ShareTogether } from "./ShareTogether.tsx";
+
+interface LiveKeepProps {
+  readonly seated: SeatedRoom;
+  readonly session: LiveSession;
+  readonly prints: StripPrints;
+  readonly booth: BoothEquipment;
+  readonly reconnecting: boolean;
+  /** Set when the room has closed but the strip is still on this device. */
+  readonly ending: LiveEnding | null;
+  readonly inviteKey: string | undefined;
+  readonly onLeave: () => void;
+  readonly onMakeAnother: () => void;
+}
+
+/** The printer, then keeping and sharing. Everything here works from files already on this device. */
+export function LiveKeep({
+  seated,
+  session,
+  prints,
+  booth,
+  reconnecting,
+  ending,
+  inviteKey,
+  onLeave,
+  onMakeAnother,
+}: LiveKeepProps) {
+  const { room, seat } = seated;
+  const { revealAt } = room;
+  const name = partnerName(seated);
+  const reveal = useReveal(
+    useCallback(() => (revealAt ?? 0) - session.serverNow(), [revealAt, session]),
+  );
+  const keepsake = useKeepsake(prints, () => track({ name: "saved", mode: "live" }));
+  const canAsk = !ending && !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected);
+
+  const sharing = (medium: ShareMedium, files: readonly File[]): ReactNode => (
+    <ShareTogether
+      medium={medium}
+      agreement={room.sharing[medium]}
+      seat={seat}
+      partnerName={name}
+      files={files}
+      canAsk={canAsk}
+      send={session.send}
+      onShared={() => track({ name: "share_sheet_opened", mode: "live" })}
+    />
+  );
+
+  return (
+    <KeepStage
+      onLeave={onLeave}
+      tools={<SoundToggle booth={booth} />}
+      print={
+        <RevealPrint
+          reveal={reveal}
+          stripUrl={prints.strip.url}
+          keepsake={keepsake}
+          alt={`The finished strip of you and ${name}`}
+          playSound={booth.feedback.print}
+        />
+      }
+    >
+      {!reveal.printing && (
+        <>
+          <ScreenTitle title="Your strip is ready" className={styles.title} />
+          {ending && (
+            <InlineNotice tone="info">
+              {ending === "partner-left" ? `${name} has left, and the` : "The"} booth is closed.
+              Save your strip before you close this page.
+            </InlineNotice>
+          )}
+          <SaveChoices keepsake={keepsake} />
+          {sharing("strip", keepsake.files)}
+          {keepsake.attempt && <AnalyticsConsent />}
+          <GifKeepsake
+            gif={prints.gif}
+            onRequest={() => prints.request("gif")}
+            onSave={(files) => void keepsake.save(files)}
+            sharing={(files) => sharing("gif", files)}
+          />
+          <div className={styles.afterwards}>
+            <Button variant="quiet" onClick={reveal.replay}>
+              Print it again
+            </Button>
+            {!ending && (
+              <EditAgain
+                partnerName={name}
+                disabled={reconnecting}
+                onConfirm={() => session.send({ type: "edit-again" })}
+              />
+            )}
+            <Button variant="quiet" onClick={onMakeAnother}>
+              Make another
+            </Button>
+          </div>
+          <div>
+            <PrivacyNote mode="live" />
+            <p className={`${styles.soft} ${styles.centred}`}>
+              Nobody can stop a screenshot, or take back a copy that’s already saved.
+            </p>
+            <ReportLink inviteKey={inviteKey} />
+          </div>
+        </>
+      )}
+    </KeepStage>
+  );
+}
+
+interface EditAgainProps {
+  readonly partnerName: string;
+  readonly disabled: boolean;
+  readonly onConfirm: () => void;
+}
+
+/** Reopening the strip reopens it for both, so it says so first. */
+function EditAgain({ partnerName: name, disabled, onConfirm }: EditAgainProps) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <Button variant="quiet" disabled={disabled} onClick={() => setAsking(true)}>
+        Edit again
+      </Button>
+      <Dialog
+        open={asking}
+        title="Change the strip?"
+        onClose={() => setAsking(false)}
+        actions={
+          <>
+            <Button onClick={onConfirm}>Change it</Button>
+            <Button variant="secondary" onClick={() => setAsking(false)}>
+              Leave it as it is
+            </Button>
+          </>
+        }
+      >
+        <p>
+          It opens again for {name} too. You’ll both approve the new version, and decide about
+          sharing again.
+        </p>
+      </Dialog>
+    </>
+  );
+}

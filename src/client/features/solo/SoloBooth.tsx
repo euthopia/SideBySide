@@ -1,0 +1,17 @@
+import { useEffect, useState } from "react";
+import type { SoloSession } from "../../booth/contracts.ts";
+import { createSoloSession } from "../../solo/index.ts";
+import { Screen } from "../../ui/index.ts";
+import { SoloRoom } from "./SoloRoom.tsx";
+
+export default function SoloBooth() {
+  const [session, setSession] = useState<SoloSession | null>(null);
+
+  useEffect(() => {
+    const created = createSoloSession();
+    setSession(created);
+    return () => created.dispose();
+  }, []);
+
+  return session ? <SoloRoom session={session} /> : <Screen title="Opening the booth" />;
+}

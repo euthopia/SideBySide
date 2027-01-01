@@ -17,7 +17,7 @@ export default defineConfig({
       },
       {
         resolve,
-        plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
+        plugins: [cloudflareTest({ config: true })],
         test: { name: "worker", include: ["src/worker/**/*.test.ts"] },
       },
     ],

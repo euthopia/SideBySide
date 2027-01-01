@@ -1,0 +1,70 @@
+.how {
+  display: grid;
+  gap: var(--space-7);
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-5) var(--space-7);
+}
+
+.ticket {
+  --ticket-width: min(16rem, 70vw);
+
+  justify-self: center;
+  transform: rotate(3deg);
+}
+
+.words {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.words h2 {
+  font-size: var(--text-title);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.steps h3 {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.steps p {
+  max-width: 42ch;
+  color: var(--ink-soft);
+}
+
+.privacy {
+  max-width: 42ch;
+}
+
+.privacy a {
+  display: inline-block;
+  padding-block: var(--space-2);
+  color: var(--cherry);
+  text-underline-offset: 0.25em;
+}
+
+@media (min-width: 48rem) {
+  .how {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    align-items: center;
+    max-width: 76rem;
+    padding-block: 8rem;
+  }
+
+  .ticket {
+    --ticket-width: min(20rem, 28vw);
+
+    grid-area: 1 / 1;
+  }
+
+  .words h2 {
+    font-size: calc(var(--text-title) * 1.5);
+  }
+}

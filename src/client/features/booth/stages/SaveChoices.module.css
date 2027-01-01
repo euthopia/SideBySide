@@ -1,0 +1,13 @@
+.save {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.result {
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.result:empty {
+  display: none;
+}

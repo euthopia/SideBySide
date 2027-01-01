@@ -1,0 +1,44 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-print);
+  list-style: none;
+}
+
+.row li {
+  position: relative;
+}
+
+.row button {
+  display: block;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.current::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--cherry);
+  content: "";
+  pointer-events: none;
+}
+
+.blank,
+.arriving {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--blush);
+}
+
+.arriving {
+  font-size: var(--text-xs);
+}

@@ -1,0 +1,18 @@
+.help {
+  display: grid;
+  align-content: center;
+  gap: var(--space-4);
+  max-width: 28rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--space-5);
+}
+
+.title {
+  font-size: var(--text-title);
+  font-style: italic;
+}
+
+.title:focus {
+  outline: none;
+}

@@ -1,0 +1,97 @@
+import type { ReactNode } from "react";
+import { Link } from "wouter";
+import { AnalyticsConsent } from "../../app/analytics-consent/index.ts";
+import { Screen } from "../../ui/index.ts";
+import styles from "./PrivacyScreen.module.css";
+
+export default function PrivacyScreen() {
+  return (
+    <Screen title="How your photos are handled" back="/">
+      <p className={styles.promise}>Private by default. You decide together what gets shared.</p>
+
+      <Topic title="Who can see you">
+        <p>
+          When you check your camera, the picture stays on your phone. Your guest or host sees you
+          only after the host lets the guest in. A link or a code lets someone ask to join. It never
+          lets them in by itself.
+        </p>
+      </Topic>
+
+      <Topic title="Where the live picture goes">
+        <p>
+          It goes directly between your two phones when the connection allows it. When it doesn’t,
+          it passes through a relay on the way. If video isn’t possible at all, small still pictures
+          pass through our server instead. We don’t record or keep any of it. There is no sound.
+        </p>
+      </Topic>
+
+      <Topic title="Where your photos go">
+        <p>
+          Your phone takes your half and your partner’s phone takes theirs. If a half has to pass
+          through our server to reach the other phone, we delete it once it has been delivered, or
+          after 24 hours at most. Each phone puts the strip together itself.
+        </p>
+        <p>
+          With one phone, photos stay on your device unless you share them. Nothing is uploaded.
+        </p>
+      </Topic>
+
+      <Topic title="Sharing">
+        <p>
+          The booth offers to share a strip only after you both agree, and either of you can change
+          your mind before it is sent. We can’t take back a screenshot, or a copy that someone has
+          already saved or passed on.
+        </p>
+      </Topic>
+
+      <Topic title="What a booth remembers">
+        <p>
+          While a booth is open, our server keeps both first names, the invitation, the settings you
+          chose, and a city if you added one. All of it is deleted after 24 hours. Your browser
+          keeps a key to your place in the booth, so you can return after closing the page.
+        </p>
+      </Topic>
+
+      <Topic title="What we don’t do">
+        <ul>
+          <li>Use your photos to train any model</li>
+          <li>Ask for your location or read it from your device</li>
+          <li>Ask for the microphone</li>
+          <li>Show ads, or sell what we know about you</li>
+        </ul>
+      </Topic>
+
+      <Topic title="Counting steps">
+        <p>
+          If you allow it, we count how many people reach a step such as “strip finished”. We store
+          the name of the step and a daily total. There are no photos, names, cities or codes in it.
+        </p>
+        <AnalyticsConsent revisable />
+      </Topic>
+
+      <Topic title="Our hosting provider">
+        <p>
+          Side by Side runs on Cloudflare. Like any website’s host, it handles your network address
+          to deliver the page and to hold back abuse.
+        </p>
+      </Topic>
+
+      <Topic title="Ask us to remove something">
+        <p>
+          <Link href="/report">Send a report</Link> and choose “I’m in a photo and want it removed”.
+          You don’t need an account. We keep reports for 180 days, with your email only if you gave
+          it.
+        </p>
+      </Topic>
+    </Screen>
+  );
+}
+
+function Topic({ title, children }: { readonly title: string; readonly children: ReactNode }) {
+  return (
+    <section className={styles.topic}>
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}

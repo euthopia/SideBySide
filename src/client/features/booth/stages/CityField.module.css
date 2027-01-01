@@ -1,0 +1,66 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink-soft);
+  border-radius: 0;
+  background: none;
+  font-size: var(--text-lg);
+}
+
+.field input:focus-visible {
+  border-bottom-color: var(--cherry);
+  outline: none;
+  box-shadow: 0 1px 0 var(--cherry);
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--text-lg);
+}
+
+.results {
+  display: grid;
+}
+
+.results button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.results button:hover,
+.results [aria-selected="true"] {
+  background: var(--blush);
+}
+
+.results span,
+.hint {
+  font-size: var(--text-sm);
+}
+
+.hint {
+  color: var(--ink-soft);
+}

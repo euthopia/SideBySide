@@ -39,8 +39,9 @@ export type LiveEnding =
 
 export type PartnerView =
   | { readonly kind: "none" }
-  | { readonly kind: "stream"; readonly stream: MediaStream }
-  /** The direct connection is unavailable; about one still per second instead. */
+  /** `mirrored` says how to show the raw stream so that it matches the partner's printed half. */
+  | { readonly kind: "stream"; readonly stream: MediaStream; readonly mirrored: boolean }
+  /** No direct connection: about one still per second, already mirrored as it will print. */
   | { readonly kind: "stills"; readonly url: string };
 
 export type LiveStatus =

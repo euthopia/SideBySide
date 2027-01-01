@@ -1,0 +1,14 @@
+.help {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.help ol {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+}
+
+.help li::marker {
+  color: var(--cherry);
+}

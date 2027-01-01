@@ -1,0 +1,96 @@
+/* The strip's own size is shared with PrintedStrip, so it comes to rest exactly where it was fed. */
+.printer {
+  display: grid;
+  justify-items: center;
+}
+
+.machine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(var(--strip-width) + 9.5rem, 100%);
+  height: var(--machine-height);
+  padding: 0 var(--space-5) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-print);
+  animation: settle var(--medium) var(--ease);
+}
+
+.brand {
+  font-size: var(--text-lg);
+}
+
+.lamp {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--cherry);
+}
+
+/* A slit cut into the front plate. Its dark inside is what the paper comes out of. */
+.slot {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  width: calc(var(--strip-width) + var(--space-5));
+  height: 0.875rem;
+  border-radius: var(--radius-photo);
+  background: var(--ink);
+  box-shadow:
+    inset 0 2px 0 rgb(0 0 0 / 0.6),
+    0 1px 0 var(--paper-raised);
+  transform: translateX(-50%);
+}
+
+/* Begins at the middle of the slot and hides whatever has not been fed yet. */
+.mouth {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--strip-width) + 2 * var(--space-5));
+  height: calc(var(--strip-width) * 3 + var(--space-5));
+  margin-top: calc((var(--space-3) + 0.4375rem) * -1);
+  padding-inline: var(--space-5);
+  overflow: hidden;
+}
+
+.paper {
+  width: var(--strip-width);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-print);
+  will-change: transform;
+}
+
+.paper img {
+  width: 100%;
+  height: auto;
+}
+
+/* The lip of the slot falls across the top of the paper. */
+.shade {
+  position: absolute;
+  top: 0;
+  left: var(--space-5);
+  width: var(--strip-width);
+  box-shadow: 0 0 6px 3px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.skip {
+  margin-top: var(--space-2);
+}
+
+@media (orientation: landscape) and (min-width: 35rem) {
+  .skip {
+    position: fixed;
+    right: max(var(--space-5), env(safe-area-inset-right));
+    bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-4) * -1));
+  }
+}

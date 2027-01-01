@@ -1,0 +1,17 @@
+import type { Camera, StripRenderer } from "../../../booth/contracts.ts";
+
+/** Stand-ins for the parts of the browser and the app that a component test can't run. */
+
+export const aCamera = (): Camera => ({
+  stream: new MediaStream(),
+  facing: "front",
+  mirrored: true,
+  capture: () => Promise.reject(new Error("The screens never capture")),
+  stop: () => undefined,
+});
+
+export const aStripRenderer = (): StripRenderer => ({
+  strip: () => Promise.resolve(new Blob(["strip"], { type: "image/jpeg" })),
+  sheet: () => Promise.resolve(new Blob(["sheet"], { type: "image/jpeg" })),
+  gif: () => Promise.resolve(new Blob(["gif"], { type: "image/gif" })),
+});

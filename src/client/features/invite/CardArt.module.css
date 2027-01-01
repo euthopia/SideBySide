@@ -1,0 +1,36 @@
+.art {
+  width: 100%;
+  height: auto;
+}
+
+.seam {
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.missing {
+  fill: none;
+  stroke: var(--cherry);
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.handle {
+  fill: none;
+  stroke-width: 9;
+}
+
+.frame {
+  fill: none;
+  stroke: var(--oatmeal);
+  stroke-width: 5;
+}

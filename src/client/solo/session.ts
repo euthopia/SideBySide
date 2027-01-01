@@ -1,0 +1,63 @@
+import { FRAME_ASPECT } from "@shared/booth/vocabulary.ts";
+import type { Camera, SoloSession } from "../booth/contracts.ts";
+import { Store } from "../booth/observable.ts";
+import { fireAt, MAX_LATENESS_MS } from "../camera/index.ts";
+import { createSoloState, reduceSolo, type SoloEvent, type SoloShot } from "./rules.ts";
+
+const PHOTO_HEIGHT = 1080;
+
+const now = () => performance.now();
+const context = () => ({ now: now(), random: Math.random });
+
+/** The one-phone booth. Photos live only in memory and never leave the device. */
+export function createSoloSession(): SoloSession {
+  const store = new Store(createSoloState(context()));
+  let camera: Camera | null = null;
+  let scheduled: SoloShot | null = null;
+  let cancelShutter = (): void => undefined;
+
+  function dispatch(event: SoloEvent): void {
+    store.update((state) => reduceSolo(state, event, context()));
+    followShot(store.get().shot);
+  }
+
+  function followShot(shot: SoloShot | null): void {
+    if (shot === scheduled) return;
+    cancelShutter();
+    scheduled = shot;
+    if (shot) cancelShutter = fireAt(now, shot.fireAt, (lateness) => void expose(shot, lateness));
+  }
+
+  async function expose(shot: SoloShot, lateness: number): Promise<void> {
+    try {
+      if (!camera || lateness > MAX_LATENESS_MS) throw new Error("The shutter was missed");
+      const photo = await camera.capture({ aspect: FRAME_ASPECT, height: PHOTO_HEIGHT });
+      dispatch({ type: "captured", shot, photo });
+    } catch {
+      dispatch({ type: "capture-failed", shot });
+    }
+  }
+
+  return {
+    get: store.get,
+    subscribe: store.subscribe,
+    useCamera: (next) => {
+      camera = next;
+    },
+    setCountdown: (seconds) => dispatch({ type: "set-countdown", seconds }),
+    setMood: (mood) => dispatch({ type: "set-mood", mood }),
+    setGroup: (group) => dispatch({ type: "set-group", group }),
+    skipPrompt: (slot) => dispatch({ type: "skip-prompt", slot }),
+    start: () => dispatch({ type: "start" }),
+    pause: () => dispatch({ type: "pause" }),
+    retake: (slot) => dispatch({ type: "retake", slot }),
+    judgeRetake: (accept) => dispatch({ type: "judge-retake", accept }),
+    continueToDecorate: () => dispatch({ type: "continue-to-decorate" }),
+    backToReview: () => dispatch({ type: "back-to-review" }),
+    setLook: (change) => dispatch({ type: "set-look", change }),
+    finish: () => dispatch({ type: "finish" }),
+    editAgain: () => dispatch({ type: "edit-again" }),
+    startOver: () => dispatch({ type: "start-over" }),
+    dispose: () => dispatch({ type: "pause" }),
+  };
+}

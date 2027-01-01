@@ -1,0 +1,161 @@
+import { partnerOf } from "@shared/booth/vocabulary.ts";
+import { Pause } from "lucide-react";
+import { useEffect } from "react";
+import type { LiveSession, PartnerView } from "../../../booth/contracts.ts";
+import { Button, ScreenTitle } from "../../../ui/index.ts";
+import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
+import { useShotCount } from "../hooks/useShotCount.ts";
+import { useShotFeedback } from "../hooks/useShotFeedback.ts";
+import { BoothLayout } from "../stages/BoothLayout.tsx";
+import { BoothTools } from "../stages/BoothTools.tsx";
+import { Cue, ShotPosition } from "../stages/Cue.tsx";
+import { ShotRow } from "../stages/ShotRow.tsx";
+import { ShutterFlash } from "../stages/Viewfinder.tsx";
+import { FramingControls } from "./FramingControls.tsx";
+import { OwnHalf, PartnerHalf, SeamGuide, SeatedFrame } from "./LiveFrame.tsx";
+import { ReportLink } from "./ReportLink.tsx";
+import { currentSlot, partnerName, type SeatedRoom, slotPhotos } from "./room-view.ts";
+
+interface LineUpProps {
+  readonly seated: SeatedRoom;
+  readonly session: LiveSession;
+  readonly partner: PartnerView;
+  readonly reconnecting: boolean;
+  readonly booth: BoothEquipment;
+  readonly inviteKey: string | undefined;
+  readonly onLeave: () => void;
+}
+
+/**
+ * Lining up and the four exposures. One component for both, so the two camera views never move or
+ * restart between the last "ready" and the last shutter.
+ */
+export function LineUp({
+  seated,
+  session,
+  partner,
+  reconnecting,
+  booth,
+  inviteKey,
+  onLeave,
+}: LineUpProps) {
+  const { room, seat } = seated;
+  const { camera } = booth;
+  const { shot } = room;
+  const slot = currentSlot(room);
+  const shotCount = useShotCount(shot?.fireAt ?? null, room.countdown, session.serverNow);
+  // A lost connection stops the count here; the room cancels the shot for the other person too.
+  const count = shot && !reconnecting ? shotCount : null;
+  useShotFeedback(count, booth.feedback);
+
+  const ready = room.people[seat]?.ready ?? false;
+  useUnreadyOnTurn(ready && !shot, session);
+  const switchCamera = () => {
+    if (ready) session.send({ type: "set-ready", ready: false });
+    camera.switchFacing();
+  };
+
+  const promptId = room.prompts[slot];
+  const isTaken = count?.kind === "taken";
+
+  return (
+    <BoothLayout
+      onLeave={onLeave}
+      label={<ShotPosition slot={slot} />}
+      offline={reconnecting}
+      tools={
+        !shot && (
+          <BoothTools booth={booth} onSwitchCamera={switchCamera}>
+            <ReportLink inviteKey={inviteKey} />
+          </BoothTools>
+        )
+      }
+      cue={
+        <>
+          <ScreenTitle title={shot ? "Taking photos" : "Line up"} className="visually-hidden" />
+          <Cue
+            slot={slot}
+            promptId={promptId}
+            count={count}
+            onSkipPrompt={
+              shot || reconnecting ? undefined : () => session.send({ type: "skip-prompt", slot })
+            }
+          />
+        </>
+      }
+      picture={
+        <JoinedPreview
+          seated={seated}
+          partner={partner}
+          reconnecting={reconnecting}
+          booth={booth}
+          isTaken={isTaken}
+        />
+      }
+      controls={
+        shot ? (
+          <>
+            <ShotRow photos={slotPhotos(seated)} current={slot} />
+            <Button
+              variant="secondary"
+              icon={<Pause size={20} strokeWidth={1.5} aria-hidden />}
+              disabled={isTaken}
+              onClick={() => session.send({ type: "pause" })}
+            >
+              Pause
+            </Button>
+          </>
+        ) : (
+          <FramingControls
+            seated={seated}
+            session={session}
+            canBeReady={camera.state.status === "ready"}
+          />
+        )
+      }
+    />
+  );
+}
+
+type JoinedPreviewProps = Omit<LineUpProps, "session" | "inviteKey" | "onLeave"> & {
+  readonly isTaken: boolean;
+};
+
+/** Both cameras as they will print, with the guides and the shutter over them. */
+function JoinedPreview({ seated, partner, reconnecting, booth, isTaken }: JoinedPreviewProps) {
+  const { room, seat } = seated;
+  const { shot } = room;
+  const { guide, flash } = booth.preferences;
+  const partnerConnected = room.people[partnerOf(seat)]?.connected ?? false;
+  const promptId = room.prompts[currentSlot(room)];
+
+  return (
+    <SeatedFrame
+      seat={seat}
+      guide={guide && !shot}
+      mine={<OwnHalf seat={seat} camera={booth.camera.state} />}
+      theirs={
+        <PartnerHalf
+          seat={seat}
+          view={partner}
+          name={partnerName(seated)}
+          frozen={reconnecting || !partnerConnected}
+        />
+      }
+    >
+      {guide && promptId && !isTaken && <SeamGuide promptId={promptId} />}
+      {isTaken && <ShutterFlash key={shot?.id} bright={flash} />}
+    </SeatedFrame>
+  );
+}
+
+/** Turning the phone changes the crop, so what someone agreed to is no longer what is framed. */
+function useUnreadyOnTurn(ready: boolean, session: LiveSession): void {
+  useEffect(() => {
+    if (!ready) return;
+    const portrait = window.matchMedia("(orientation: portrait)");
+    const unready = () => session.send({ type: "set-ready", ready: false });
+    portrait.addEventListener("change", unready);
+    return () => portrait.removeEventListener("change", unready);
+  }, [ready, session]);
+}

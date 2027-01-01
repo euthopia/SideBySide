@@ -1,0 +1,77 @@
+/* Sized by its width, so the same ticket works in the picker, on the invitation and on Home. */
+.shadow {
+  width: var(--ticket-width, 15rem);
+  container-type: inline-size;
+  filter: drop-shadow(0 1px 1px var(--hairline)) drop-shadow(0 6px 8px var(--hairline));
+}
+
+.ticket {
+  --stub: 18cqi;
+  --notch: 3.5cqi;
+  --stock: var(--paper-raised);
+  --print: var(--cherry);
+
+  display: grid;
+  grid-template-rows: auto 1fr var(--stub);
+  height: 138cqi;
+  padding: 5cqi 5cqi 0;
+  border-radius: var(--radius-photo);
+  background: var(--stock);
+  color: var(--print);
+  text-align: start;
+  /* Two punched notches where the stub tears off. */
+  mask:
+    radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub)), transparent 98%, black) left
+    / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% calc(100% - var(--stub)), transparent 98%, black)
+    right / 51% 100% no-repeat;
+}
+
+.ticket[data-card="romantic"] {
+  --stock: var(--blush);
+}
+
+.ticket[data-card="friendship"],
+.ticket[data-card="long-distance"] {
+  --stock: var(--paper);
+}
+
+.ticket[data-card="playful"] {
+  --stock: var(--cherry);
+  --print: var(--on-cherry);
+}
+
+.message {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 12cqi;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4cqi;
+  border-top: 2px dotted var(--print);
+  font-size: max(var(--text-xs), 5.5cqi);
+  white-space: nowrap;
+}
+
+.from {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.unprinted {
+  aspect-ratio: 4 / 3;
+  background: var(--blush);
+}
+
+.blank .stub {
+  border-top-color: var(--blush-deep);
+}

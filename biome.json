@@ -1,11 +1,11 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!worker-configuration.d.ts"] },
+  "files": { "includes": ["**"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "linter": {
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "correctness": { "noUnusedImports": "error", "useExhaustiveDependencies": "error" },
       "style": { "useImportType": "error", "noNonNullAssertion": "error" },
       "complexity": { "noExcessiveCognitiveComplexity": "warn" }

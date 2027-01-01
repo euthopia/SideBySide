@@ -1,0 +1,23 @@
+.consent {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-sm);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  max-width: 24rem;
+}
+
+.answers button {
+  min-height: var(--target-min);
+}
+
+.answers button[aria-pressed="true"] {
+  background: var(--blush);
+}

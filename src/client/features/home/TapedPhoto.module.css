@@ -1,0 +1,73 @@
+.photo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  height: 100%;
+  transform: rotate(-1.5deg);
+}
+
+.left,
+.right {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: var(--print-border) solid var(--paper-raised);
+  background: var(--oatmeal);
+  box-shadow: var(--shadow-print);
+  object-fit: cover;
+}
+
+.left {
+  border-right-width: 0;
+  border-radius: var(--radius-photo) 0 0 var(--radius-photo);
+  object-position: 100% 50%;
+  animation: from-left calc(var(--medium) * 3) var(--ease);
+}
+
+.right {
+  border-left-width: 0;
+  border-radius: 0 var(--radius-photo) var(--radius-photo) 0;
+  object-position: 0% 50%;
+  animation: from-right calc(var(--medium) * 3) var(--ease);
+}
+
+/* Goes on once the two halves have met. */
+.tape {
+  position: absolute;
+  top: calc(var(--space-4) * -1);
+  left: 50%;
+  width: 6.5rem;
+  height: 1.75rem;
+  background: color-mix(in srgb, var(--oatmeal) 82%, transparent);
+  transform: translateX(-50%) rotate(2deg);
+  animation: stick calc(var(--medium) * 3) var(--ease);
+}
+
+@keyframes from-left {
+  from {
+    transform: translateX(calc(var(--space-7) * -1));
+  }
+}
+
+@keyframes from-right {
+  from {
+    transform: translateX(var(--space-7));
+  }
+}
+
+@keyframes stick {
+  from,
+  60% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(calc(var(--space-2) * -1)) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .left,
+  .right,
+  .tape {
+    animation: none;
+  }
+}

@@ -1,0 +1,20 @@
+.ways {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.report {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding-inline: var(--space-3);
+  color: inherit;
+  font-weight: 500;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 0.25em;
+}
+
+.report:hover {
+  text-decoration-color: currentColor;
+}

@@ -1,0 +1,17 @@
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.16em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.heart {
+  flex: none;
+  width: 0.34em;
+  height: auto;
+  color: var(--cherry);
+}

@@ -1,0 +1,4 @@
+.code input {
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+}

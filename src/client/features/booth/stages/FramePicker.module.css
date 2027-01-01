@@ -1,0 +1,71 @@
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
+  gap: var(--space-3) var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker label {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.print {
+  width: 2.875rem;
+  height: auto;
+}
+
+.swatch {
+  border-radius: var(--radius-photo);
+  outline: 1px solid var(--hairline);
+  outline-offset: 3px;
+}
+
+.picker label:has(:checked) .swatch {
+  outline: 2px solid var(--cherry);
+}
+
+.picker label:has(:checked) .name {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--cherry);
+  text-underline-offset: 0.3em;
+}
+
+.picker label:has(:focus-visible) {
+  border-radius: var(--radius-photo);
+  outline: 2px solid var(--cherry);
+  outline-offset: 6px;
+}
+
+@media (orientation: landscape) and (min-width: 35rem) {
+  .picker {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 64rem) {
+  .picker {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .print {
+    width: 3.25rem;
+  }
+}

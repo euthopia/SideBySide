@@ -1,0 +1,16 @@
+.share {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.share button {
+  font-size: var(--text-md);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
