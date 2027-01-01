@@ -10,6 +10,9 @@ on:
         type: choice
         options: [uat, production]
         required: true
+      commit:
+        description: An earlier commit, to take several releases one at a time. Empty for the newest
+        type: string
 
 permissions:
   contents: write
@@ -34,6 +37,17 @@ jobs:
         with:
           ref: ${{ inputs.to == 'production' && 'uat' || 'main' }}
           fetch-depth: 0
+      - name: Step back to the chosen commit
+        if: inputs.commit != ''
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          commit=$(git rev-parse --verify --end-of-options "$COMMIT^{commit}")
+          git merge-base --is-ancestor "$commit" HEAD || {
+            echo "::error::$commit has not been through the environment before this one"
+            exit 1
+          }
+          git checkout --quiet --detach "$commit"
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version

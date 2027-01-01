@@ -1,8 +1,9 @@
 import { claimHeartSchema, MAX_SEALED_BYTES } from "@shared/heart/protocol.ts";
 import { unwrap } from "../http/answer.ts";
 import { HttpError, json } from "../http/errors.ts";
-import { bearerToken, readBody, readJson } from "../http/request.ts";
+import { bearerToken, readJson, readSealed } from "../http/request.ts";
 import { type Route, type RouteContext, route } from "../http/router.ts";
+import { sealedResponse } from "../http/sealed-response.ts";
 import { heartObject } from "../objects.ts";
 import { randomToken } from "../secrets.ts";
 
@@ -16,14 +17,8 @@ function heartAt({ params }: RouteContext) {
   return heartObject(heartId);
 }
 
-async function sealedPacket(request: Request): Promise<Uint8Array> {
-  const packet = await readBody(request, MAX_SEALED_BYTES);
-  if (packet.byteLength === 0) throw new HttpError(400, "invalid-request");
-  return packet;
-}
-
 async function create({ request }: RouteContext): Promise<Response> {
-  const packet = await sealedPacket(request);
+  const packet = await readSealed(request, MAX_SEALED_BYTES);
   const heartId = randomToken(128);
   return json(await heartObject(heartId).create(heartId, packet), 201);
 }
@@ -40,19 +35,12 @@ async function claim(context: RouteContext): Promise<Response> {
 }
 
 async function read(context: RouteContext): Promise<Response> {
-  const packet = unwrap(await heartAt(context).read(bearerToken(context.request)));
-  return new Response(packet, {
-    headers: {
-      "content-type": "application/octet-stream",
-      "cache-control": "no-store",
-      "x-content-type-options": "nosniff",
-    },
-  });
+  return sealedResponse(unwrap(await heartAt(context).read(bearerToken(context.request))));
 }
 
 async function reply(context: RouteContext): Promise<Response> {
   const heart = heartAt(context);
-  const packet = await sealedPacket(context.request);
+  const packet = await readSealed(context.request, MAX_SEALED_BYTES);
   unwrap(await heart.reply(bearerToken(context.request), packet));
   return done();
 }

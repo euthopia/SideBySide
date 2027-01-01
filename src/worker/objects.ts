@@ -1,4 +1,5 @@
 import { exports } from "cloudflare:workers";
+import type { DuoObject } from "./days/duo-object.ts";
 import type { HeartObject } from "./hearts/heart-object.ts";
 import type { InviteCodeObject } from "./invites/invite-code-object.ts";
 import type { LedgerObject } from "./ledger/ledger-object.ts";
@@ -17,3 +18,6 @@ export const ledgerObject = (): DurableObjectStub<LedgerObject> =>
 
 export const heartObject = (heartId: string): DurableObjectStub<HeartObject> =>
   exports.HeartObject.getByName(heartId);
+
+export const duoObject = (duoId: string): DurableObjectStub<DuoObject> =>
+  exports.DuoObject.getByName(duoId);

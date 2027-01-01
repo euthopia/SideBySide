@@ -25,6 +25,13 @@ export async function readBody(request: Request, maxBytes: number): Promise<Uint
   return body;
 }
 
+/** A body the server cannot read, and only measures. */
+export async function readSealed(request: Request, maxBytes: number): Promise<Uint8Array> {
+  const sealed = await readBody(request, maxBytes);
+  if (sealed.byteLength === 0) throw new HttpError(400, "invalid-request");
+  return sealed;
+}
+
 export async function readJson<const S extends v.GenericSchema>(
   request: Request,
   schema: S,

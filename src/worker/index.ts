@@ -1,3 +1,4 @@
+import { duoRoutes } from "./days/duo-routes.ts";
 import type { Env } from "./env.ts";
 import { heartRoutes } from "./hearts/heart-routes.ts";
 import { healthRoutes } from "./http/health-routes.ts";
@@ -6,6 +7,7 @@ import { inviteRoutes } from "./invites/invite-routes.ts";
 import { ledgerRoutes } from "./ledger/ledger-routes.ts";
 import { roomRoutes } from "./rooms/room-routes.ts";
 
+export { DuoObject } from "./days/duo-object.ts";
 export { HeartObject } from "./hearts/heart-object.ts";
 export { InviteCodeObject } from "./invites/invite-code-object.ts";
 export { LedgerObject } from "./ledger/ledger-object.ts";
@@ -16,6 +18,7 @@ export default {
     ...roomRoutes,
     ...inviteRoutes,
     ...heartRoutes,
+    ...duoRoutes,
     ...ledgerRoutes,
     ...healthRoutes,
   ]),

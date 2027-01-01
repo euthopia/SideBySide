@@ -2,6 +2,13 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.7.0 (2027-01-02)
+
+### Added
+
+- The server side of Day by Day, a photo two people add to each day. Its screens follow in the next version.
+- The Promote workflow can take an earlier commit, so releases that build on each other go out one at a time.
+
 ## 0.6.0 (2027-01-02)
 
 ### Added

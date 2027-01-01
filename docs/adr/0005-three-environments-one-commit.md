@@ -20,5 +20,9 @@ Durable Objects, secrets and rate limits, so a test can never touch a real room.
 ## Limits
 
 A rollback changes code, not data. Rooms live 24 hours, so a release that changes what a room stores
-must still read the previous shape. Cloudflare refuses to roll back past a change to the list of
-Durable Object classes. Such a release needs a fix forward.
+must still read the previous shape.
+
+Cloudflare refuses to go back past a release that added a Durable Object class (tried on SIT: error
+100402). So a new class ships alone first, in a release that changes nothing else people can see, and
+the feature that uses it follows in the next one. Promote them one at a time with the workflow's
+`commit` input. The feature can then be rolled back to the release before it.
