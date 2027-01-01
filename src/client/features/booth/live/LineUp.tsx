@@ -10,6 +10,7 @@ import { useShotFeedback } from "../hooks/useShotFeedback.ts";
 import { BoothLayout } from "../stages/BoothLayout.tsx";
 import { BoothTools } from "../stages/BoothTools.tsx";
 import { Cue, ShotPosition } from "../stages/Cue.tsx";
+import { PoseHelp } from "../stages/PoseHelp.tsx";
 import { ShotRow } from "../stages/ShotRow.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { FramingControls } from "./FramingControls.tsx";
@@ -88,10 +89,9 @@ export function LineUp({
             onSkipPrompt={
               shot || reconnecting ? undefined : () => session.send({ type: "skip-prompt", slot })
             }
-            onCoach={
-              booth.preferences.coach ? undefined : () => booth.changePreferences({ coach: true })
-            }
-          />
+          >
+            <PoseHelp booth={booth} />
+          </Cue>
         </>
       }
       picture={

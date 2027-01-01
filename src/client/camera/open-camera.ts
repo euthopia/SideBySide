@@ -1,8 +1,6 @@
 import type { Camera, Facing } from "../booth/contracts.ts";
 import { CameraError, toCameraError } from "./camera-error.ts";
-import { centreCrop } from "./crop.ts";
-
-const JPEG_QUALITY = 0.92;
+import { takeStill } from "./still.ts";
 
 export function cameraSupport(): "ready" | "insecure" | "unsupported" {
   if (!window.isSecureContext) return "insecure";
@@ -42,7 +40,7 @@ async function requestStream(facing: Facing): Promise<MediaStream> {
 }
 
 /** An off-screen video that always holds the newest frame, independent of what the UI renders. */
-async function playInBackground(stream: MediaStream): Promise<HTMLVideoElement> {
+export async function playInBackground(stream: MediaStream): Promise<HTMLVideoElement> {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
@@ -78,30 +76,7 @@ class StreamCamera implements Camera {
     const { videoWidth: width, videoHeight: height } = this.#video;
     if (width === 0 || height === 0) throw new Error("The camera has no picture yet");
 
-    const { source, output } = centreCrop({ width, height }, crop);
-    const canvas = document.createElement("canvas");
-    canvas.width = output.width;
-    canvas.height = output.height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("No canvas is available");
-
-    if (this.mirrored) {
-      context.translate(output.width, 0);
-      context.scale(-1, 1);
-    }
-    context.imageSmoothingQuality = "high";
-    context.drawImage(
-      this.#video,
-      source.x,
-      source.y,
-      source.width,
-      source.height,
-      0,
-      0,
-      output.width,
-      output.height,
-    );
-    return encodeJpeg(canvas);
+    return takeStill({ image: this.#video, width, height, mirrored: this.mirrored }, crop);
   }
 
   stop(): void {
@@ -123,14 +98,4 @@ function actualFacing(stream: MediaStream): Facing | null {
   const mode = stream.getVideoTracks()[0]?.getSettings().facingMode;
   if (mode === "user") return "front";
   return mode === "environment" ? "rear" : null;
-}
-
-function encodeJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("The still could not be encoded"))),
-      "image/jpeg",
-      JPEG_QUALITY,
-    );
-  });
 }

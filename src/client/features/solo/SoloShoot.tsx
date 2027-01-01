@@ -9,6 +9,7 @@ import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
 import { CoachTip } from "../booth/stages/CoachTip.tsx";
 import { Cue, ShotPosition } from "../booth/stages/Cue.tsx";
+import { PoseHelp } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShootingSettings } from "../booth/stages/ShootingSettings.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
@@ -60,12 +61,9 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
             promptId={snapshot.prompts[slot]}
             count={count}
             onSkipPrompt={shot ? undefined : () => session.skipPrompt(slot)}
-            onCoach={
-              canCoach && !preferences.coach
-                ? () => booth.changePreferences({ coach: true })
-                : undefined
-            }
-          />
+          >
+            <PoseHelp booth={booth} canCoach={canCoach} />
+          </Cue>
         </>
       }
       picture={

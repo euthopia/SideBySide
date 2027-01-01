@@ -2,11 +2,17 @@
 
 Every release that reaches production, newest first. The version matches `package.json` and the Git tag.
 
+## 0.4.0 (2027-01-01)
+
+### Added
+
+- Touch-up, in two strengths. It softens skin while eyes, lips and hair stay sharp, and it is the same in the preview, on your partner’s screen and in print. Face shape and skin colour are never changed. It is off until you tap it.
+
 ## 0.3.0 (2027-01-01)
 
 ### Added
 
-- The pose coach. Tap “Coach my pose” and the booth says how to line up: closer, higher, nearer the line, where to put your hand. The outline joins up when you are in place. It runs on your phone and sends nothing.
+- The pose coach. Tap “Coach me” and the booth says how to line up: closer, higher, nearer the line, where to put your hand. The outline joins up when you are in place. It runs on your phone and sends nothing.
 
 ### Fixed
 

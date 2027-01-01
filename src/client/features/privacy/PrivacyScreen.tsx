@@ -45,6 +45,14 @@ export default function PrivacyScreen() {
         </p>
       </Topic>
 
+      <Topic title="If you touch up your picture">
+        <p>
+          Touch-up softens skin texture and doesn’t change the shape of your face or the colour of
+          your skin. It happens on your phone, to your own camera, before anyone sees it. Your
+          partner sees the same picture you do, and so does the strip.
+        </p>
+      </Topic>
+
       <Topic title="Sharing">
         <p>
           The booth offers to share a strip only after you both agree, and either of you can change

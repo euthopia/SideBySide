@@ -1,4 +1,8 @@
 import { useCallback, useState } from "react";
+import * as v from "valibot";
+
+export const TOUCH_UPS = ["off", "soft", "more"] as const;
+export type TouchUp = (typeof TOUCH_UPS)[number];
 
 export interface BoothPreferences {
   readonly sound: boolean;
@@ -8,11 +12,22 @@ export interface BoothPreferences {
   readonly guide: boolean;
   /** Advice from this device's own camera. Off until asked for, because it is a download. */
   readonly coach: boolean;
+  /** Smoother skin in the preview and the print. The partner sees it too. */
+  readonly touchUp: TouchUp;
 }
 
 const STORAGE_KEY = "side-by-side.booth-preferences";
 
-/** Comfort settings for this device. Never sent to the other person. */
+/** Choices saved by an older version, or damaged ones, fall back to the defaults. */
+const storedPreferences = v.object({
+  sound: v.exactOptional(v.boolean()),
+  flash: v.exactOptional(v.boolean()),
+  guide: v.exactOptional(v.boolean()),
+  coach: v.exactOptional(v.boolean()),
+  touchUp: v.exactOptional(v.picklist(TOUCH_UPS)),
+});
+
+/** Settings for this device. Never sent to the other person. */
 export function useBoothPreferences() {
   const [preferences, setPreferences] = useState(readPreferences);
 
@@ -33,10 +48,12 @@ function readPreferences(): BoothPreferences {
     flash: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     guide: true,
     coach: false,
+    touchUp: "off",
   };
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    return { ...defaults, ...onlyBooleans(stored) };
+    const parsed = v.safeParse(storedPreferences, stored);
+    return parsed.success ? { ...defaults, ...parsed.output } : defaults;
   } catch {
     return defaults;
   }
@@ -48,14 +65,4 @@ function writePreferences(preferences: BoothPreferences): void {
   } catch {
     // Private browsing can refuse storage. The choice still holds until the page closes.
   }
-}
-
-function onlyBooleans(stored: unknown): Partial<BoothPreferences> {
-  if (typeof stored !== "object" || stored === null) return {};
-  return Object.fromEntries(
-    Object.entries(stored).filter(
-      ([key, value]) =>
-        ["sound", "flash", "guide", "coach"].includes(key) && typeof value === "boolean",
-    ),
-  );
 }

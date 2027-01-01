@@ -1,6 +1,7 @@
 import { promptText } from "@shared/booth/prompts.ts";
 import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
-import { RefreshCw, ScanFace } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "../../../ui/index.ts";
 import type { ShotCount } from "../hooks/useShotCount.ts";
 import styles from "./Cue.module.css";
@@ -11,12 +12,12 @@ interface CueProps {
   /** Null while lining up. */
   readonly count: ShotCount | null;
   readonly onSkipPrompt?: (() => void) | undefined;
-  /** Left out once the coach is on, or where it cannot help. */
-  readonly onCoach?: (() => void) | undefined;
+  /** More ways to get ready, next to the choice of pose. */
+  readonly children?: ReactNode;
 }
 
 /** The pose, then the count, in one place. It sits by the lens so nobody looks away to read it. */
-export function Cue({ slot, promptId, count, onSkipPrompt, onCoach }: CueProps) {
+export function Cue({ slot, promptId, count, onSkipPrompt, children }: CueProps) {
   const pose = promptId === undefined ? "" : promptText(promptId);
   return (
     <div className={styles.cue}>
@@ -38,15 +39,7 @@ export function Cue({ slot, promptId, count, onSkipPrompt, onCoach }: CueProps) 
                   Another pose
                 </Button>
               )}
-              {onCoach && (
-                <Button
-                  variant="quiet"
-                  icon={<ScanFace size={16} strokeWidth={1.5} aria-hidden />}
-                  onClick={onCoach}
-                >
-                  Coach my pose
-                </Button>
-              )}
+              {children}
             </div>
           )}
         </>
