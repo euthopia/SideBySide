@@ -1,0 +1,12 @@
+.badge {
+  position: fixed;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  padding: 2px 8px;
+  border-top-right-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  pointer-events: none;
+}

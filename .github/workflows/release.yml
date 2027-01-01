@@ -1,0 +1,43 @@
+name: Release
+
+# Once production serves a commit, tags it and publishes its changelog notes. A deploy that was
+# rolled back never gets here, so every tag is a release that really worked.
+on:
+  push:
+    branches: [production]
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Tag and publish notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMMIT: ${{ inputs.commit || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node scripts/wait-until-live.ts production "$COMMIT"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is already published"
+            exit 0
+          fi
+          node scripts/changelog.ts > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$COMMIT" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"

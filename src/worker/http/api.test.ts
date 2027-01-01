@@ -17,6 +17,17 @@ async function callWith(secrets: Partial<Env>, path: string, init?: RequestInit)
 afterEach(() => vi.restoreAllMocks());
 
 describe("the API's edges", () => {
+  it("says which release is running, and where", async () => {
+    const release = { ENVIRONMENT: "uat", VERSION: "1.2.3", COMMIT: "abc123" };
+    const response = await callWith(release, "/api/health");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toEqual({
+      environment: "uat",
+      version: "1.2.3",
+      commit: "abc123",
+    });
+  });
+
   it("answers unknown paths with a JSON 404", async () => {
     const response = await call("/api/nothing-here");
     expect(response.status).toBe(404);

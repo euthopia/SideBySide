@@ -1,11 +1,19 @@
-/** Asks the live site the few questions that matter right after a deploy. Creates nothing. */
-const SITE = process.env.SMOKE_URL ?? "https://sidebyside.cognitivexr.app";
-const ATTEMPTS = 6;
+import type { Environment } from "../environments.ts";
+
+const ATTEMPTS = 12;
 const PAUSE_MS = 5_000;
 
-const checks: Record<string, () => Promise<boolean>> = {
-  "the home page is served with its security policy": async () => {
-    const response = await fetch(SITE);
+type Check = (site: string, commit: string) => Promise<boolean>;
+
+/** The few questions that matter right after a deploy. They create nothing. */
+const CHECKS: Record<string, Check> = {
+  "the commit just deployed is the one answering": async (site, commit) => {
+    const response = await fetch(`${site}/api/health`);
+    const answer = (await response.json()) as { commit?: string };
+    return answer.commit === commit;
+  },
+  "the home page is served with its security policy": async (site) => {
+    const response = await fetch(site);
     const policy = response.headers.get("content-security-policy") ?? "";
     return (
       response.ok &&
@@ -13,14 +21,13 @@ const checks: Record<string, () => Promise<boolean>> = {
       (await response.text()).includes('id="root"')
     );
   },
-  "the API answers, and says nothing about an unknown invitation": async () => {
-    const response = await fetch(`${SITE}/api/invites/lookup`, {
+  "the API answers, and says nothing about an unknown invitation": async (site) => {
+    const response = await fetch(`${site}/api/invites/lookup`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ invite: "smoke-test" }),
     });
-    const answer: unknown = await response.json();
-    return response.ok && JSON.stringify(answer) === '{"status":"unavailable"}';
+    return response.ok && (await response.text()) === '{"status":"unavailable"}';
   },
 };
 
@@ -33,8 +40,12 @@ async function eventually(check: () => Promise<boolean>): Promise<boolean> {
   return false;
 }
 
-for (const [name, check] of Object.entries(checks)) {
-  const passed = await eventually(check);
-  console.log(`${passed ? "pass" : "FAIL"}  ${name}`);
-  if (!passed) process.exitCode = 1;
+export async function passesSmoke({ domain }: Environment, commit: string): Promise<boolean> {
+  const site = process.env.SMOKE_URL ?? `https://${domain}`;
+  for (const [name, check] of Object.entries(CHECKS)) {
+    const passed = await eventually(() => check(site, commit));
+    console.log(`${passed ? "pass" : "FAIL"}  ${name}`);
+    if (!passed) return false;
+  }
+  return true;
 }

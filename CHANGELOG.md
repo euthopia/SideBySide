@@ -1,0 +1,19 @@
+# Changelog
+
+Every release that reaches production, newest first. The version matches `package.json` and the Git tag.
+
+## 0.2.0 (2027-01-01)
+
+### Added
+
+- Three environments: SIT, UAT and production, each with its own address, rooms and data.
+- Every site says which release it runs, at `/api/health` and, on SIT and UAT, in the corner.
+- A release that fails its checks after deploying is replaced by the previous one without anyone stepping in.
+
+## 0.1.0 (2027-01-01)
+
+### Added
+
+- The live booth: invite someone by link, QR or code, line up across a seam and take four photos on one countdown.
+- The one-phone booth, where nothing is uploaded.
+- Strips in six frames, a print sheet and a four-photo GIF.

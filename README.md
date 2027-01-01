@@ -14,7 +14,7 @@ pnpm check       # lint, types, unit and Worker tests, production build
 pnpm test:e2e    # two Chrome profiles go through a whole session
 ```
 
-Cameras need HTTPS or `localhost`. To try two phones, open a pull request and use its preview link.
+Cameras need HTTPS or `localhost`. To try two phones, use the SIT site.
 
 ## How it fits together
 
@@ -40,19 +40,46 @@ Start with [CONTEXT.md](CONTEXT.md) for the vocabulary and [docs/adr](docs/adr) 
 To change how a session behaves: add a command in `src/shared/room/commands.ts`, its rule in
 `src/shared/room/rules/`, a test, and then a screen.
 
-## Shipping
+## Environments
 
-| Event           | What runs                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| Pull request    | GitHub Actions: `pnpm check` and the two-browser tests. Cloudflare: a preview deployment      |
-| Merge to `main` | Cloudflare Workers Builds: `pnpm check`, then deploy, then `pnpm smoke` against the live site |
+| Environment | Branch       | Address                                | For                             |
+| ----------- | ------------ | -------------------------------------- | ------------------------------- |
+| SIT         | `main`       | https://sidebyside-sit.cognitivexr.app | Every merge, straight away      |
+| UAT         | `uat`        | https://sidebyside-uat.cognitivexr.app | Trying a release on real phones |
+| Production  | `production` | https://sidebyside.cognitivexr.app     | Everyone                        |
 
-A failing check stops the deploy. To undo a release, pick an earlier version under the Worker's
-**Deployments** in the Cloudflare dashboard.
+`/api/health` on each says which version and commit it runs. They are defined in `environments.ts`.
+
+## Shipping a release
+
+1. Open a pull request into `main`. GitHub Actions runs `pnpm check` and the two-browser tests.
+2. Raise `version` in `package.json` and describe it in `CHANGELOG.md`. The checks fail without notes.
+3. Merge. Cloudflare deploys it to SIT.
+4. Run the **Promote** workflow to `uat`, and try it on real phones.
+5. Run **Promote** to `production`. When production serves it, the release is tagged `vX.Y.Z` and its
+   notes are published under Releases.
+
+Versions follow [semver](https://semver.org): the last number for fixes, the middle one for features.
+
+## When something goes wrong
+
+- **The new release fails its checks.** Nothing to do. The deploy puts the previous one back and fails.
+- **It looks fine but is not.** Put the previous release back, in seconds: in the Cloudflare dashboard,
+  open the Worker, then **Deployments**, then **Rollback**. Or, signed in with `pnpm exec cf auth login`:
+
+  ```sh
+  pnpm rollback production                 # the deployment before this one
+  pnpm rollback production <version id>    # a particular one
+  ```
+
+- **Then fix the cause.** A rollback leaves the branch alone, so the next promotion would bring the
+  problem back. Revert or fix it on `main` and promote as usual.
+
+[ADR 5](docs/adr/0005-three-environments-one-commit.md) has the reasons and the limits.
 
 ## Optional secrets
 
-Set these on the `sidebyside` Worker. Everything works without them.
+Set these on each Worker that should have them. Everything works without them.
 
 | Secret                              | Effect                                                                                                                                                                    |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Switch, useLocation } from "wouter";
+import { EnvironmentBadge } from "./EnvironmentBadge.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { OfflineNotice } from "./OfflineNotice.tsx";
 
@@ -33,6 +34,7 @@ export function App() {
           <Route component={NotFoundScreen} />
         </Switch>
       </Suspense>
+      <EnvironmentBadge />
     </ErrorBoundary>
   );
 }

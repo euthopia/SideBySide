@@ -1,6 +1,6 @@
 {
   "name": "side-by-side",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "The photobooth for people who are apart.",
@@ -18,10 +18,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "deploy": "cf deploy --prebuilt && pnpm smoke",
-    "deploy:preview": "cf previews deploy --prebuilt",
-    "smoke": "node scripts/smoke.ts"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm changelog && pnpm build",
+    "deploy": "node scripts/deploy.ts",
+    "deploy:preview": "cf previews deploy --prebuilt --mode sit",
+    "rollback": "node scripts/rollback.ts",
+    "changelog": "node scripts/changelog.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",

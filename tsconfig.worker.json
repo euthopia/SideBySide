@@ -6,5 +6,12 @@
     "types": ["@cloudflare/vitest-plugin/types"],
     "tsBuildInfoFile": "node_modules/.cache/worker.tsbuildinfo"
   },
-  "include": ["cloudflare.config.ts", "src/worker", "src/shared", ".cloudflare/types"]
+  "include": [
+    "cloudflare.config.ts",
+    "environments.ts",
+    "release.ts",
+    ".cloudflare/types",
+    "src/worker",
+    "src/shared"
+  ]
 }

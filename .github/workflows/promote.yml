@@ -1,0 +1,74 @@
+name: Promote
+
+# Moves a tested commit one step along: SIT to UAT, or UAT to production. Nothing is rebuilt from
+# different code, because the branch is moved to the same commit and never merged.
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: Where to
+        type: choice
+        options: [uat, production]
+        required: true
+
+permissions:
+  contents: write
+  checks: read
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote to ${{ inputs.to }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Required reviewers on this GitHub environment turn into an approval step.
+    environment:
+      name: ${{ inputs.to }}
+    outputs:
+      commit: ${{ steps.move.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.to == 'production' && 'uat' || 'main' }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Refuse a version that was already released from another commit
+        run: |
+          version=$(node -p "require('./package.json').version")
+          node scripts/changelog.ts
+          released=$(git rev-parse --quiet --verify "refs/tags/v$version^{commit}" || true)
+          if [ -n "$released" ] && [ "$released" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::v$version is already released. Raise the version and add its changelog notes."
+            exit 1
+          fi
+      - name: Refuse a commit whose checks did not pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs" --paginate \
+            --jq '.check_runs[] | select(.conclusion == "success") | .name')
+          for check in "Lint, types, tests, build" "Two-browser booth tests"; do
+            grep -qxF "$check" <<< "$passed" || { echo "::error::'$check' has not passed"; exit 1; }
+          done
+      - name: Move the branch
+        id: move
+        env:
+          TARGET: ${{ inputs.to }}
+        run: |
+          # Without force, Git refuses anything that is not a straight step forward.
+          git push origin "HEAD:refs/heads/$TARGET"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Wait for Cloudflare to deploy it
+        run: node scripts/wait-until-live.ts "${{ inputs.to }}" "${{ steps.move.outputs.commit }}"
+
+  release:
+    if: inputs.to == 'production'
+    needs: promote
+    uses: ./.github/workflows/release.yml
+    with:
+      commit: ${{ needs.promote.outputs.commit }}
