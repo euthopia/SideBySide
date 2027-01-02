@@ -1,5 +1,6 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
+import { detectInAppBrowser, IN_APP_BROWSER_NAMES } from "../../app/browser-handoff/index.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
 import { type Album, type Contribution, isGone, type OrganisersParty } from "../../party/index.ts";
 import { Button, InlineNotice } from "../../ui/index.ts";
@@ -15,6 +16,7 @@ interface SaveEverythingProps {
 export function SaveEverything({ party, album }: SaveEverythingProps) {
   const { busy, problem, submit } = useSubmission();
   const [opened, setOpened] = useState(0);
+  const inApp = detectInAppBrowser(navigator.userAgent);
   const count = party.contributions.length;
 
   const save = () =>
@@ -49,6 +51,12 @@ export function SaveEverything({ party, album }: SaveEverythingProps) {
         {busy ? `Opening ${opened} of ${count}` : saveLabel(count)}
       </Button>
       {problem && <InlineNotice tone="problem">{problem}</InlineNotice>}
+      {inApp && (
+        <p>
+          {IN_APP_BROWSER_NAMES[inApp]} may not keep files. If nothing arrives, copy your own link
+          below and open it in your phone’s browser.
+        </p>
+      )}
     </div>
   );
 }

@@ -29,11 +29,12 @@ h2 {
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.1;
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
+/* Only how lines break. The shorthand would also let them break where a parent says they may not. */
 p {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 /* Moving between pages: the old one lets go and the new one settles into its place. */

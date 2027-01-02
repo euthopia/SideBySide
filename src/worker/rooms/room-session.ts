@@ -95,7 +95,7 @@ export class RoomSession {
     const now = Date.now();
     for (const { socket, standing } of this.#connections.all()) {
       if (standing.at === "door" && now >= standing.since + HELLO_TIMEOUT_MS) {
-        this.#connections.close(socket, "unauthorized");
+        this.#connections.close(socket, "saidNothing");
       }
     }
     await this.#update(() => {

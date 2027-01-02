@@ -17,6 +17,10 @@
   outline: none;
 }
 
+.leave {
+  animation: arrive 500ms 5s both;
+}
+
 @keyframes arrive {
   from {
     opacity: 0;

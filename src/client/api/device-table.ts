@@ -15,7 +15,7 @@ interface TableDescription {
 export class DeviceTable {
   readonly #description: TableDescription;
   #database: Promise<IDBDatabase> | null = null;
-  #isUsable = typeof indexedDB !== "undefined";
+  #isUsable = true;
 
   constructor(description: TableDescription) {
     this.#description = description;
@@ -47,6 +47,7 @@ export class DeviceTable {
 
 function openDatabase({ database, create }: TableDescription): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    // Merely naming it throws where somebody has blocked all storage, which counts as a no.
     const request = indexedDB.open(database, 1);
     request.onupgradeneeded = () => create(request.result);
     request.onsuccess = () => resolve(request.result);

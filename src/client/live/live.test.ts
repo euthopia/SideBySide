@@ -133,6 +133,12 @@ describe("the room connection", () => {
     expect(FakeSocket.all).toHaveLength(2);
   });
 
+  it("tries again when the room closed it for saying nothing, and keeps its photos", async () => {
+    await enter();
+    FakeSocket.latest.drop(CLOSE_CODES.saidNothing);
+    expect(session.get().status).toEqual({ kind: "reconnecting" });
+  });
+
   it("replaces a connection that has gone silent", async () => {
     await enter();
     await wait(15_000);
@@ -458,6 +464,19 @@ describe("delivering halves", () => {
     await wait(5000);
     expect(stillRequests("GET")).toHaveLength(asked);
     expect(commandsOfType("confirm-delivery")).toHaveLength(1);
+  });
+
+  it("knows a half that was delivered to another device will never arrive here", async () => {
+    await enter(withTake(2, ["guest"]));
+    expect([...session.get().lost]).toEqual(["take-1"]);
+    await wait(5000);
+    expect(stillRequests("GET")).toHaveLength(0);
+  });
+
+  it("does not give up on a half that is still on its way", async () => {
+    await captureHalf();
+    show(withTake(3));
+    expect(session.get().lost.size).toBe(0);
   });
 
   it("drops halves of takes the room no longer knows", async () => {

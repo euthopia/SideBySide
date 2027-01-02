@@ -18,6 +18,7 @@ const INITIAL: LiveSnapshot = {
   room: null,
   partner: { kind: "none" },
   stills: new Map(),
+  lost: new Set(),
   lastRejection: null,
 };
 
@@ -201,6 +202,20 @@ export class RoomSession implements LiveSession {
     if (room.shot) known.add(room.shot.id);
     this.#shelf.keepOnly(known);
     this.#courier.follow(takes, seat);
+    this.#noticeLost(takes, seat);
+  }
+
+  /** Its own half is stored before the room hears of it, so one that isn't here won't be. */
+  #noticeLost(takes: readonly Take[], seat: Seat): void {
+    const partner = partnerOf(seat);
+    const lost = takes.filter(
+      ({ id, delivered }) =>
+        !this.#shelf.get(id, seat) ||
+        (delivered.includes(partner) && !this.#shelf.get(id, partner)),
+    );
+    const before = this.#store.get().lost;
+    if (lost.length === before.size && lost.every(({ id }) => before.has(id))) return;
+    this.#patch({ lost: new Set(lost.map(({ id }) => id)) });
   }
 
   async #restore(): Promise<void> {

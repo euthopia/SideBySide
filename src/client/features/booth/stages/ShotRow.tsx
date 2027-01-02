@@ -3,10 +3,11 @@ import { RowPhoto } from "./RowPhoto.tsx";
 import styles from "./ShotRow.module.css";
 
 /**
- * What a slot holds on this device. "arriving" is taken, but a half is still on its way. "secret" is
+ * What a slot holds on this device. "arriving" is taken, but a half is still on its way. "lost" will
+ * never be whole here, because its halves are on another device. "secret" is
  * taken, and not to be seen yet.
  */
-export type SlotPhoto = StripRow | "empty" | "arriving" | "secret";
+export type SlotPhoto = StripRow | "empty" | "arriving" | "lost" | "secret";
 
 interface ShotRowProps {
   readonly photos: readonly SlotPhoto[];
@@ -44,12 +45,14 @@ export function ShotRow({ photos, current, onSelect }: ShotRowProps) {
 const WAITING: Readonly<Record<Extract<SlotPhoto, string>, string>> = {
   empty: "",
   arriving: ", still arriving",
+  lost: ", not on this device",
   secret: ", still a secret",
 };
 
 function SlotPicture({ photo, slot }: { readonly photo: SlotPhoto; readonly slot: number }) {
   if (photo === "empty") return <span className={styles.blank} />;
   if (photo === "arriving") return <span className={styles.arriving}>Arriving</span>;
+  if (photo === "lost") return <span className={styles.arriving}>Not here</span>;
   if (photo === "secret") return <span className={styles.secret} />;
   return <RowPhoto row={photo} alt={`Photo ${slot + 1}`} />;
 }

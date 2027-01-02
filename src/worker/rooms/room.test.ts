@@ -72,7 +72,8 @@ describe("coming in", () => {
     await afterWaiting(9_000, roomId);
     expect(silent.closeCode).toBeNull();
     await afterWaiting(1_500, roomId);
-    await silent.isClosedWith(CLOSE_CODES.unauthorized);
+    // Nothing was wrong with its key. A phone put to sleep while connecting looks just like this.
+    await silent.isClosedWith(CLOSE_CODES.saidNothing);
   });
 
   it("turns someone away for good", async () => {

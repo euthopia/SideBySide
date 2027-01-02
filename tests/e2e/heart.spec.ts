@@ -48,8 +48,17 @@ test("two people finish one heart at different times", async ({ browser }) => {
   await recipient.page.getByRole("button", { name: "Send it back" }).click();
   await expect(recipient.page.getByAltText("Your two halves, making one heart")).toBeVisible();
 
-  await sender.page.goto("/");
-  await sender.page.getByRole("button", { name: "See if it’s finished" }).click();
+  // It can't be opened here again, so nothing throws it away before it has been saved.
+  await recipient.page.goBack();
+  await expect(recipient.page.getByText("You haven’t saved the picture")).toBeVisible();
+  await recipient.page.getByRole("button", { name: "Stay" }).click();
+  await Promise.all([
+    recipient.page.waitForEvent("download"),
+    recipient.page.getByRole("button", { name: "Save picture" }).click(),
+  ]);
+
+  // The page that sent it was open all this time, and notices when somebody looks at it again.
+  await sender.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(sender.page.getByAltText("Your two halves, making one heart")).toBeVisible();
   await expect(sender.page.getByText("They’d rather keep this between you two.")).toBeVisible();
   const deleted = sender.page.waitForResponse(

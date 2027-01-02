@@ -59,14 +59,14 @@ export function LiveReview({ seated, session, reconnecting, booth, onLeave }: Li
 }
 
 function comparisonOf(seated: SeatedRoom, slot: number): RetakeComparison | null {
-  const { room, seat, stills } = seated;
+  const { room, seat } = seated;
   const { kept, challenger, challengerVotes = [] } = room.slots[slot] ?? {};
   if (!kept || !challenger) return null;
   const chosen = challengerVotes.includes(seat);
   return {
     slot,
-    kept: takePhoto(kept, stills),
-    challenger: takePhoto(challenger, stills),
+    kept: takePhoto(kept, seated),
+    challenger: takePhoto(challenger, seated),
     chosen,
     standing: standingOf(partnerName(seated), chosen, challengerVotes.includes(partnerOf(seat))),
   };

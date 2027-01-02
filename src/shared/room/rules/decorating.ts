@@ -1,7 +1,7 @@
 import { SEATS, type Seat } from "../../booth/vocabulary.ts";
 import { accept, reject, type TransitionContext, type TransitionResult } from "../events.ts";
 import type { Look, RoomPhase, RoomState } from "../state.ts";
-import { withSeat } from "./people.ts";
+import { bothConnected, withSeat } from "./people.ts";
 
 /** Long enough for both phones to hear about the agreement before the printer starts. */
 const REVEAL_LEAD_MS = 1_500;
@@ -58,6 +58,11 @@ export function approveComposition(
 
 export const backToReview = (state: RoomState): TransitionResult => accept(reopen(state, "review"));
 
-/** What was agreed about sharing was agreed for the strip as it looked then. */
+/**
+ * What was agreed about sharing was agreed for the strip as it looked then. It takes two to approve a
+ * new one, so nobody can take the finished one apart while the other is away.
+ */
 export const editAgain = (state: RoomState): TransitionResult =>
-  accept({ ...reopen(state, "decorating"), revealAt: null, sharing: ALL_PRIVATE });
+  bothConnected(state)
+    ? accept({ ...reopen(state, "decorating"), revealAt: null, sharing: ALL_PRIVATE })
+    : reject("not-ready");

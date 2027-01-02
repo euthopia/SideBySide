@@ -8,7 +8,7 @@ import { linkTo } from "../../sealed/index.ts";
 import { CheckHalf } from "../booth/halves/CheckHalf.tsx";
 import { TakeHalf } from "../booth/halves/TakeHalf.tsx";
 import { useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
-import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
+import { useConfirmLeaving } from "../booth/hooks/useConfirmLeaving.ts";
 import { HalfMessage } from "../booth/stages/Viewfinder.tsx";
 
 /** Sharp at the size a strip prints it, and small enough to keep many days of. */
@@ -28,7 +28,7 @@ export function AddHalf({ duo, seat, day, onAdded, onLeave }: AddHalfProps) {
   const partnerName = duo.partnerName ?? "They";
   const [photo, setPhoto] = useState<Blob | null>(null);
   const booth = useBoothEquipment({ cameraWanted: photo === null });
-  useConfirmUnload(photo !== null);
+  useConfirmLeaving(photo !== null, () => setPhoto(null));
 
   const isTheirsIn = days.some(
     (entry) => entry.day === day && (seat === "left" ? entry.right : entry.left),

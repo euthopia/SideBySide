@@ -116,7 +116,8 @@ describe("a party, from both sides", () => {
   it("tells the server nothing it could read, and never puts a secret where it would be sent", async () => {
     const found = await asOrganiser();
     const sent = JSON.stringify(server.party.body);
-    expect(sent).not.toContain("Mia");
+    // Long enough that random characters never spell it by chance.
+    expect(sent).not.toContain("turns thirty");
     for (const link of [guestLink(found), organiserLink(found)]) {
       const url = new URL(link);
       expect(url.pathname + url.search).toBe(`/party/${PARTY_ID}`);

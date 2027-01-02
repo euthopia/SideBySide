@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useObservable } from "../../booth/observable.ts";
 import { openTripBook, STOPS_PER_TRIP, type TripBook } from "../../trip/index.ts";
-import { LoadingScreen } from "../../ui/index.ts";
+import { LoadingScreen, useBackButton } from "../../ui/index.ts";
 import { TripPages } from "./TripPages.tsx";
 import { TripPrint } from "./TripPrint.tsx";
 import { TripShoot } from "./TripShoot.tsx";
@@ -13,6 +13,8 @@ export default function TripScreen() {
   const trip = useObservable(book);
   const [doing, setDoing] = useState<"pages" | "shooting" | "printing">("pages");
   const [, navigate] = useLocation();
+  const backToPages = () => setDoing("pages");
+  useBackButton(doing !== "pages", backToPages);
   // biome-ignore lint/correctness/useExhaustiveDependencies: each of the three is a page of its own.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -20,7 +22,6 @@ export default function TripScreen() {
 
   if (!trip) return <LoadingScreen title="Opening your trip" />;
   const { stops } = trip;
-  const backToPages = () => setDoing("pages");
 
   if (doing === "shooting" && stops.length < STOPS_PER_TRIP) {
     return (

@@ -1,9 +1,8 @@
 import { Smartphone } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { Button, CopyButton, Dialog } from "../../ui/index.ts";
 import styles from "./CarryOnByPhone.module.css";
-
-const QrCode = lazy(() => import("./QrCode.tsx"));
+import { Code } from "./Code.tsx";
 
 interface CarryOnByPhoneProps {
   /** The address that brings this exact place along. It may hold a key, so it is only ever drawn here. */
@@ -30,9 +29,7 @@ export function CarryOnByPhone({
       </Button>
       <Dialog open={open} title="Scan this with your phone" onClose={() => setOpen(false)}>
         <div className={styles.code}>
-          <Suspense>
-            <QrCode text={url} label="A code for your phone’s camera" />
-          </Suspense>
+          <Code text={url} label="A code for your phone’s camera" />
         </div>
         <p>
           Point your phone’s camera at it and open the link. You’ll carry on right where you are.

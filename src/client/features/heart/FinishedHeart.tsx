@@ -11,10 +11,12 @@ interface FinishedHeartProps {
   readonly partnerAgrees: boolean;
   readonly keepingNote: string;
   readonly onSaved?: () => void;
+  /** In place of simply going home. */
+  readonly onLeave?: (() => void) | undefined;
 }
 
 /** Both halves of a heart, on one card. */
-export function FinishedHeart({ heartId, keepingNote, ...picture }: FinishedHeartProps) {
+export function FinishedHeart({ heartId, keepingNote, onLeave, ...picture }: FinishedHeartProps) {
   const [, navigate] = useLocation();
   const [date] = useState(() => formatPrintDate(new Date()));
   useEffect(() => void wardrobe.countPicture(`heart ${heartId}`), [heartId]);
@@ -26,7 +28,7 @@ export function FinishedHeart({ heartId, keepingNote, ...picture }: FinishedHear
       date={date}
       fileName="finished-heart"
       note={keepingNote}
-      onLeave={() => navigate("/")}
+      onLeave={onLeave ?? (() => navigate("/"))}
     />
   );
 }

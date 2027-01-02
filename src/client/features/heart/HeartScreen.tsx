@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { failureMessage } from "../../app/hooks/index.ts";
+import { useCallback } from "react";
+import { detectInAppBrowser } from "../../app/browser-handoff/index.ts";
+import { useKeptFresh } from "../../app/hooks/index.ts";
 import {
   confirmSaved,
   type LocatedHeart,
@@ -15,30 +16,21 @@ import { FinishHeart } from "./FinishHeart.tsx";
 import { ReceivedHeart } from "./ReceivedHeart.tsx";
 import { SentHeart } from "./SentHeart.tsx";
 
-type Loaded =
-  | { readonly kind: "loading" }
-  | { readonly kind: "failed"; readonly message: string }
-  | { readonly kind: "gone" }
-  | { readonly kind: "found"; readonly heart: LocatedHeart; readonly packet: PhotoPacket | null };
+interface OpenedHeart {
+  readonly heart: LocatedHeart;
+  readonly packet: PhotoPacket | null;
+}
+
+/** Only somebody waiting for the other half has news to look out for. */
+const isSettled = ({ heart: { view } }: OpenedHeart): boolean =>
+  view.role !== "sender" || (view.status !== "waiting" && view.status !== "claimed");
 
 /** Whoever opens a heart, at whatever point it is. Nothing is accepted just by opening it. */
 export default function HeartScreen({ heartId }: { readonly heartId: string }) {
-  const [loaded, setLoaded] = useState<Loaded>({ kind: "loading" });
-  const [attempt, setAttempt] = useState(0);
-  const reload = () => setAttempt((current) => current + 1);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt asks again.
-  useEffect(() => {
-    let closed = false;
-    setLoaded({ kind: "loading" });
-    load(heartId).then(
-      (next) => !closed && setLoaded(next),
-      (error: unknown) => !closed && setLoaded({ kind: "failed", message: failureMessage(error) }),
-    );
-    return () => {
-      closed = true;
-    };
-  }, [heartId, attempt]);
+  const { loaded, refresh } = useKeptFresh(
+    useCallback(() => load(heartId), [heartId]),
+    isSettled,
+  );
 
   switch (loaded.kind) {
     case "loading":
@@ -48,7 +40,7 @@ export default function HeartScreen({ heartId }: { readonly heartId: string }) {
         <Screen
           title="We couldn’t open this"
           back="/"
-          actions={<Button onClick={reload}>Try again</Button>}
+          actions={<Button onClick={refresh}>Try again</Button>}
         >
           <InlineNotice tone="problem">{loaded.message}</InlineNotice>
         </Screen>
@@ -61,22 +53,20 @@ export default function HeartScreen({ heartId }: { readonly heartId: string }) {
         </ClosedHeart>
       );
     case "found":
-      return <OpenHeart {...loaded} onAccepted={reload} />;
+      return <OpenHeart {...loaded.value} onAccepted={refresh} />;
   }
 }
 
-async function load(heartId: string): Promise<Loaded> {
+async function load(heartId: string): Promise<OpenedHeart | null> {
   const heart = await locateHeart(heartId, window.location.hash);
-  if (!heart) return { kind: "gone" };
+  if (!heart) return null;
   const { role, status } = heart.view;
   const hasPacket =
     (role === "recipient" && status === "claimed") || (role === "sender" && status === "answered");
-  return { kind: "found", heart, packet: hasPacket ? await readPacket(heart.access) : null };
+  return { heart, packet: hasPacket ? await readPacket(heart.access) : null };
 }
 
-interface OpenHeartProps {
-  readonly heart: LocatedHeart;
-  readonly packet: PhotoPacket | null;
+interface OpenHeartProps extends OpenedHeart {
   readonly onAccepted: () => void;
 }
 
@@ -119,6 +109,8 @@ function OpenHeart({ heart, packet, onAccepted }: OpenHeartProps) {
         partnerAgrees={packet.mayShare}
         keepingNote="We delete our copy as soon as you save yours."
         onSaved={() => {
+          // Another app's own browser may drop a download without a word, so ours stays its seven days.
+          if (detectInAppBrowser(navigator.userAgent)) return;
           // If this fails, the copy is still deleted when the seven days are up.
           void confirmSaved(access).catch(() => undefined);
           savedHearts.settle(access.id);
@@ -128,7 +120,11 @@ function OpenHeart({ heart, packet, onAccepted }: OpenHeartProps) {
   }
   if (status === "waiting" || status === "claimed") {
     return (
-      <SentHeart heart={savedHearts.find(access.id) ?? { ...access, expiresAt }} status={status} />
+      <SentHeart
+        heart={savedHearts.find(access.id) ?? { ...access, expiresAt }}
+        isNew={window.history.state?.isNew === true}
+        status={status}
+      />
     );
   }
   return (

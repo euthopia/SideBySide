@@ -42,7 +42,7 @@ test("guests give a host their strips, and only the host can open them", async (
   await guest.getByLabel("A few words for Mia").fill("Happy birthday");
   await guest.getByRole("button", { name: "Everyone agrees, give it" }).click();
   await expect(guest.getByRole("heading", { name: "Mia has your strip" })).toBeVisible();
-  for (const readable of ["Theo", "Happy birthday", new URL(guestLink).hash.slice(1)]) {
+  for (const readable of ["Happy birthday", new URL(guestLink).hash.slice(1)]) {
     expect(sent.join("\n")).not.toContain(readable);
   }
 

@@ -7,7 +7,7 @@ import { CheckHalf } from "../booth/halves/CheckHalf.tsx";
 import { StillHalf } from "../booth/halves/StillHalf.tsx";
 import { TakeHalf } from "../booth/halves/TakeHalf.tsx";
 import { useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
-import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
+import { useConfirmLeaving } from "../booth/hooks/useConfirmLeaving.ts";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
 import { FinishedHeart } from "./FinishedHeart.tsx";
 import { HEART_POSE } from "./words.ts";
@@ -24,20 +24,29 @@ export function FinishHeart({ access, theirs, partnerAgrees, expiresAt }: Finish
   const [, navigate] = useLocation();
   const [mine, setMine] = useState<Blob | null>(null);
   const [returned, setReturned] = useState(false);
+  const [isSaved, setSaved] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const booth = useBoothEquipment({ cameraWanted: mine === null });
-  useConfirmUnload(mine !== null && !returned);
+  // Once it has been sent back, the finished picture exists on this page and nowhere else they can reach.
+  useConfirmLeaving(mine !== null && !isSaved, () => setLeaving(true));
   const other = <StillHalf photo={theirs} label="Their half" />;
 
   if (returned && mine) {
     return (
-      <FinishedHeart
-        heartId={access.id}
-        left={theirs}
-        right={mine}
-        partnerAgrees={partnerAgrees}
-        keepingNote="It’s on its way back to them. Save yours now, because you can’t open it here again."
-      />
+      <>
+        <FinishedHeart
+          heartId={access.id}
+          left={theirs}
+          right={mine}
+          partnerAgrees={partnerAgrees}
+          keepingNote="It’s on its way back to them. Save yours now, because you can’t open it here again."
+          onSaved={() => setSaved(true)}
+          onLeave={isSaved ? undefined : () => setLeaving(true)}
+        />
+        <LeaveDialog open={leaving} onStay={() => setLeaving(false)} onLeave={() => navigate("/")}>
+          You haven’t saved the picture, and you can’t open it here again.
+        </LeaveDialog>
+      </>
     );
   }
 

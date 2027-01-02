@@ -21,6 +21,7 @@
   border-radius: calc(var(--radius-control) - var(--space-1));
   color: var(--ink-soft);
   font-size: var(--text-xs);
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--fast) var(--ease),

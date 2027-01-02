@@ -1,2 +1,2 @@
-export { detectInAppBrowser } from "./in-app-browser.ts";
+export { detectInAppBrowser, IN_APP_BROWSER_NAMES } from "./in-app-browser.ts";
 export { OpenInBrowserHelp } from "./OpenInBrowserHelp.tsx";

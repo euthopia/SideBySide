@@ -24,6 +24,9 @@ export function LargePhoto({ photo, alt, ownHalf }: LargePhotoProps) {
     <div className={styles.pending} data-half={isArriving ? ownHalf?.side : undefined}>
       {isArriving && ownHalf && <Half {...ownHalf} />}
       {isArriving && <p role="status">The other half is on its way</p>}
+      {photo === "lost" && (
+        <p role="status">It’s on the device you used before. Take it again to have it here too.</p>
+      )}
     </div>
   );
 }

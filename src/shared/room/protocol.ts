@@ -157,5 +157,7 @@ export const CLOSE_CODES = {
   expired: 4004,
   partnerLeft: 4005,
   replaced: 4006,
+  /** It never said who it was, which is no reason to doubt it. It may simply try again. */
+  saidNothing: 4008,
   protocolError: 4400,
 } as const;

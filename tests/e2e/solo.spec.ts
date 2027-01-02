@@ -68,3 +68,22 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   ).toBeDisabled();
   expect(uploads).toEqual([]);
 });
+
+test("on the smallest phone, everything to press after the photos is on the screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/solo");
+  const isWhole = (label: string) =>
+    page.getByText(label, { exact: true }).evaluate((text) => text.scrollWidth <= text.clientWidth);
+  await expect(page.getByRole("button", { name: "I’m ready" })).toBeVisible();
+  expect(await isWhole("Retouch")).toBe(true);
+  for (let photo = 1; photo <= 3; photo++) {
+    await page.getByRole("button", { name: "I’m ready" }).click();
+    await page.getByRole("button", { name: "Keep this one" }).click({ timeout: 15_000 });
+  }
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  const next = page.getByRole("button", { name: "Choose a frame" });
+  await expect(next).toBeVisible({ timeout: 45_000 });
+  await expect(next).toBeInViewport({ ratio: 1 });
+});

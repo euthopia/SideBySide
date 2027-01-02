@@ -12,8 +12,9 @@
 
 .options {
   display: flex;
+  flex-wrap: wrap;
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: calc(var(--target-min) / 2 + 1px);
 }
 
 .options label {

@@ -596,6 +596,13 @@ describe("sharing", () => {
     expect(s.do("host", request)).toBe("not-allowed");
   });
 
+  it("leaves a finished strip alone while one of them is away, who could not approve another", () => {
+    const s = session().toFinished();
+    s.learn({ type: "disconnected", seat: "guest" });
+    expect(s.do("host", { type: "edit-again" })).toBe("not-ready");
+    expect(s.state.phase).toBe("finished");
+  });
+
   it("starts over when the strip is edited again", () => {
     const s = session().toFinished();
     const { compositionRevision } = s.state;

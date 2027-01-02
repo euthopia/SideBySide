@@ -29,6 +29,13 @@ vi.mock("../../../strip/index.ts", async (original) => ({
 
 const INVITE = { inviteKey: "invite-key", code: "MINT 4207", expiresAt: Date.now() + 60_000 };
 
+const OWN_SEAT = {
+  roomId: "room",
+  seatKey: "key",
+  role: "host",
+  expiresAt: Date.now() + 60_000,
+} as const;
+
 beforeEach(() => {
   vi.mocked(openCamera).mockImplementation(async () => aCamera());
 });
@@ -346,17 +353,24 @@ describe("the end of a session", () => {
     ["expired", "This booth has closed"],
     ["unauthorized", "We can’t find your place"],
   ] as const)("explains %s and forgets the seat", async (because, title) => {
-    const clear = vi.spyOn(savedSeat, "clear");
+    savedSeat.save(OWN_SEAT);
     await enter({ status: { kind: "ended", because } });
     expect(screen.getByRole("heading", { name: title })).toBeTruthy();
-    expect(clear).toHaveBeenCalled();
+    expect(savedSeat.load()).toBeNull();
+  });
+
+  it("leaves the seat of a newer booth in another tab alone", async () => {
+    const newer = { ...OWN_SEAT, roomId: "newer" };
+    savedSeat.save(newer);
+    await enter({ status: { kind: "ended", because: "expired" } });
+    expect(savedSeat.load()).toEqual(newer);
   });
 
   it("keeps the seat for the tab that took it over", async () => {
-    const clear = vi.spyOn(savedSeat, "clear");
+    savedSeat.save(OWN_SEAT);
     await enter({ status: { kind: "ended", because: "replaced" } });
     expect(screen.getByRole("button", { name: "Use it here instead" })).toBeTruthy();
-    expect(clear).not.toHaveBeenCalled();
+    expect(savedSeat.load()).toEqual(OWN_SEAT);
   });
 
   it("asks before leaving someone behind", async () => {
@@ -365,5 +379,43 @@ describe("the end of a session", () => {
     expect(session.get().status.kind).toBe("online");
     press("Leave");
     expect(session.get().status).toEqual({ kind: "ended", because: "left" });
+  });
+});
+
+describe("without a connection", () => {
+  it("keeps somebody at the door, who can still give up", async () => {
+    await enter({ status: { kind: "reconnecting" }, seat: null, room: null });
+    expect(screen.getByRole("heading", { name: /Waiting for Mia/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+  });
+
+  it("never leaves somebody on a loading screen with no way out", async () => {
+    await enter({ status: { kind: "connecting" }, seat: null, room: null });
+    expect(screen.getByRole("button", { name: "Leave" })).toBeTruthy();
+  });
+});
+
+describe("photos that stayed on another device", () => {
+  const room = { slots: fullSlots() };
+  const held = stillsFor(["take-0", "take-2", "take-3"]);
+
+  it("says so, and offers to take them again", async () => {
+    await enter({
+      room: aRoom({ ...room, phase: "review" }),
+      stills: held,
+      lost: new Set(["take-1"]),
+    });
+    press("Photo 2, not on this device");
+    expect(screen.getByText(/It’s on the device you used before/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Take photo 2 again" })).toBeTruthy();
+  });
+
+  it("explains why the strip can’t be approved", async () => {
+    await enter({
+      room: aRoom({ ...room, phase: "decorating" }),
+      stills: held,
+      lost: new Set(["take-1"]),
+    });
+    expect(screen.getByText(/Photo 2 isn’t on this device/)).toBeTruthy();
   });
 });

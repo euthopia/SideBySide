@@ -15,7 +15,7 @@ import {
   pasteStickers,
   type Sticker,
 } from "../../stickers/index.ts";
-import { Button, IconButton, InlineNotice, ScreenTitle } from "../../ui/index.ts";
+import { Button, IconButton, InlineNotice, ScreenTitle, useBackButton } from "../../ui/index.ts";
 import { type SaveAttempt, saveFiles } from "../booth/deliver-files.ts";
 import { useObjectUrl } from "../booth/hooks/useObjectUrl.ts";
 import { Dock, Tool } from "../booth/stages/Dock.tsx";
@@ -37,6 +37,7 @@ interface StickerTableProps {
 
 /** A print on the table, and a tray of things to put on it. */
 export function StickerTable({ picture, alt, afterwards, onSaved, onLeave }: StickerTableProps) {
+  useBackButton(true, onLeave);
   const [table, dispatch] = useReducer(arrange, EMPTY_TABLE);
   const { stickers } = table;
   const [heldId, setHeldId] = useState<number | null>(null);

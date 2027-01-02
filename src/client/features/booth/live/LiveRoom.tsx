@@ -7,7 +7,7 @@ import { savedSeat, trackRoom } from "../../../api/index.ts";
 import type { LiveSession, LiveSnapshot } from "../../../booth/contracts.ts";
 import { useObservable } from "../../../booth/observable.ts";
 import { useBoothEquipment } from "../hooks/useBoothEquipment.ts";
-import { useConfirmUnload } from "../hooks/useConfirmUnload.ts";
+import { useConfirmLeaving } from "../hooks/useConfirmLeaving.ts";
 import { useSessionCamera } from "../hooks/useSessionCamera.ts";
 import { useStripPrints } from "../hooks/useStripPrints.ts";
 import { LeaveDialog } from "../stages/LeaveDialog.tsx";
@@ -41,15 +41,16 @@ export function LiveRoom({ session, credentials, invite, hostName, onReopen }: L
   const invitation = useInvitation(credentials, invite);
   const countStep = (step: RoomStep) => trackRoom(credentials, step);
   useLiveMilestones(snapshot, booth.camera.state, countStep);
-  useClearSeatWhenOver(status);
-  useConfirmUnload(!isOver && Boolean(seated?.room.slots.some((slot) => slot.kept)));
+  useClearSeatWhenOver(credentials.roomId, status);
 
   const [leaving, setLeaving] = useState<"to-start" | "to-invite" | null>(null);
+  const hasPhotos = Boolean(seated?.room.slots.some((slot) => slot.kept));
+  useConfirmLeaving(!isOver && hasPhotos, () => setLeaving("to-start"));
   const [, navigate] = useLocation();
   const leaveFor = (path: string) => {
     session.leave();
     // Moving on removes this screen before the ending could be noticed here.
-    savedSeat.clear();
+    savedSeat.forget(credentials.roomId);
     navigate(path);
   };
 
@@ -67,6 +68,7 @@ export function LiveRoom({ session, credentials, invite, hostName, onReopen }: L
         countStep={countStep}
         onReopen={onReopen}
         onCancelKnock={() => leaveFor("/")}
+        onStepOut={() => navigate("/")}
         onLeave={() => (isOver ? navigate("/") : setLeaving("to-start"))}
         onMakeAnother={() => (isOver ? navigate("/invite") : setLeaving("to-invite"))}
       />
@@ -81,8 +83,8 @@ export function LiveRoom({ session, credentials, invite, hostName, onReopen }: L
   );
 }
 
-const seatedRoom = ({ seat, room, stills }: LiveSnapshot): SeatedRoom | null =>
-  seat && room ? { seat, room, stills } : null;
+const seatedRoom = ({ seat, room, stills, lost }: LiveSnapshot): SeatedRoom | null =>
+  seat && room ? { seat, room, stills, lost } : null;
 
 const showsStrip = (phase: RoomPhase): boolean => phase === "decorating" || phase === "finished";
 

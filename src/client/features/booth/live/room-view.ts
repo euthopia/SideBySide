@@ -13,6 +13,7 @@ export interface SeatedRoom {
   readonly seat: Seat;
   readonly room: RoomState;
   readonly stills: LiveSnapshot["stills"];
+  readonly lost: LiveSnapshot["lost"];
 }
 
 export const partnerName = ({ room, seat }: SeatedRoom): string =>
@@ -24,14 +25,15 @@ export function currentSlot(room: RoomState): number {
   return Math.max(next, 0);
 }
 
-export const slotPhotos = ({ room, stills }: SeatedRoom): SlotPhoto[] =>
-  room.slots.map((slot) => (slot.kept ? takePhoto(slot.kept, stills) : "empty"));
+export const slotPhotos = (seated: SeatedRoom): SlotPhoto[] =>
+  seated.room.slots.map((slot) => (slot.kept ? takePhoto(slot.kept, seated) : "empty"));
 
-export function takePhoto(take: Take, stills: LiveSnapshot["stills"]): SlotPhoto {
+export function takePhoto(take: Take, { stills, lost }: SeatedRoom): SlotPhoto {
   const halves = stills.get(take.id);
-  return halves?.host && halves.guest
-    ? { kind: "split", left: halves.host, right: halves.guest }
-    : "arriving";
+  if (halves?.host && halves.guest) {
+    return { kind: "split", left: halves.host, right: halves.guest };
+  }
+  return lost.has(take.id) ? "lost" : "arriving";
 }
 
 export const retakesLeft = (room: RoomState): number[] =>

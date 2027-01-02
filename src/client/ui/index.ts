@@ -11,3 +11,4 @@ export { Screen } from "./Screen.tsx";
 export { ScreenTitle } from "./ScreenTitle.tsx";
 export { SelectField } from "./SelectField.tsx";
 export { TextArea, TextField } from "./TextField.tsx";
+export { useBackButton } from "./way-back.ts";

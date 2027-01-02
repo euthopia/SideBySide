@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { failureMessage } from "./failure-message.ts";
 
 interface Submission {
@@ -10,10 +10,14 @@ interface Submission {
 }
 
 export function useSubmission(): Submission {
+  const isSending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   const submit = useCallback(async (request: () => Promise<void>) => {
+    // Asked here and not of `busy`, because two quick taps arrive before the screen changes.
+    if (isSending.current) return;
+    isSending.current = true;
     setBusy(true);
     setProblem(null);
     try {
@@ -21,6 +25,7 @@ export function useSubmission(): Submission {
     } catch (error) {
       setProblem(failureMessage(error));
     } finally {
+      isSending.current = false;
       setBusy(false);
     }
   }, []);

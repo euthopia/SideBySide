@@ -68,6 +68,11 @@ export interface LiveSnapshot {
   readonly partner: PartnerView;
   /** Halves held on this device, by take id. A take can be printed once both are present. */
   readonly stills: ReadonlyMap<string, Partial<Readonly<Record<Seat, Blob>>>>;
+  /**
+   * Takes with a half that will never arrive, because it was delivered to a device this seat was on
+   * before. Only taking them again brings them here.
+   */
+  readonly lost: ReadonlySet<string>;
   readonly lastRejection: { readonly command: string; readonly reason: Rejection } | null;
 }
 

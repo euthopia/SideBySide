@@ -142,7 +142,7 @@ export function LiveKeep({
             {!ending && (
               <EditAgain
                 partnerName={name}
-                disabled={reconnecting}
+                disabled={!canAsk}
                 onConfirm={() => session.send({ type: "edit-again" })}
               />
             )}

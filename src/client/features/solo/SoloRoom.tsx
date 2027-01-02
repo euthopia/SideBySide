@@ -4,9 +4,10 @@ import { track } from "../../api/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { useObservable } from "../../booth/observable.ts";
 import { chosenStyle, soloPath } from "../../style/index.ts";
+import { useBackButton } from "../../ui/index.ts";
 import { type BoothEquipment, useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import type { OpenCamera } from "../booth/hooks/useCamera.ts";
-import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
+import { useConfirmLeaving } from "../booth/hooks/useConfirmLeaving.ts";
 import { useMilestone } from "../booth/hooks/useMilestone.ts";
 import { useSessionCamera } from "../booth/hooks/useSessionCamera.ts";
 import {
@@ -77,8 +78,7 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
     if (stripIsShown) chosenStyle.set({ film, frame });
   }, [stripIsShown, film, frame]);
 
-  const hasPhotos = snapshot.photos.some((photo) => photo !== null);
-  useConfirmUnload(hasPhotos && !isSample);
+  const isLosable = !isSample && snapshot.photos.some((photo) => photo !== null);
   useMilestone(!isSample && camera.status === "ready", () =>
     track({ name: "solo_camera_ready", mode: "solo" }),
   );
@@ -92,6 +92,10 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
   const [leaving, setLeaving] = useState(false);
   const [, navigate] = useLocation();
   const leave = occasion?.onLeave ?? (() => navigate("/"));
+  const askToLeave = () => setLeaving(true);
+  useConfirmLeaving(isLosable, askToLeave);
+  // There is a party behind this booth, and it has no address of its own to go back to.
+  useBackButton(occasion !== undefined && !isLosable, leave);
 
   return (
     <>
@@ -104,7 +108,7 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
         onCover={(change) => setChosen((current) => ({ ...current, ...change }))}
         isSample={isSample}
         occasion={occasion}
-        onLeave={() => (hasPhotos && !isSample ? setLeaving(true) : leave())}
+        onLeave={isLosable ? askToLeave : leave}
       />
       <LeaveDialog open={leaving} onStay={() => setLeaving(false)} onLeave={leave}>
         Your photos are only on this page. Anything you haven’t saved will be lost.

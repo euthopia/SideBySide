@@ -2,6 +2,22 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.30.0 (2027-01-02)
+
+### Fixed
+
+- The Back button never throws photos away. It asks first, or goes one step back inside a page.
+- Editing a finished strip needs you both there. Before, doing it while the other person was away could leave you without a strip.
+- Moving to another device halfway through a booth says which photos stayed behind and how to take them again, instead of waiting for them for ever.
+- A booth that ends in an old tab no longer closes the newer one you opened since.
+- A phone that falls asleep while connecting keeps its place and its photos.
+- Finish My Heart asks before you leave a picture you haven’t saved, and the page you sent it from shows the finished heart by itself.
+- Two quick taps make one invitation or one party.
+- A page that was open during an update refreshes itself, and a code that can’t load no longer takes the page with it.
+- There is always a way out while a booth is opening or the connection is gone.
+- Same pose, new place opens where the browser blocks all storage.
+- Large text, the smallest phones and phones on their side: nothing is cut off or hidden behind something else.
+
 ## 0.29.0 (2027-01-02)
 
 ### Added

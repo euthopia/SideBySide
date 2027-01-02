@@ -10,7 +10,10 @@ import { ReturnToHeart } from "./ReturnToHeart.tsx";
 import { TodayWith } from "./TodayWith.tsx";
 import { TwoRooms } from "./TwoRooms.tsx";
 
-const BelowTheFold = lazy(() => import("./BelowTheFold.tsx"));
+/** The first screen does without the rest when it can’t be had. */
+const BelowTheFold = lazy(() =>
+  import("./BelowTheFold.tsx").catch(() => ({ default: () => <></> })),
+);
 
 export default function HomeScreen() {
   return (

@@ -88,6 +88,12 @@
     --machine-height: 3.75rem;
   }
 
+  /* The sheet reaches the top here, so nothing may stand in its corner. */
+  .bar {
+    justify-content: flex-start;
+    right: auto;
+  }
+
   .main {
     padding-block: var(--space-2);
   }
@@ -129,4 +135,10 @@
 .guests {
   flex: none;
   width: 6.5rem;
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+  .title {
+    font-size: 1.75rem;
+  }
 }

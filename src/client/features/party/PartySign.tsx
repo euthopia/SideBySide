@@ -1,11 +1,9 @@
-import { lazy, Suspense } from "react";
+import { Code } from "../../app/phone-handoff/index.ts";
 import { artPicture } from "../../stickers/index.ts";
 import styles from "./PartySign.module.css";
 
 /** A longer name is set smaller, so its words stay whole and the sign stays on one page. */
 const LONGEST_LARGE_TITLE = 18;
-
-const QrCode = lazy(() => import("../../app/phone-handoff/QrCode.tsx"));
 
 interface PartySignProps {
   readonly title: string;
@@ -27,9 +25,7 @@ export function PartySign({ title, organiser, link, isBrief = false }: PartySign
         </p>
         <div className={styles.code}>
           {link ? (
-            <Suspense>
-              <QrCode text={link} label="A code that opens the party’s photobooth" />
-            </Suspense>
+            <Code text={link} label="A code that opens the party’s photobooth" />
           ) : (
             <p>Your code goes here</p>
           )}

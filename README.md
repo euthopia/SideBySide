@@ -24,13 +24,17 @@ One Cloudflare Worker serves the web app and `/api/*`.
 src/shared    Rules and words both sides agree on. No browser or Worker code.
   booth/        Seats, frames, pose prompts, cities
   room/         State, commands, the state machine and the wire protocol
-src/worker    One Durable Object per room, short codes, the ledger
+  heart/, days/, party/   What is said about things people finish apart
+src/worker    One Durable Object for each room, heart, pair and party, short codes, the ledger
 src/client
   booth/        contracts.ts: the seams every client module is built against
   camera/       getUserMedia, cropping, capture
   coach/        Reading a pose and giving one piece of advice, all on the phone
   live/         Socket, clock, WebRTC, delivering photos
   solo/         The one-phone session
+  trip/         One pose in several places, kept in the browser
+  sealed/       Locking photos and words with keys the server never has
+  heart/, days/, party/   Photos sent sealed, for the screens
   strip/        Drawing strips, sheets and GIFs
   features/     Screens
   ui/, art/, styles/

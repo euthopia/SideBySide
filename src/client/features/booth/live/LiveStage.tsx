@@ -29,6 +29,8 @@ interface LiveStageProps {
   readonly onReopen: () => void;
   readonly onCancelKnock: () => void;
   readonly onLeave: () => void;
+  /** Goes home and keeps the seat, for somebody who never got as far as the room. */
+  readonly onStepOut: () => void;
   readonly onMakeAnother: () => void;
 }
 
@@ -75,13 +77,14 @@ export function LiveStage(props: LiveStageProps) {
       />
     );
   }
-  if (status.kind === "knocking") {
+  // Whoever loses the connection before they have a seat was still at the door.
+  if (status.kind === "knocking" || (status.kind === "reconnecting" && !seated)) {
     return <Doorstep camera={camera} hostName={props.hostName} onCancel={props.onCancelKnock} />;
   }
   return seated ? (
     <SeatedStage {...props} seated={seated} />
   ) : (
-    <LoadingScreen title="Opening the booth" inBooth />
+    <LoadingScreen title="Opening the booth" inBooth onLeave={props.onStepOut} />
   );
 }
 

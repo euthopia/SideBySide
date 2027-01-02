@@ -90,6 +90,7 @@
 .title {
   font-size: clamp(2.25rem, 9vw, 3.5rem);
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 .title:focus {

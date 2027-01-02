@@ -85,6 +85,7 @@ export function aLiveSession(change: Partial<LiveSnapshot> = {}): FakeLiveSessio
     room: aRoom(),
     partner: { kind: "none" },
     stills: new Map(),
+    lost: new Set(),
     lastRejection: null,
     ...change,
   });

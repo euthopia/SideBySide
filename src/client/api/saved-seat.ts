@@ -58,4 +58,8 @@ export const savedSeat = {
   clear(): void {
     deviceStorage.remove(STORAGE_KEY);
   },
+  /** One room is over. Another tab may have opened a newer one since, and that seat stays. */
+  forget(roomId: string): void {
+    if (savedSeat.load()?.roomId === roomId) savedSeat.clear();
+  },
 };
