@@ -31,6 +31,7 @@ export function FinishHeart({ access, theirs, partnerAgrees, expiresAt }: Finish
   if (returned && mine) {
     return (
       <FinishedHeart
+        heartId={access.id}
         left={theirs}
         right={mine}
         partnerAgrees={partnerAgrees}

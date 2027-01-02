@@ -16,6 +16,26 @@
     max(var(--space-4), env(safe-area-inset-left));
 }
 
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.wardrobe {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  font-size: var(--text-sm);
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.pair {
+  width: 4.5rem;
+}
+
 .words {
   display: grid;
   gap: var(--space-2);

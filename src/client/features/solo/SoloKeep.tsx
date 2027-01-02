@@ -10,6 +10,7 @@ import type { StripPrints } from "../booth/hooks/useStripPrints.ts";
 import { SoundToggle } from "../booth/stages/BoothTools.tsx";
 import { GifKeepsake } from "../booth/stages/GifKeepsake.tsx";
 import { Extras, KeepStage, Ready } from "../booth/stages/KeepStage.tsx";
+import { NewLook } from "../booth/stages/NewLook.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
@@ -22,12 +23,23 @@ interface SoloKeepProps {
   readonly session: SoloSession;
   readonly prints: StripPrints;
   readonly booth: BoothEquipment;
+  /** The same for this strip however often it is edited, and new for the next. */
+  readonly pictureId: string;
+  readonly onMakeAnother: () => void;
   readonly onLeave: () => void;
 }
 
 const rightAway = () => 0;
 
-export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeepProps) {
+export function SoloKeep({
+  snapshot,
+  session,
+  prints,
+  booth,
+  pictureId,
+  onMakeAnother,
+  onLeave,
+}: SoloKeepProps) {
   const { group } = snapshot;
   const reveal = useReveal(rightAway);
   const [saved, setSaved] = useState(false);
@@ -54,6 +66,7 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
         <>
           <Ready />
           <SaveChoices keepsake={keepsake} />
+          <NewLook pictureId={pictureId} />
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
           {saved && <FarAwayOffer />}
           {keepsake.attempt && <AnalyticsConsent />}
@@ -68,7 +81,7 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
             <Button variant="secondary" onClick={session.editAgain}>
               Edit again
             </Button>
-            <Button variant="secondary" onClick={session.startOver}>
+            <Button variant="secondary" onClick={onMakeAnother}>
               Make another
             </Button>
             <SendStyle style={snapshot.look} />

@@ -11,16 +11,19 @@ export const HALF_LIFETIME_DAYS = 40;
 /** A pair nobody has touched for this long is erased. */
 export const IDLE_LIFETIME_DAYS = 90;
 export const MAX_SEALED_HALF_BYTES = 400_000;
-export const MAX_SEALED_NAME_LENGTH = 400;
+export const MAX_SEALED_TEXT_LENGTH = 400;
 
 /** The person who started it is always on the left. */
 export type DuoSeat = "left" | "right";
 export type DuoRole = DuoSeat | "invited";
 
-const sealedName = v.pipe(v.string(), v.regex(/^[\w-]+$/), v.maxLength(MAX_SEALED_NAME_LENGTH));
+const sealedText = v.pipe(v.string(), v.regex(/^[\w-]+$/), v.maxLength(MAX_SEALED_TEXT_LENGTH));
+
+/** PUT /api/duos/:duoId/visit -> 204. Where and when they meet next, sealed like everything else. */
+export const visitSchema = v.object({ visit: v.nullable(sealedText) });
 
 /** POST /api/duos -> 201 */
-export const createDuoSchema = v.object({ name: sealedName });
+export const createDuoSchema = v.object({ name: sealedText });
 export interface CreateDuoResponse {
   readonly duoId: string;
   readonly seatKey: string;
@@ -30,7 +33,7 @@ export interface CreateDuoResponse {
 
 /** POST /api/duos/:duoId/claim (Bearer claimKey) -> 204, or 409 once someone else has it. */
 export const claimDuoSchema = v.object({
-  name: sealedName,
+  name: sealedText,
   /** Made and kept by the phone first, so asking again after a lost answer works. */
   seatKey: v.pipe(v.string(), v.regex(/^[\w-]{43}$/)),
 });
@@ -52,6 +55,8 @@ export interface DuoView {
   readonly days: readonly DayEntry[];
   /** Days finished together since the start. Never goes down, whatever they miss. */
   readonly finished: number;
+  /** The next time they see each other, sealed. Null until one of them sets it. */
+  readonly visit: string | null;
 }
 
 /**

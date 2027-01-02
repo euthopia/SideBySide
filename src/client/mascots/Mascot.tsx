@@ -1,21 +1,32 @@
-import fig from "../assets/mascots/fig-studio.webp";
-import pip from "../assets/mascots/pip-studio.webp";
+import { useSyncExternalStore } from "react";
+import type { LookId } from "./looks.ts";
 import styles from "./Mascot.module.css";
+import { type Character, type Wardrobe, wardrobe } from "./wardrobe.ts";
 
-/** Pip is the rabbit and Fig is the bear. They turn up to wait and to celebrate, never in a photo unasked. */
-export type Character = "pip" | "fig";
+/** Addresses only. Each picture is fetched when somebody actually wears it. */
+const PICTURES = import.meta.glob<string>("../assets/mascots/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
-const PICTURES: Readonly<Record<Character, string>> = { pip, fig };
+export const useWardrobe = (): Wardrobe =>
+  useSyncExternalStore(wardrobe.subscribe, wardrobe.get, wardrobe.get);
 
 interface MascotProps {
   readonly who: Character;
+  /** Left out, they wear whatever this person last dressed them in. */
+  readonly look?: LookId;
   readonly className?: string | undefined;
 }
 
-export function Mascot({ who, className }: MascotProps) {
+export function Mascot({ who, look, className }: MascotProps) {
+  const { wearing } = useWardrobe();
+  const worn = look ?? wearing[who];
   return (
     <img
-      src={PICTURES[who]}
+      key={worn}
+      src={PICTURES[`../assets/mascots/${who}-${worn}.webp`]}
       alt=""
       width={360}
       height={420}

@@ -113,6 +113,7 @@ function OpenHeart({ heart, packet, onAccepted }: OpenHeartProps) {
   if (packet && first && second) {
     return (
       <FinishedHeart
+        heartId={access.id}
         left={first}
         right={second}
         partnerAgrees={packet.mayShare}

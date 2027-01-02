@@ -5,6 +5,7 @@ import type { DayEntry, DuoSeat } from "@shared/days/protocol.ts";
 import { useState } from "react";
 import { PlacesBar } from "../../app/PlacesBar.tsx";
 import { type Duo, rememberDuo, savedDuos, stripProgress } from "../../days/index.ts";
+import { wardrobe } from "../../mascots/index.ts";
 import { Button, Screen } from "../../ui/index.ts";
 import { Calendar } from "./Calendar.tsx";
 import type { Place } from "./DuoScreen.tsx";
@@ -46,6 +47,7 @@ export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
     rememberDuo(access.id, { openedDay: today });
     setOpenedDay(today);
     setJustOpened(true);
+    wardrobe.countPicture(`days ${access.id} ${today}`);
   };
   // Nothing else on the page may give away what is in the envelope.
   if (isSealed) return <SealedDay duo={duo} seat={seat} today={today} onOpen={open} />;

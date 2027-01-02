@@ -52,6 +52,8 @@ export function SoloRoom({ session }: { readonly session: SoloSession }) {
   );
 }
 
+const newPictureId = () => `solo ${crypto.randomUUID()}`;
+
 interface SoloStageProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
@@ -63,6 +65,11 @@ interface SoloStageProps {
 function SoloStage({ snapshot, session, booth, prints, onLeave }: SoloStageProps) {
   const shared = { snapshot, session, booth, onLeave };
   const camera = booth.camera.state;
+  const [pictureId, setPictureId] = useState(newPictureId);
+  const makeAnother = () => {
+    session.startOver();
+    setPictureId(newPictureId());
+  };
 
   switch (snapshot.phase) {
     case "framing":
@@ -82,6 +89,8 @@ function SoloStage({ snapshot, session, booth, prints, onLeave }: SoloStageProps
     case "decorating":
       return <SoloDecorate snapshot={snapshot} session={session} strip={prints.strip} />;
     case "finished":
-      return <SoloKeep {...shared} prints={prints} />;
+      return (
+        <SoloKeep {...shared} prints={prints} pictureId={pictureId} onMakeAnother={makeAnother} />
+      );
   }
 }

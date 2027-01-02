@@ -1,10 +1,18 @@
 import type { FrameId } from "@shared/booth/vocabulary.ts";
+import { STUDIO_PAPERS } from "./frames/studio-papers.ts";
 
 export interface FrameDetails {
   readonly name: string;
   /** One line for the chooser and for screen readers. */
   readonly description: string;
 }
+
+const studioDetails = Object.fromEntries(
+  Object.entries(STUDIO_PAPERS).map(([id, { title, description }]) => [
+    id,
+    { name: title, description },
+  ]),
+) as Record<keyof typeof STUDIO_PAPERS, FrameDetails>;
 
 export const frameDetails: Readonly<Record<FrameId, FrameDetails>> = {
   "ivory-classic": {
@@ -31,4 +39,5 @@ export const frameDetails: Readonly<Record<FrameId, FrameDetails>> = {
     name: "Side by Side",
     description: "Blush paper and two people holding hands",
   },
+  ...studioDetails,
 };

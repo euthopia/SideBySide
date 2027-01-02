@@ -1,6 +1,7 @@
 import { partnerOf, type ShareMedium } from "@shared/booth/vocabulary.ts";
 import type { RoomStep } from "@shared/ledger/protocol.ts";
 import { type ReactNode, useCallback, useState } from "react";
+import { savedSeat } from "../../../api/index.ts";
 import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
 import { useIsOn } from "../../../switches/index.ts";
@@ -13,6 +14,7 @@ import type { StripPrints } from "../hooks/useStripPrints.ts";
 import { SoundToggle } from "../stages/BoothTools.tsx";
 import { GifKeepsake } from "../stages/GifKeepsake.tsx";
 import { Extras, KeepStage, Ready } from "../stages/KeepStage.tsx";
+import { NewLook } from "../stages/NewLook.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
 import { RevealKeepsake } from "../stages/RevealKeepsake.tsx";
 import { RevealPrint } from "../stages/RevealPrint.tsx";
@@ -55,6 +57,7 @@ export function LiveKeep({
   const reveal = useReveal(
     useCallback(() => (revealAt ?? 0) - session.serverNow(), [revealAt, session]),
   );
+  const [pictureId] = useState(() => `room ${savedSeat.load()?.roomId ?? revealAt}`);
   const canDoDays = useIsOn("days");
   const keepsake = useKeepsake(prints, () => countStep("saved"));
   const canAsk = !ending && !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected);
@@ -103,6 +106,7 @@ export function LiveKeep({
             </InlineNotice>
           )}
           <SaveChoices keepsake={keepsake} />
+          <NewLook pictureId={pictureId} />
           {sharing("strip", keepsake.files)}
           {keepsake.attempt && <AnalyticsConsent />}
           {unansweredQuestion("reveal")}

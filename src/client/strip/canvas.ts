@@ -33,3 +33,12 @@ export function toJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
     );
   });
 }
+
+/** Any picture on this site as a JPEG, which every phone can put on its lock screen. */
+export async function toJpegFile(address: string, name: string): Promise<File> {
+  const bitmap = await createImageBitmap(await (await fetch(address)).blob());
+  const { canvas, pen } = createCanvas(bitmap.width, bitmap.height);
+  pen.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return new File([await toJpeg(canvas)], name, { type: "image/jpeg" });
+}

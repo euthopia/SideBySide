@@ -16,7 +16,8 @@ const PLACES = [
     to: "/studio",
     name: "Studio",
     icon: Film,
-    holds: (path: string) => path === "/studio" || path.startsWith("/style"),
+    holds: (path: string) =>
+      ["/studio", "/style", "/wardrobe"].some((place) => path.startsWith(place)),
   },
 ] as const;
 

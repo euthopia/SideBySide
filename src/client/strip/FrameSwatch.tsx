@@ -1,15 +1,15 @@
-import type { FrameId } from "@shared/booth/vocabulary.ts";
+import { type FrameId, SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
 import { useEffect, useRef } from "react";
 import type { Pen } from "./canvas.ts";
-import { FRAME_PAINTERS } from "./frames/index.ts";
-import { type Rect, STRIP_LAYOUT } from "./geometry.ts";
+import { FRAME_PAINTERS, layoutOn } from "./frames/index.ts";
+import { type Rect, STRIP_SIZE } from "./geometry.ts";
 import { loadLettering } from "./lettering.ts";
 import { COLOURS } from "./palette.ts";
 import { paintPrint, paintSeam } from "./print.ts";
 
 /** About three times the size it is shown at, for sharp screens. */
 const WIDTH = 160;
-const SCALE = WIDTH / STRIP_LAYOUT.width;
+const SCALE = WIDTH / STRIP_SIZE.width;
 const EMPTY_CAPTION = { places: [], distance: null, date: null, firstStrip: false };
 
 interface FrameSwatchProps {
@@ -31,10 +31,16 @@ export function FrameSwatch({ frame, className }: FrameSwatchProps) {
       if (!isCurrent || !pen) return;
       const painter = FRAME_PAINTERS[frame];
       pen.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-      paintPrint(pen, painter, STRIP_LAYOUT, EMPTY_CAPTION, (photoPen, place) => {
-        paintStandIn(photoPen, place);
-        paintSeam(photoPen, place, painter.seam);
-      });
+      paintPrint(
+        pen,
+        painter,
+        layoutOn(frame, SHOTS_PER_STRIP),
+        EMPTY_CAPTION,
+        (photoPen, place) => {
+          paintStandIn(photoPen, place);
+          paintSeam(photoPen, place, painter.seam);
+        },
+      );
     });
     return () => {
       isCurrent = false;
@@ -46,7 +52,7 @@ export function FrameSwatch({ frame, className }: FrameSwatchProps) {
       ref={canvasRef}
       className={className}
       width={WIDTH}
-      height={STRIP_LAYOUT.height * SCALE}
+      height={STRIP_SIZE.height * SCALE}
     />
   );
 }

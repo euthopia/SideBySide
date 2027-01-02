@@ -1,4 +1,4 @@
-import { FRAME_ASPECT, HALF_ASPECT, SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
+import { FRAME_ASPECT, HALF_ASPECT } from "@shared/booth/vocabulary.ts";
 
 export interface Point {
   readonly x: number;
@@ -25,35 +25,44 @@ export interface PrintLayout {
 }
 
 export const PRINT_WIDTH = 1080;
-const MARGIN = 88;
-const TOP = 72;
-const GAP = 36;
-const FOOTER_HEIGHT = 348;
-const PHOTO_WIDTH = PRINT_WIDTH - 2 * MARGIN;
-const PHOTO_HEIGHT = PHOTO_WIDTH / FRAME_ASPECT;
+
+/** What a frame leaves round the photos. Every set of these must make four photos 1080 x 3240. */
+export interface Proportions {
+  readonly margin: number;
+  readonly top: number;
+  readonly gap: number;
+  readonly footer: number;
+}
+
+const PLAIN: Proportions = { margin: 88, top: 72, gap: 36, footer: 348 };
 
 /** Lays out a print with any number of photos: four make a strip, one makes a GIF card. */
-export function printLayout(photoCount: number): PrintLayout {
+export function printLayout(
+  photoCount: number,
+  { margin, top, gap, footer }: Proportions = PLAIN,
+): PrintLayout {
+  const width = PRINT_WIDTH - 2 * margin;
+  const height = width / FRAME_ASPECT;
   const photos = Array.from({ length: photoCount }, (_, index) => ({
-    x: MARGIN,
-    y: TOP + index * (PHOTO_HEIGHT + GAP),
-    width: PHOTO_WIDTH,
-    height: PHOTO_HEIGHT,
+    x: margin,
+    y: top + index * (height + gap),
+    width,
+    height,
   }));
-  const footerTop = TOP + photoCount * PHOTO_HEIGHT + (photoCount - 1) * GAP;
+  const footerTop = top + photoCount * height + (photoCount - 1) * gap;
   return {
     width: PRINT_WIDTH,
-    height: footerTop + FOOTER_HEIGHT,
+    height: footerTop + footer,
     photos,
-    footer: { x: 0, y: footerTop, width: PRINT_WIDTH, height: FOOTER_HEIGHT },
-    margin: MARGIN,
-    gap: GAP,
+    footer: { x: 0, y: footerTop, width: PRINT_WIDTH, height: footer },
+    margin,
+    gap,
     seamX: PRINT_WIDTH / 2,
   };
 }
 
-/** 1080 x 3240. */
-export const STRIP_LAYOUT = printLayout(SHOTS_PER_STRIP);
+/** Every strip, whatever it is printed on. */
+export const STRIP_SIZE = { width: PRINT_WIDTH, height: PRINT_WIDTH * 3 } as const;
 
 /** The largest centred part of a source with the wanted aspect ratio. */
 export function centreCrop(source: { width: number; height: number }, aspect: number): Rect {

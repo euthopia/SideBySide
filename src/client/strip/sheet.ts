@@ -1,7 +1,7 @@
-import type { FrameId } from "@shared/booth/vocabulary.ts";
+import { type FrameId, SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
 import { createCanvas, isolated, type Pen } from "./canvas.ts";
-import { FRAME_PAINTERS } from "./frames/index.ts";
-import { type Point, STRIP_LAYOUT } from "./geometry.ts";
+import { FRAME_PAINTERS, layoutOn } from "./frames/index.ts";
+import type { Point } from "./geometry.ts";
 import { paintSolidHeart } from "./marks.ts";
 
 const HEART_SIZE = 92;
@@ -15,7 +15,7 @@ const HEART_BELOW_PHOTOS = 144;
  * its edge. Everything added here stays in the margins beside the cut.
  */
 export function composeSheet(strip: HTMLCanvasElement, frame: FrameId): HTMLCanvasElement {
-  const { width, height, footer } = STRIP_LAYOUT;
+  const { width, height, footer } = layoutOn(frame, SHOTS_PER_STRIP);
   const { paper, accent } = FRAME_PAINTERS[frame];
   const { canvas, pen } = createCanvas(width * 2, height);
   pen.drawImage(strip, 0, 0);

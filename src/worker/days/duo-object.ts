@@ -20,6 +20,8 @@ interface DuoRecord {
   readonly keyHashes: Readonly<Record<DuoRole, Uint8Array | null>>;
   readonly finished: number;
   readonly touchedAt: number;
+  /** Missing from pairs made before visits existed. */
+  readonly visit?: string | null;
 }
 
 type DayRow = { day: Day; left: number; right: number; ordinal: number | null };
@@ -80,8 +82,12 @@ export class DuoObject extends DurableObject<Env> {
     if (!caller.ok) return caller;
     const { role, record } = caller.value;
     if (role === "invited" && record.keyHashes.right) return refuse("full");
-    const { names, finished } = record;
-    return answer({ role, names, finished, days: role === "invited" ? [] : this.#days() });
+    const { names, finished, visit = null } = record;
+    return answer(
+      role === "invited"
+        ? { role, names, finished, days: [], visit: null }
+        : { role, names, finished, days: this.#days(), visit },
+    );
   }
 
   async add(seatKey: string, day: Day, sealed: Uint8Array): Promise<Answer<null>> {
@@ -109,6 +115,16 @@ export class DuoObject extends DurableObject<Env> {
       );
     }
     this.#save({ ...record, finished, touchedAt: Date.now() });
+    return answer(null);
+  }
+
+  /** Either of them can set the next visit, move it or clear it. */
+  async plan(seatKey: string, visit: string | null): Promise<Answer<null>> {
+    const caller = await this.#identify(seatKey);
+    if (!caller.ok) return caller;
+    const { role, record } = caller.value;
+    if (role === "invited") return refuse("forbidden");
+    this.#save({ ...record, visit, touchedAt: Date.now() });
     return answer(null);
   }
 

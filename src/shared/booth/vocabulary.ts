@@ -21,8 +21,22 @@ export const FRAME_IDS = [
   "midnight-flash",
   "red-thread",
   "side-by-side",
+  "picnic-club",
+  "field-day",
+  "salt-air",
+  "love-letter",
+  "buttercup",
+  "bedtime-club",
+  "rose-ballet",
+  "stardust",
+  "honey-bee",
+  "blue-hour",
+  "fast-friends",
+  "oxford-lane",
 ] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
+/** What screens offer. A room has to know a paper one release before any phone may choose it. */
+export const FRAMES_ON_OFFER = FRAME_IDS.slice(0, 6);
 
 /** How the photos are developed. "original" is the booth's own gentle print, as it has always been. */
 export const FILM_IDS = [
@@ -33,8 +47,16 @@ export const FILM_IDS = [
   "tokyo-2004",
   "silver-kiss",
   "picnic",
+  "seoul-milk",
+  "strawberry-diary",
+  "midnight-club",
+  "butter-film",
+  "rainy-taipei",
+  "summer-1998",
+  "angel-bloom",
 ] as const;
 export type FilmId = (typeof FILM_IDS)[number];
+export const FILMS_ON_OFFER = FILM_IDS.slice(0, 7);
 
 export const INVITE_CARD_IDS = [
   "classic",

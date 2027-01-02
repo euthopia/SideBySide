@@ -63,6 +63,23 @@ describe("day by day", () => {
     });
   });
 
+  it("lets either of them set the next visit and clear it, and nobody else", async () => {
+    const duo = await start();
+    const { duoId, seatKey, claimKey } = duo;
+    const plan = async (key: string, visit: string | null) =>
+      (await ask("PUT", `${duoId}/visit`, key, JSON.stringify({ visit }))).status;
+    expect((await view(duoId, seatKey)).visit).toBeNull();
+    expect(await plan(claimKey, "c2VhbGVk")).toBe(403);
+    expect(await plan(seatKey, "c2VhbGVk")).toBe(204);
+    expect((await view(duoId, claimKey)).visit).toBeNull();
+
+    await claim(duo);
+    expect((await view(duoId, RIGHT)).visit).toBe("c2VhbGVk");
+    expect(await plan(RIGHT, "not sealed!")).toBe(400);
+    expect(await plan(RIGHT, null)).toBe(204);
+    expect((await view(duoId, seatKey)).visit).toBeNull();
+  });
+
   it("lets a browser keep a half only once it can never change", async () => {
     const { duoId, seatKey } = await pair();
     const kept = async () =>

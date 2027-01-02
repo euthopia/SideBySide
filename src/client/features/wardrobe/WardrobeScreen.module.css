@@ -1,0 +1,202 @@
+.page {
+  --tabs: calc(3.75rem + env(safe-area-inset-bottom));
+
+  min-height: 100dvh;
+  padding-bottom: var(--tabs);
+  background: var(--paper);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 0 max(var(--space-4), env(safe-area-inset-right)) var(--space-6)
+    max(var(--space-4), env(safe-area-inset-left));
+}
+
+/* A shop window: blush wall, wooden floor, and the two of them in the light. */
+.boutique {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-sheet);
+  background: linear-gradient(var(--blush) 0 74%, #e9d3bd 74%);
+  overflow: clip;
+}
+
+/* The rail their clothes hang from. */
+.boutique::before {
+  position: absolute;
+  top: 1.25rem;
+  right: 12%;
+  left: 12%;
+  height: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: #b98d5a;
+  content: "";
+}
+
+.pair {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: min(100%, 22rem);
+}
+
+.model {
+  width: 50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.72;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--medium) var(--ease),
+    transform var(--medium) var(--ease);
+}
+
+.model[aria-pressed="true"] {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.model span {
+  display: inline-block;
+  margin-top: var(--space-1);
+  padding: 0.125rem var(--space-3);
+  border-bottom: 3px dotted transparent;
+  font-size: var(--text-sm);
+}
+
+/* The seam marks who is being dressed. */
+.model[aria-pressed="true"] span {
+  border-color: var(--accent);
+  font-weight: 500;
+}
+
+.rails {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.title {
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3) var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.look[aria-pressed="true"] {
+  border-color: var(--cherry);
+  background: var(--blush);
+  font-weight: 500;
+}
+
+.look:disabled {
+  cursor: default;
+}
+
+.doll {
+  width: 5rem;
+}
+
+/* A shape in the dark until it is earned. */
+.look:disabled .doll {
+  filter: brightness(0);
+  opacity: 0.14;
+}
+
+.look:disabled .name {
+  color: var(--ink-soft);
+}
+
+.after {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 44rem) {
+  .page {
+    --tabs: 0px;
+  }
+
+  .pair {
+    width: min(100%, 28rem);
+  }
+}
+
+@media (min-width: 62rem) {
+  .main {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(var(--space-6), 5vw, 5rem);
+    padding: 0 clamp(var(--space-5), 4vw, var(--space-8)) var(--space-6);
+  }
+
+  .boutique {
+    position: sticky;
+    top: var(--space-5);
+    height: calc(100dvh - 4.5rem - var(--space-6));
+    align-self: start;
+    padding-bottom: var(--space-6);
+  }
+
+  .pair {
+    width: min(90%, 78dvh);
+  }
+
+  .looks {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .rails {
+    padding-top: var(--space-5);
+  }
+}

@@ -13,6 +13,7 @@ const PAGES = [
   "/desk",
   "/continue",
   "/studio",
+  "/wardrobe",
   "/style/milk-tea/ivory-classic",
   "/nowhere",
 ];
@@ -39,6 +40,12 @@ for (const path of PAGES) {
       expect(overflow, `sideways scroll at ${size.width}px`).toBeLessThanOrEqual(0);
     }
     await page.setViewportSize({ width: 390, height: 844 });
+    // Contrast is a fact about a page at rest, not about something still fading in.
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.getAnimations().every((a) => a.playState !== "running")),
+      )
+      .toBe(true);
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();

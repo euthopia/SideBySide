@@ -1,0 +1,24 @@
+.phones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  justify-content: center;
+  max-width: 20rem;
+  margin-inline: auto;
+}
+
+.phones img {
+  width: 100%;
+  height: auto;
+  border-radius: 1.125rem;
+  box-shadow: var(--shadow-print);
+}
+
+.phones img:first-child {
+  rotate: -2deg;
+}
+
+.phones img:last-child {
+  rotate: 2deg;
+  translate: 0 0.75rem;
+}

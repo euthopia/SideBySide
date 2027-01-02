@@ -1,11 +1,18 @@
 import type { FrameId } from "@shared/booth/vocabulary.ts";
+import { type PrintLayout, printLayout } from "../geometry.ts";
 import { cherryCrush } from "./cherry-crush.ts";
 import { ivoryClassic } from "./ivory-classic.ts";
 import { midnightFlash } from "./midnight-flash.ts";
 import type { FramePainter } from "./painter.ts";
 import { redThread } from "./red-thread.ts";
 import { sideBySide } from "./side-by-side.ts";
+import { studioPaper } from "./studio-paper.ts";
+import { STUDIO_PAPERS } from "./studio-papers.ts";
 import { sundayMorning } from "./sunday-morning.ts";
+
+const studioPainters = Object.fromEntries(
+  Object.entries(STUDIO_PAPERS).map(([id, design]) => [id, studioPaper(design)]),
+) as Record<keyof typeof STUDIO_PAPERS, FramePainter>;
 
 export const FRAME_PAINTERS: Readonly<Record<FrameId, FramePainter>> = {
   "ivory-classic": ivoryClassic,
@@ -14,4 +21,9 @@ export const FRAME_PAINTERS: Readonly<Record<FrameId, FramePainter>> = {
   "midnight-flash": midnightFlash,
   "red-thread": redThread,
   "side-by-side": sideBySide,
+  ...studioPainters,
 };
+
+/** Where everything goes on this frame, for any number of photos. */
+export const layoutOn = (frame: FrameId, photoCount: number): PrintLayout =>
+  printLayout(photoCount, FRAME_PAINTERS[frame].proportions);

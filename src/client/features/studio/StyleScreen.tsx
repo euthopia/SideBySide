@@ -15,7 +15,7 @@ export default function StyleScreen({ film, frame }: StyleScreenProps) {
   const style = styleFrom(film, frame);
   if (!style) return <Redirect to="/" replace />;
   return (
-    <div className={styles.page} data-theme="booth">
+    <div className={styles.page}>
       <PlacesBar />
       <main className={styles.main}>
         <div className={styles.words}>

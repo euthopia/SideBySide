@@ -4,6 +4,7 @@ import {
   createDuoSchema,
   type DuoSeat,
   MAX_SEALED_HALF_BYTES,
+  visitSchema,
 } from "@shared/days/protocol.ts";
 import { unwrap } from "../http/answer.ts";
 import { HttpError, json } from "../http/errors.ts";
@@ -70,6 +71,13 @@ async function read(context: RouteContext): Promise<Response> {
   return sealedResponse(sealed, isFinal);
 }
 
+async function plan(context: RouteContext): Promise<Response> {
+  const duo = duoAt(context);
+  const { visit } = await readJson(context.request, visitSchema);
+  unwrap(await duo.plan(bearerToken(context.request), visit));
+  return done();
+}
+
 async function end(context: RouteContext): Promise<Response> {
   unwrap(await duoAt(context).end(bearerToken(context.request)));
   return done();
@@ -80,6 +88,7 @@ export const duoRoutes: readonly Route[] = [
   route("POST", "/api/duos/:duoId/claim", claim, "INVITE_LIMITER"),
   route("GET", "/api/duos/:duoId", view, "EVENT_LIMITER"),
   route("DELETE", "/api/duos/:duoId", end, "EVENT_LIMITER"),
+  route("PUT", "/api/duos/:duoId/visit", plan, "EVENT_LIMITER"),
   route("PUT", "/api/duos/:duoId/days/:day", add, "EVENT_LIMITER"),
   route("GET", "/api/duos/:duoId/days/:day/:seat", read, "EVENT_LIMITER"),
 ];

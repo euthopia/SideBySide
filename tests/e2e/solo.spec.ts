@@ -24,5 +24,14 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
   expect(download.suggestedFilename()).toMatch(/\.jpe?g$/);
   await expect(page.getByText("Take one with someone far away").first()).toBeVisible();
+
+  // The first finished picture earns the first look.
+  await expect(page.getByText("New for Pip and Fig: Varsity jacket")).toBeVisible();
+  await page.goto("/wardrobe");
+  await page.getByRole("button", { name: "Varsity jacket", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pip, in the varsity jacket" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Strawberry dress, after 2 pictures" }),
+  ).toBeDisabled();
   expect(uploads).toEqual([]);
 });

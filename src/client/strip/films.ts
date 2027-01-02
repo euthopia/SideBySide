@@ -18,7 +18,10 @@ export interface Film {
   readonly falloff: number;
 }
 
-/** Six films of our own, and "original", which is the gentle print every strip had before them. */
+/**
+ * Our own films, and "original", which is the gentle print every strip had before them. The last seven
+ * are the Studio kit's grades, already mixed two thirds to one with the photo as it was.
+ */
 export const FILMS: Readonly<Record<Exclude<FilmId, "original">, Film>> = {
   "cherry-flash": {
     name: "Cherry Flash 01",
@@ -97,6 +100,97 @@ export const FILMS: Readonly<Record<Exclude<FilmId, "original">, Film>> = {
     grain: 6,
     bloom: 0.06,
     falloff: 0.1,
+  },
+  "seoul-milk": {
+    name: "Seoul Milk",
+    character: "Milky highlights and quiet colour",
+    curves: {
+      red: [20, 79, 138, 197, 255],
+      green: [19, 78, 137, 196, 254],
+      blue: [21, 79, 137, 195, 252],
+    },
+    saturation: 0.94,
+    grain: 2.5,
+    bloom: 0.14,
+    falloff: 0,
+  },
+  "strawberry-diary": {
+    name: "Strawberry Diary",
+    character: "Pink in the shadows, like a page from a diary",
+    curves: {
+      red: [18, 78, 139, 200, 255],
+      green: [8, 69, 130, 191, 251],
+      blue: [12, 73, 134, 196, 255],
+    },
+    saturation: 1.02,
+    grain: 3.5,
+    bloom: 0.1,
+    falloff: 0,
+  },
+  "midnight-club": {
+    name: "Midnight Club",
+    character: "Deep contrast with blue and magenta shadows",
+    curves: {
+      red: [0, 49, 125, 201, 255],
+      green: [0, 52, 123, 195, 255],
+      blue: [0, 60, 132, 203, 255],
+    },
+    saturation: 1.07,
+    grain: 7,
+    bloom: 0.1,
+    falloff: 0.3,
+  },
+  "butter-film": {
+    name: "Butter Film",
+    character: "Butter yellow light and soft colour",
+    curves: {
+      red: [9, 73, 136, 200, 255],
+      green: [7, 70, 134, 197, 255],
+      blue: [3, 64, 125, 186, 247],
+    },
+    saturation: 0.94,
+    grain: 5,
+    bloom: 0.06,
+    falloff: 0.06,
+  },
+  "rainy-taipei": {
+    name: "Rainy Taipei",
+    character: "Cool, misty greens after the rain",
+    curves: {
+      red: [4, 65, 126, 187, 248],
+      green: [13, 73, 133, 192, 251],
+      blue: [15, 74, 134, 194, 253],
+    },
+    saturation: 0.82,
+    grain: 5.5,
+    bloom: 0.1,
+    falloff: 0.08,
+  },
+  "summer-1998": {
+    name: "Summer 1998",
+    character: "Bright colour and golden highlights",
+    curves: {
+      red: [0, 67, 135, 203, 255],
+      green: [7, 71, 135, 200, 255],
+      blue: [5, 67, 129, 191, 252],
+    },
+    saturation: 1.09,
+    grain: 6,
+    bloom: 0.05,
+    falloff: 0.12,
+  },
+  "angel-bloom": {
+    name: "Angel Bloom",
+    character: "Pale, hazy and glowing",
+    curves: {
+      red: [29, 86, 143, 199, 255],
+      green: [27, 84, 141, 197, 253],
+      blue: [34, 89, 145, 200, 255],
+    },
+    saturation: 0.88,
+    grain: 2,
+    bloom: 0.3,
+    falloff: 0,
   },
 };
 

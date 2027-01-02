@@ -2,6 +2,18 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.18.0 (2027-01-02)
+
+### Added
+
+- The wardrobe. Pip and Fig have twelve looks each, and finished pictures earn them: one for the first, and the last after twelve. There is nothing to buy, no streak to keep, and a look you have earned stays earned. It is kept in this browser.
+- Matching wallpapers for two phones, in whatever the two of them are wearing.
+- The server side of twelve new papers, seven new films and a shared date for your next visit. Their screens follow in the next version.
+
+### Changed
+
+- Studio is on warm ivory instead of black.
+
 ## 0.17.0 (2027-01-02)
 
 ### Added
