@@ -30,29 +30,46 @@ export function SoloDecorate({ snapshot, session, strip }: SoloDecorateProps) {
       strip={strip}
       stripAlt={`Your strip in the ${frameDetails[look.frame].name} frame`}
       onBack={session.backToReview}
-      frames={<FramePicker value={look.frame} onChange={(frame) => session.setLook({ frame })} />}
-      details={
-        <>
-          {hasFilms && sample && (
-            <FilmPicker
-              value={look.film}
-              sample={sample}
-              onChange={(film) => session.setLook({ film })}
-            />
-          )}
-          <CityField
-            label="City"
-            hint="Optional. Printed at the bottom of the strip."
-            value={look.city}
-            onChange={(city) => session.setLook({ city })}
-          />
-          <SwitchRow
-            label="Show the date"
-            checked={look.showDate}
-            onChange={(showDate) => session.setLook({ showDate })}
-          />
-        </>
-      }
+      sections={[
+        {
+          name: "Paper",
+          content: (
+            <FramePicker value={look.frame} onChange={(frame) => session.setLook({ frame })} />
+          ),
+        },
+        ...(hasFilms && sample
+          ? [
+              {
+                name: "Film",
+                content: (
+                  <FilmPicker
+                    value={look.film}
+                    sample={sample}
+                    onChange={(film) => session.setLook({ film })}
+                  />
+                ),
+              },
+            ]
+          : []),
+        {
+          name: "Details",
+          content: (
+            <>
+              <CityField
+                label="City"
+                hint="Optional. Printed at the bottom of the strip."
+                value={look.city}
+                onChange={(city) => session.setLook({ city })}
+              />
+              <SwitchRow
+                label="Show the date"
+                checked={look.showDate}
+                onChange={(showDate) => session.setLook({ showDate })}
+              />
+            </>
+          ),
+        },
+      ]}
       action={
         <Button disabled={strip.status !== "ready"} onClick={session.finish}>
           Print the strip

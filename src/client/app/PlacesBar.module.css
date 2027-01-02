@@ -1,0 +1,116 @@
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding: env(safe-area-inset-top) max(var(--space-5), env(safe-area-inset-right)) 0
+    max(var(--space-5), env(safe-area-inset-left));
+  view-transition-name: bar;
+}
+
+.top[data-over="photo"] {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-size: 1.625rem;
+  text-decoration: none;
+}
+
+.code {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-size: var(--text-sm);
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/* Under the thumb, and always there. */
+.places {
+  position: fixed;
+  z-index: 4;
+  inset: auto 0 0;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 0 max(var(--space-3), env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(var(--space-3), env(safe-area-inset-left));
+  border-top: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--ink-soft);
+  view-transition-name: tabs;
+}
+
+.places a {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  place-content: center;
+  justify-items: center;
+  height: 3.75rem;
+  color: inherit;
+  font-size: var(--text-xs);
+  text-decoration: none;
+  transition: color var(--fast) var(--ease);
+}
+
+.places a[aria-current] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* The seam marks the place you are in. */
+.places a[aria-current]::before {
+  position: absolute;
+  top: -1px;
+  left: calc(50% - 0.75rem);
+  width: 1.5rem;
+  border-top: 3px dotted var(--accent);
+  content: "";
+}
+
+@media (min-width: 44rem) {
+  .top {
+    min-height: 4.5rem;
+    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
+  }
+
+  .places {
+    position: absolute;
+    inset: 0 auto auto 50%;
+    display: flex;
+    gap: var(--space-5);
+    height: 4.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translateX(-50%);
+  }
+
+  .places a {
+    height: 100%;
+    font-size: var(--text-sm);
+  }
+
+  .places svg {
+    display: none;
+  }
+
+  .places a[aria-current]::before {
+    top: auto;
+    bottom: 1.125rem;
+  }
+
+  .places a:hover {
+    color: var(--ink);
+  }
+
+  .places[data-over="photo"] {
+    color: color-mix(in srgb, var(--ink) 78%, transparent);
+  }
+}

@@ -20,9 +20,9 @@
 }
 
 .field input:focus-visible {
-  border-bottom-color: var(--cherry);
+  border-bottom-color: var(--accent);
   outline: none;
-  box-shadow: 0 1px 0 var(--cherry);
+  box-shadow: 0 1px 0 var(--accent);
 }
 
 .chosen {

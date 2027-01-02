@@ -1,5 +1,6 @@
 import type { Keepsake } from "../hooks/useKeepsake.ts";
 import type { Reveal } from "../hooks/useReveal.ts";
+import { Developing } from "./Developing.tsx";
 import { PrintedStrip } from "./PrintedStrip.tsx";
 import { Printer } from "./Printer.tsx";
 
@@ -13,7 +14,7 @@ interface RevealPrintProps {
 }
 
 export function RevealPrint({ reveal, stripUrl, keepsake, alt, playSound }: RevealPrintProps) {
-  if (!stripUrl) return <p role="status">Putting the strip together</p>;
+  if (!stripUrl) return <Developing />;
   if (reveal.printing) {
     return (
       <Printer

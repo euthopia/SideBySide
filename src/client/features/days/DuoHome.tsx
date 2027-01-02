@@ -3,6 +3,7 @@ import { addDays, type Day } from "@shared/days/calendar.ts";
 import { poseOf } from "@shared/days/daily-pose.ts";
 import type { DayEntry, DuoSeat } from "@shared/days/protocol.ts";
 import { useState } from "react";
+import { PlacesBar } from "../../app/PlacesBar.tsx";
 import { type Duo, rememberDuo, savedDuos, stripProgress } from "../../days/index.ts";
 import { Button, Screen } from "../../ui/index.ts";
 import { Calendar } from "./Calendar.tsx";
@@ -58,7 +59,8 @@ export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
   return (
     <Screen
       title={TITLES[progress] ?? promptText(poseOf(today))}
-      back="/"
+      bar={<PlacesBar />}
+      aside={<DuoSettings access={access} partnerName={partnerName} today={today} />}
       figure={
         <TodayFrame
           duo={duo}
@@ -94,7 +96,6 @@ export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
         onOpen={(day) => onGo({ at: "picture", day })}
         onPrintMonth={(month, printed) => onGo({ at: "month", month, days: printed })}
       />
-      <DuoSettings access={access} partnerName={partnerName} today={today} />
     </Screen>
   );
 }
@@ -112,7 +113,7 @@ function SealedDay({ duo, seat, today, onOpen }: SealedDayProps) {
   return (
     <Screen
       title={`From ${name}, for today`}
-      back="/"
+      bar={<PlacesBar />}
       figure={<TodayFrame duo={duo} seat={seat} today={today} progress="theirs" isMineIn />}
       actions={<Button onClick={onOpen}>Open it</Button>}
     >

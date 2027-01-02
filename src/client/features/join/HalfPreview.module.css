@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
-  width: min(100%, (100dvh - var(--control-height) * 2) * 4 / 3, 48rem);
+  width: min(48rem, 92cqi, 60dvh * 4 / 3);
   border: 0.5rem solid var(--paper-raised);
   border-radius: var(--radius-photo);
   background: var(--paper-raised);

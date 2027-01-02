@@ -23,7 +23,7 @@ export function StripProgress({ access, seat, progress, seen, onOpen }: StripPro
   const filled = isNew && latest ? latest : current;
   const left = DAYS_PER_STRIP - towardsNext;
   return (
-    <section className={styles.progress} data-theme="booth" aria-label="Your next strip">
+    <section className={styles.progress} aria-label="Your next strip">
       <ol className={styles.film} aria-hidden="true">
         {Array.from({ length: DAYS_PER_STRIP }, (_, index) => {
           const day = filled[index];

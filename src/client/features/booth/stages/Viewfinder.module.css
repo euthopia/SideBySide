@@ -97,10 +97,15 @@
   justify-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--blush);
+  background: #fffbf4;
+  color: #211c1b;
   font-size: var(--text-sm);
   text-align: center;
   text-wrap: balance;
+}
+
+.mascot {
+  width: min(70%, 11rem);
 }
 
 .flash {
@@ -117,7 +122,7 @@
 .border {
   position: absolute;
   inset: 0;
-  border: var(--space-2) solid var(--cherry);
+  border: var(--space-2) solid var(--accent);
 }
 
 @keyframes flash {

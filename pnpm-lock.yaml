@@ -14,6 +14,9 @@ importers:
       '@fontsource/cormorant-garamond':
         specifier: ^6.0.3
         version: 6.0.3
+      '@fontsource/reenie-beanie':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@mediapipe/pose':
         specifier: ^0.5.1675469404
         version: 0.5.1675469404
@@ -402,6 +405,9 @@ packages:
 
   '@fontsource/cormorant-garamond@6.0.3':
     resolution: {integrity: sha512-EkutszW4B1X9ZxfeKWkld0WblkoMBZ5te8DFvS2yvMuPv6kaZOHaAFU1Jgm1AQHiTmwRFkIoxKiUy1z/vvc7EA==}
+
+  '@fontsource/reenie-beanie@6.0.0':
+    resolution: {integrity: sha512-eADRhjCEZ4UI1sTY8eozC1c05xuWy6uB0SnfsRlGemP2eLmYb3BAnXfMTkda284SIRiBMjKn/bxkBpqpQcF+dA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1623,6 +1629,8 @@ snapshots:
   '@fontsource-variable/dm-sans@6.0.2': {}
 
   '@fontsource/cormorant-garamond@6.0.3': {}
+
+  '@fontsource/reenie-beanie@6.0.0': {}
 
   '@img/colour@1.1.0': {}
 

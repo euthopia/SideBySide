@@ -22,6 +22,7 @@ test("a shared style opens that look, and the next booth starts with it", async 
   await host.page.getByRole("button", { name: "Choose a frame" }).click();
   await expect(guest.page.getByText(/On Milk Tea 02 film/)).toBeVisible();
 
+  await host.page.getByRole("tab", { name: "Film" }).click();
   await host.page.getByRole("radio", { name: "Tokyo 2004" }).click({ force: true });
   await expect(guest.page.getByText(/On Tokyo 2004 film/)).toBeVisible();
   await expect(guest.page.getByRole("heading", { name: "Cherry Crush" })).toBeVisible();

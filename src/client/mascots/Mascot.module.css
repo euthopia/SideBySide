@@ -1,0 +1,55 @@
+/* Two small hops into place, then still. */
+.mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation-name: hop;
+  animation-duration: 760ms;
+  animation-timing-function: var(--ease);
+  animation-fill-mode: backwards;
+}
+
+.pair {
+  display: flex;
+  justify-content: center;
+}
+
+.pair > * {
+  width: 50%;
+}
+
+.pair > :first-child {
+  --from: -1.5rem;
+}
+
+.pair > :last-child {
+  --from: 1.5rem;
+
+  margin-left: -8%;
+  animation-delay: 120ms;
+}
+
+@keyframes hop {
+  0% {
+    opacity: 0;
+    transform: translate(var(--from, 0), 0) scale(1.03, 0.94);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--from, 0px) / 2), -0.75rem);
+  }
+
+  55% {
+    transform: translate(calc(var(--from, 0px) / 2), 0) scale(1.03, 0.96);
+  }
+
+  78% {
+    transform: translate(0, -0.25rem);
+  }
+
+  100% {
+    transform: none;
+  }
+}

@@ -22,11 +22,11 @@
 }
 
 .card {
-  width: min(100%, 22rem, 26svh * 4 / 3);
+  width: min(22rem, 78cqi, 24svh * 4 / 3);
   margin: 0;
   padding: var(--space-2) var(--space-2) 0;
   background: var(--paper-print);
-  box-shadow: 0 18px 30px -14px rgb(40 0 10 / 0.9);
+  box-shadow: 0 18px 30px -14px rgb(40 0 10 / 0.8);
   transform: rotate(-1.5deg);
 }
 
@@ -36,8 +36,8 @@
   text-align: center;
 }
 
-@media (min-width: 44rem) {
+@media (min-width: 62rem), (orientation: landscape) and (min-width: 44rem) {
   .card {
-    width: min(100%, 30rem, 60svh * 4 / 3);
+    width: min(36rem, 82cqi, 56dvh * 4 / 3);
   }
 }

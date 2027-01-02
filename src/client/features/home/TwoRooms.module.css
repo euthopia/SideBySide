@@ -1,0 +1,174 @@
+.rooms {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: #0d0a0a;
+  container-type: size;
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  cursor: grab;
+  /* Up and down still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rooms[data-held] .halves {
+  cursor: grabbing;
+}
+
+.half {
+  overflow: clip;
+  transition: transform 620ms cubic-bezier(0.5, 0, 0.1, 1);
+  will-change: transform;
+}
+
+.half:first-child {
+  transform: translate3d(calc(var(--apart) * -11cqw), calc(var(--apart) * -4cqh), 0);
+}
+
+.half:last-child {
+  transform: translate3d(calc(var(--apart) * 11cqw), calc(var(--apart) * 4cqh), 0);
+}
+
+/* Under a finger they follow it, with nothing in between. */
+.rooms[data-held] .half {
+  transition: none;
+}
+
+/* Light enough to read the name of the place by, at the top of any photo. */
+.rooms::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 8rem;
+  background: linear-gradient(rgb(13 10 10 / 0.72), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* Each picture is cropped from its far side, so the hands always reach the seam. */
+.half img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.half:first-child img {
+  object-position: 100% 42%;
+}
+
+.half:last-child img {
+  object-position: 0 42%;
+}
+
+.flash {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #fffdf8;
+  opacity: 0;
+  pointer-events: none;
+  animation: flash 620ms ease-out;
+}
+
+/* Fed out from under the bar, which hides what has not come out yet. */
+.slot {
+  position: absolute;
+  z-index: 1;
+  top: 3.5rem;
+  right: max(3cqw - 1rem, -0.625rem);
+  padding: 0 1rem 3rem;
+  overflow: clip;
+}
+
+.strip {
+  display: grid;
+  gap: 0.25rem;
+  width: clamp(3.125rem, 10.5cqw, 8rem);
+  padding: 1rem 0.3rem 0.35rem;
+  background:
+    linear-gradient(100deg, rgb(120 90 60 / 0.1), transparent 22% 80%, rgb(120 90 60 / 0.08)),
+    var(--paper-print);
+  color: #211c1b;
+  text-decoration: none;
+  box-shadow: 0 18px 30px -10px rgb(0 0 0 / 0.6);
+  transform: rotate(2deg);
+  transform-origin: 50% 0;
+  animation-name: feed;
+  animation-duration: 1400ms;
+  animation-delay: 260ms;
+  animation-timing-function: var(--ease);
+  animation-fill-mode: backwards;
+}
+
+.strip p {
+  padding-top: 0.25rem;
+  font-family: var(--font-hand);
+  font-size: clamp(0.9375rem, 1.9cqw, 1.375rem);
+  line-height: 0.85;
+  text-align: center;
+}
+
+.shot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 4 / 3;
+  overflow: clip;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: the base for the four moments below. */
+.shot img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+/* The same two people, four moments: each frame sits a little closer than the one before. */
+.shot[data-shot="second"] img {
+  scale: 1.25;
+}
+
+.shot[data-shot="third"] img {
+  scale: 1.1;
+  translate: 0 4%;
+}
+
+.shot[data-shot="fourth"] img {
+  scale: 1.45;
+  translate: 0 12%;
+}
+
+@media (hover: hover) {
+  .strip {
+    transition: rotate var(--medium) var(--ease);
+  }
+
+  .strip:hover {
+    rotate: -2.5deg;
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes feed {
+  from {
+    transform: translateY(-110%) rotate(0deg);
+  }
+}
+
+@media (min-width: 44rem) {
+  .slot {
+    top: 4.5rem;
+  }
+}

@@ -1,7 +1,7 @@
 import type { RoomStep } from "@shared/ledger/protocol.ts";
 import { linkToSeat, savedSeat } from "../../../api/index.ts";
 import type { LiveSession, LiveSnapshot } from "../../../booth/contracts.ts";
-import { Screen } from "../../../ui/index.ts";
+import { LoadingScreen } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import type { StripPrints } from "../hooks/useStripPrints.ts";
 import { CameraHelp } from "../stages/CameraHelp.tsx";
@@ -77,7 +77,11 @@ export function LiveStage(props: LiveStageProps) {
   if (status.kind === "knocking") {
     return <Doorstep camera={camera} hostName={props.hostName} onCancel={props.onCancelKnock} />;
   }
-  return seated ? <SeatedStage {...props} seated={seated} /> : <Screen title="Opening the booth" />;
+  return seated ? (
+    <SeatedStage {...props} seated={seated} />
+  ) : (
+    <LoadingScreen title="Opening the booth" inBooth />
+  );
 }
 
 function SeatedStage({

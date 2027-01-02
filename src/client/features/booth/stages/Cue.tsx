@@ -1,8 +1,5 @@
 import { promptText } from "@shared/booth/prompts.ts";
 import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
-import { RefreshCw } from "lucide-react";
-import type { ReactNode } from "react";
-import { Button } from "../../../ui/index.ts";
 import type { ShotCount } from "../hooks/useShotCount.ts";
 import { useSpokenCue } from "../hooks/useSpokenCue.ts";
 import styles from "./Cue.module.css";
@@ -15,21 +12,10 @@ interface CueProps {
   /** Null while lining up. */
   readonly count: ShotCount | null;
   readonly voice: boolean;
-  readonly onSkipPrompt?: (() => void) | undefined;
-  /** More ways to get ready, next to the choice of pose. */
-  readonly children?: ReactNode;
 }
 
 /** The pose, then the count, in one place. It sits by the lens so nobody looks away to read it. */
-export function Cue({
-  slot,
-  of = SHOTS_PER_STRIP,
-  promptId,
-  count,
-  voice,
-  onSkipPrompt,
-  children,
-}: CueProps) {
+export function Cue({ slot, of = SHOTS_PER_STRIP, promptId, count, voice }: CueProps) {
   const pose = promptId === undefined ? "" : promptText(promptId);
   const line = count && spoken(count, { slot, of, pose });
   useSpokenCue(voice, line);
@@ -40,23 +26,9 @@ export function Cue({
           {count.seconds}
         </span>
       ) : (
-        <>
-          <p className={styles.pose}>{count?.kind === "taken" ? "Got it" : pose}</p>
-          {!count && (
-            <div className={styles.help}>
-              {onSkipPrompt && (
-                <Button
-                  variant="quiet"
-                  icon={<RefreshCw size={16} strokeWidth={1.5} aria-hidden />}
-                  onClick={onSkipPrompt}
-                >
-                  Another pose
-                </Button>
-              )}
-              {children}
-            </div>
-          )}
-        </>
+        <p key={pose} className={styles.pose}>
+          {count?.kind === "taken" ? "Got it" : pose}
+        </p>
       )}
       {count && (
         <p className="visually-hidden" aria-live="assertive">

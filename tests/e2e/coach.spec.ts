@@ -18,7 +18,6 @@ test("the pose coach runs in the browser and sends nothing anywhere", async ({ p
   expect(sent).toEqual([]);
   expect(blocked).toEqual([]);
 
-  await page.getByRole("button", { name: "Booth settings" }).click();
-  await page.getByRole("switch", { name: /Pose coach/ }).click();
+  await page.getByRole("button", { name: "Coach me" }).click();
   await expect(page.getByText("Bring your face into the picture")).toBeHidden();
 });

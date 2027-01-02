@@ -16,7 +16,7 @@ export function FilmPicker({ value, sample, onChange }: FilmPickerProps) {
   const name = useId();
   return (
     <fieldset className={styles.picker}>
-      <legend>Film</legend>
+      <legend className="visually-hidden">Film</legend>
       <div className={styles.negatives}>
         {FILM_IDS.map((film) => (
           <label key={film}>

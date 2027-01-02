@@ -32,7 +32,9 @@ export function Doorstep({ camera, hostName, onCancel }: DoorstepProps) {
           seat="guest"
           guide={false}
           mine={<OwnHalf seat="guest" camera={camera} />}
-          theirs={<HalfMessage>{`${hostName ?? "Your host"} will be on this side`}</HalfMessage>}
+          theirs={
+            <HalfMessage who="pip">{`${hostName ?? "Your host"} will be on this side`}</HalfMessage>
+          }
         />
       }
       controls={

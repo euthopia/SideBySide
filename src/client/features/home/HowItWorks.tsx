@@ -1,4 +1,3 @@
-import { Link } from "wouter";
 import { InviteTicket } from "../invite/InviteTicket.tsx";
 import styles from "./HowItWorks.module.css";
 
@@ -32,10 +31,6 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
-        <p className={styles.privacy}>
-          Private by default. You decide together what gets shared.{" "}
-          <Link href="/privacy">How your photos are handled</Link>
-        </p>
       </div>
       <div className={styles.ticket}>
         <InviteTicket card="long-distance" from="Mia" />

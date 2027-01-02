@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { PartnerView } from "../../../booth/contracts.ts";
+import { type Character, Mascot } from "../../../mascots/index.ts";
 import { useReducedMotion } from "../hooks/useMediaQuery.ts";
 import styles from "./Viewfinder.module.css";
 
@@ -115,9 +116,20 @@ export function PartnerFeed({ view, name, frozen }: PartnerFeedProps) {
   );
 }
 
+interface HalfMessageProps {
+  /** Who keeps the place warm until the person is there. */
+  readonly who?: Character;
+  readonly children: ReactNode;
+}
+
 /** Paper in place of a picture. */
-export function HalfMessage({ children }: { readonly children: ReactNode }) {
-  return <div className={styles.message}>{children}</div>;
+export function HalfMessage({ who, children }: HalfMessageProps) {
+  return (
+    <div className={styles.message}>
+      {who && <Mascot who={who} className={styles.mascot} />}
+      {children}
+    </div>
+  );
 }
 
 interface NameTagProps {

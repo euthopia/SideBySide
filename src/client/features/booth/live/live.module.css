@@ -44,11 +44,19 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--blush);
+  background: #fffbf4;
 }
 
-.ticket > * {
+.ticket > :first-child {
   transform: rotate(2deg);
+}
+
+/* Leaning on the invitation, looking after it until somebody comes. */
+.beside {
+  position: absolute;
+  right: -3%;
+  bottom: -2%;
+  width: 46%;
 }
 
 .halves {
@@ -77,13 +85,6 @@
   display: grid;
   align-items: center;
   min-height: var(--control-height);
-}
-
-.afterwards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-1) var(--space-2);
 }
 
 @media (orientation: landscape) and (min-width: 35rem) {

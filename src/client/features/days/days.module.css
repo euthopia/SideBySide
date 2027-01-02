@@ -15,7 +15,7 @@
 
 .frame {
   display: block;
-  width: min(100%, 26rem, 32svh * 4 / 3);
+  width: min(26rem, 88cqi, 30svh * 4 / 3);
   padding: 0;
   border: var(--space-2) solid var(--paper-print);
   background: none;
@@ -32,7 +32,7 @@ button.frame {
   inset: 0;
   width: 100%;
   height: 100%;
-  color: var(--cherry);
+  color: var(--accent);
   pointer-events: none;
 }
 
@@ -49,9 +49,10 @@ button.frame {
 }
 
 .invite {
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-4);
   border-radius: var(--radius-sheet);
-  background: var(--blush);
+  background: var(--paper-raised);
+  box-shadow: 0 0 0 1px var(--hairline);
 }
 
 .undeveloped {
@@ -60,12 +61,6 @@ button.frame {
   aspect-ratio: 4 / 3;
   place-items: center;
   background: var(--blush);
-  font-size: var(--text-sm);
-}
-
-.settings {
-  justify-items: stretch;
-  color: var(--ink-soft);
   font-size: var(--text-sm);
 }
 
@@ -78,9 +73,9 @@ button.frame {
   outline: none;
 }
 
-@media (min-width: 44rem) {
+@media (min-width: 62rem), (orientation: landscape) and (min-width: 44rem) {
   .frame {
-    width: min(100%, 36rem, 64svh * 4 / 3);
+    width: min(42rem, 86cqi, 62dvh * 4 / 3);
   }
 }
 
@@ -131,4 +126,11 @@ button.frame {
     visibility: visible;
     transform: translateY(104%);
   }
+}
+
+.asking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  gap: var(--space-3);
+  align-items: end;
 }

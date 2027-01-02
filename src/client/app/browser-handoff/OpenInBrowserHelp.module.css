@@ -10,5 +10,5 @@
 }
 
 .help li::marker {
-  color: var(--cherry);
+  color: var(--accent);
 }

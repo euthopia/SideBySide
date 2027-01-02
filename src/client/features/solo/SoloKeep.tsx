@@ -2,21 +2,20 @@ import { useState } from "react";
 import { track } from "../../api/index.ts";
 import { AnalyticsConsent } from "../../app/analytics-consent/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
-import { Button, ScreenTitle } from "../../ui/index.ts";
+import { Button } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../booth/hooks/useKeepsake.ts";
 import { useReveal } from "../booth/hooks/useReveal.ts";
 import type { StripPrints } from "../booth/hooks/useStripPrints.ts";
 import { SoundToggle } from "../booth/stages/BoothTools.tsx";
 import { GifKeepsake } from "../booth/stages/GifKeepsake.tsx";
-import { KeepStage } from "../booth/stages/KeepStage.tsx";
+import { Extras, KeepStage, Ready } from "../booth/stages/KeepStage.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
 import { SendStyle } from "../studio/SendStyle.tsx";
 import { FarAwayOffer } from "./FarAwayOffer.tsx";
 import { ShareAfterAsking } from "./ShareAfterAsking.tsx";
-import styles from "./SoloKeep.module.css";
 
 interface SoloKeepProps {
   readonly snapshot: SoloSnapshot;
@@ -53,25 +52,27 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
     >
       {!reveal.printing && (
         <>
-          <ScreenTitle title="Your strip is ready" className={styles.title} />
+          <Ready />
           <SaveChoices keepsake={keepsake} />
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
           {saved && <FarAwayOffer />}
           {keepsake.attempt && <AnalyticsConsent />}
-          <GifKeepsake
-            prints={prints}
-            onSave={(files) => void keepsake.save(files)}
-            sharing={(files) => <ShareAfterAsking label="Share GIF" group={group} files={files} />}
-          />
-          <div className={styles.afterwards}>
-            <Button variant="quiet" onClick={session.editAgain}>
+          <Extras>
+            <GifKeepsake
+              prints={prints}
+              onSave={(files) => void keepsake.save(files)}
+              sharing={(files) => (
+                <ShareAfterAsking label="Share GIF" group={group} files={files} />
+              )}
+            />
+            <Button variant="secondary" onClick={session.editAgain}>
               Edit again
             </Button>
-            <Button variant="quiet" onClick={session.startOver}>
+            <Button variant="secondary" onClick={session.startOver}>
               Make another
             </Button>
-            <SendStyle style={snapshot.look} variant="quiet" />
-          </div>
+            <SendStyle style={snapshot.look} />
+          </Extras>
           <PrivacyNote mode="solo" />
         </>
       )}

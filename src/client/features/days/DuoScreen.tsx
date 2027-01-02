@@ -2,7 +2,7 @@ import { type Day, dayOn } from "@shared/days/calendar.ts";
 import { useCallback, useEffect, useState } from "react";
 import { failureMessage } from "../../app/hooks/index.ts";
 import { type Duo, findDuo, type Month } from "../../days/index.ts";
-import { Button, ButtonLink, InlineNotice, Screen } from "../../ui/index.ts";
+import { Button, ButtonLink, InlineNotice, LoadingScreen, Screen } from "../../ui/index.ts";
 import { BlankTicket } from "../invite/InviteTicket.tsx";
 import { AddHalf } from "./AddHalf.tsx";
 import { DayPicture } from "./DayPicture.tsx";
@@ -35,8 +35,7 @@ export default function DuoScreen({ duoId }: { readonly duoId: string }) {
   const [place, setPlace] = useState<Place>(HOME);
   const goHome = useCallback(() => setPlace(HOME), []);
 
-  if (loaded.kind === "loading")
-    return <Screen title="Opening" back="/" figure={<BlankTicket />} />;
+  if (loaded.kind === "loading") return <LoadingScreen title="Opening" />;
   if (loaded.kind === "failed") {
     return (
       <Screen

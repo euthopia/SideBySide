@@ -1,7 +1,4 @@
-/*
- * A sheet of paper in front of the booth. With a figure, the curtain hangs behind it and the sheet
- * slides up from below. Without one, the sheet is the page.
- */
+/* One column for a thumb. From a small laptop up, the picture takes one side and the words the other. */
 .screen {
   display: flex;
   flex-direction: column;
@@ -9,15 +6,18 @@
   background: var(--paper);
 }
 
+.screen[data-places] {
+  --tabs: calc(3.75rem + env(safe-area-inset-bottom));
+}
+
 .bar {
   display: grid;
   flex: none;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: var(--control-height);
+  min-height: 3.5rem;
   padding: env(safe-area-inset-top) max(var(--space-3), env(safe-area-inset-right)) 0
     max(var(--space-3), env(safe-area-inset-left));
-  background: var(--panel);
 }
 
 .bar > button {
@@ -38,47 +38,55 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
   min-width: 0;
 }
 
-/* Pleats lit from above, with the floor of the booth in shadow. */
+/* One flat colour, so whatever stands on it is what you look at. */
 .figure {
+  --stage-edge: var(--space-4);
+
+  position: relative;
   display: grid;
-  flex: 1 0 auto;
+  flex: none;
   place-items: center;
   min-width: 0;
-  padding: var(--space-5) var(--space-5) calc(var(--space-5) + var(--radius-sheet));
-  background: linear-gradient(rgb(40 0 10 / 0.1), rgb(40 0 10 / 0.55)), var(--velvet);
-  overflow-x: clip;
+  margin-inline: max(var(--space-4), env(safe-area-inset-left))
+    max(var(--space-4), env(safe-area-inset-right));
+  padding: var(--space-5) var(--stage-edge);
+  border-radius: var(--radius-sheet);
+  background: var(--panel);
+  overflow: clip;
+  container-type: inline-size;
 }
 
-.sheet {
-  position: relative;
+/* A size container has no width of its own to give, so whatever stands in it must say how big it is. */
+.figure > * {
+  max-width: 100%;
+}
+
+.words {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-5);
-  width: 100%;
-  max-width: 34rem;
-  margin-inline: auto;
-  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right)) 0
+  gap: var(--space-4);
+  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right)) var(--tabs)
     max(var(--space-5), env(safe-area-inset-left));
 }
 
-.screen:not([data-figure]) .sheet {
-  flex: 1;
-}
-
-.screen[data-figure] .sheet {
-  max-width: none;
-  margin-top: calc(var(--radius-sheet) * -1);
-  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  background: var(--paper);
-  animation: slide-up calc(var(--medium) * 1.5) var(--ease);
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .title {
-  font-size: clamp(2rem, 8.5vw, 2.5rem);
+  font-size: clamp(2.125rem, 9vw, 2.75rem);
   line-height: 1;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 
@@ -95,105 +103,123 @@
 .actions {
   position: sticky;
   z-index: 1;
-  bottom: 0;
+  bottom: var(--tabs);
   display: grid;
   gap: var(--space-2);
   margin-top: auto;
   margin-inline: calc(var(--space-5) * -1);
-  padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--paper) var(--space-3));
+  padding: var(--space-4) var(--space-5);
+  background: linear-gradient(transparent, var(--paper) var(--space-4));
 }
 
-.main:not(:has(.actions)) .sheet {
-  padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+.screen:not([data-places]) .actions {
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
 }
 
-@keyframes slide-up {
-  from {
-    transform: translateY(var(--space-7));
-  }
+.main:not(:has(.actions)) .words {
+  padding-bottom: calc(var(--tabs) + var(--space-6));
 }
 
-/* Tablets, desktops, and phones on their side: the curtain on one side, the sheet on the other. */
+/* Tablets keep one column. Two halves of a tablet are two cramped phones. */
 @media (min-width: 44rem) {
-  .screen {
-    background: var(--panel);
+  .screen[data-places] {
+    --tabs: 0px;
   }
 
+  .bar {
+    min-height: 4.5rem;
+    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
+  }
+
+  .wordmark {
+    font-size: 1.625rem;
+  }
+
+  .figure {
+    --stage-edge: var(--space-6);
+
+    padding-block: var(--space-6);
+  }
+
+  .actions {
+    padding-bottom: var(--space-5);
+  }
+}
+
+/* Words long enough to read without a picture stay one column, a little above the middle. */
+@media (min-width: 44rem) {
   .screen:not([data-figure]) .main {
-    padding: var(--space-5);
-    background: linear-gradient(rgb(40 0 10 / 0.1), rgb(40 0 10 / 0.55)), var(--velvet);
+    justify-content: center;
+    padding-bottom: 8vh;
   }
 
-  .screen:not([data-figure]) .sheet {
+  .screen:not([data-figure]) .words {
     flex: none;
-    margin-block: auto;
-    border-radius: var(--radius-sheet);
-    background: var(--paper);
-    padding: var(--space-7) clamp(var(--space-5), 5vw, var(--space-7)) var(--space-6);
+  }
+}
+
+@media (min-width: 62rem), (orientation: landscape) and (min-width: 44rem) and (max-height: 34rem) {
+  .screen[data-figure] {
+    --bar: 4.5rem;
+    --edge: clamp(var(--space-5), 4vw, var(--space-8));
   }
 
   .screen[data-figure] .main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr);
-    background: var(--paper);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(var(--space-6), 6vw, 6rem);
+    max-width: 88rem;
+    padding-inline: var(--edge);
   }
 
   .screen[data-figure] .figure {
     position: sticky;
-    top: 0;
+    top: var(--edge);
     align-self: start;
-    height: calc(100dvh - var(--control-height));
-    padding: var(--space-5);
-    overflow: clip;
+    height: calc(100dvh - var(--bar) - var(--edge));
+    margin: 0;
   }
 
-  .screen[data-figure] .sheet {
-    align-self: center;
-    max-width: 32rem;
-    margin-top: 0;
-    padding: var(--space-6) clamp(var(--space-5), 4vw, var(--space-7));
-    border-radius: 0;
-    animation: none;
-  }
-
-  .title {
-    font-size: clamp(2.5rem, 4vw, 3.5rem);
-  }
-
-  .sheet .actions {
-    position: static;
-    margin-top: 0;
-    margin-inline: 0;
+  .screen[data-figure] .words {
+    justify-content: center;
+    gap: var(--space-5);
+    max-width: 28rem;
+    min-height: calc(100dvh - var(--bar) - var(--edge));
     padding: 0;
-    background: none;
+  }
+
+  .screen[data-figure] .title {
+    font-size: clamp(2.75rem, 4vw, 4rem);
+  }
+
+  .screen[data-figure] .actions {
+    margin: 0;
+    padding-inline: 0;
   }
 }
 
-/* A phone on its side: nothing is centred in height that isn't there, and the buttons stay put. */
-@media (min-width: 44rem) and (max-height: 34rem) {
+/* A phone on its side: nothing is centred in height that isn't there. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .screen[data-figure] {
+    --bar: 3rem;
+    --edge: var(--space-4);
+  }
+
   .bar {
-    min-height: var(--target-min);
+    min-height: 3rem;
   }
 
-  .screen[data-figure] .figure {
-    height: calc(100dvh - var(--target-min));
-  }
-
-  .screen[data-figure] .sheet {
-    align-self: stretch;
+  .screen[data-figure] .words {
+    justify-content: flex-start;
     gap: var(--space-3);
-    padding-block: var(--space-4) 0;
   }
 
-  .title {
+  .screen[data-figure] .title {
     font-size: 2rem;
   }
 
-  .sheet .actions {
-    position: sticky;
+  .screen[data-figure] .actions {
     margin-top: auto;
-    padding-block: var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, var(--paper) var(--space-3));
+    padding-block: var(--space-3);
   }
 }

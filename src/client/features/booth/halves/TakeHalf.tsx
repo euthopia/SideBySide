@@ -1,4 +1,4 @@
-import { COUNTDOWN_SECONDS, type CountdownSeconds, type Seat } from "@shared/booth/vocabulary.ts";
+import type { CountdownSeconds, Seat } from "@shared/booth/vocabulary.ts";
 import { type ReactNode, useState } from "react";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
@@ -9,9 +9,9 @@ import { OwnHalf, SeamGuide, SeatedFrame, sideOf } from "../live/LiveFrame.tsx";
 import { BoothLayout } from "../stages/BoothLayout.tsx";
 import { BoothTools } from "../stages/BoothTools.tsx";
 import { CameraHelp } from "../stages/CameraHelp.tsx";
-import { ChoiceRow } from "../stages/ChoiceRow.tsx";
 import { Cue } from "../stages/Cue.tsx";
-import { PoseHelp } from "../stages/PoseHelp.tsx";
+import { Dock } from "../stages/Dock.tsx";
+import { PoseHelp, Timer } from "../stages/PoseHelp.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { now, useTimedShot } from "./useTimedShot.ts";
 
@@ -78,9 +78,7 @@ export function TakeHalf(props: TakeHalfProps) {
       cue={
         <>
           <ScreenTitle title="Take your half" className="visually-hidden" />
-          <Cue slot={0} of={1} promptId={promptId} count={count} voice={preferences.voice}>
-            <PoseHelp booth={booth} />
-          </Cue>
+          <Cue slot={0} of={1} promptId={promptId} count={count} voice={preferences.voice} />
         </>
       }
       picture={
@@ -101,13 +99,10 @@ export function TakeHalf(props: TakeHalfProps) {
           </Button>
         ) : (
           <>
-            <ChoiceRow
-              legend="Seconds before the photo"
-              legendHidden
-              options={COUNTDOWN_SECONDS.map((value) => ({ value, label: `${value}s` }))}
-              value={countdown}
-              onChange={setCountdown}
-            />
+            <Dock>
+              <PoseHelp booth={booth} />
+              <Timer seconds={countdown} onChange={setCountdown} />
+            </Dock>
             <Button disabled={!opened} onClick={shot.start}>
               Take my half
             </Button>

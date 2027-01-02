@@ -3,26 +3,27 @@ import type { ReactNode } from "react";
 import { Button, IconButton, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
 import type { Rendered } from "../hooks/useRendered.ts";
 import styles from "./DecorateStage.module.css";
+import { Developing } from "./Developing.tsx";
+import { type Section, Sections } from "./Sections.tsx";
 
 interface DecorateStageProps {
   readonly title: string;
   /** The strip exactly as it will print. */
   readonly strip: Rendered;
   readonly stripAlt: string;
-  readonly frames: ReactNode;
-  readonly details: ReactNode;
+  readonly sections: readonly Section[];
   readonly action: ReactNode;
   /** Switches the controls off while no change could reach the room. */
   readonly offline?: boolean;
   readonly onBack: () => void;
 }
 
+/** The strip on show, and one small panel of choices at a time. */
 export function DecorateStage({
   title,
   strip,
   stripAlt,
-  frames,
-  details,
+  sections,
   action,
   offline = false,
   onBack,
@@ -36,20 +37,26 @@ export function DecorateStage({
           disabled={offline}
           onClick={onBack}
         />
+        <ScreenTitle title={title} className={styles.title} />
       </header>
       <main className={styles.main}>
-        <ScreenTitle title={title} className={styles.title} />
-        <div className={styles.strip} aria-busy={strip.status === "drawing"}>
-          {strip.url ? (
-            <img src={strip.url} alt={stripAlt} width={1080} height={3240} />
-          ) : (
-            <p role="status">Putting the strip together</p>
-          )}
+        <div className={styles.table} data-theme="booth">
+          <div className={styles.strip} aria-busy={strip.status === "drawing"}>
+            {strip.url ? (
+              <img
+                key={strip.url}
+                data-develop
+                src={strip.url}
+                alt={stripAlt}
+                width={1080}
+                height={3240}
+              />
+            ) : (
+              <Developing />
+            )}
+          </div>
         </div>
-        <fieldset className={styles.frames} disabled={offline}>
-          {frames}
-        </fieldset>
-        <fieldset className={styles.details} disabled={offline}>
+        <fieldset className={styles.choices} disabled={offline}>
           {strip.status === "failed" && (
             <InlineNotice tone="problem">
               The strip couldn’t be drawn. Your photos are safe.{" "}
@@ -58,7 +65,7 @@ export function DecorateStage({
               </Button>
             </InlineNotice>
           )}
-          {details}
+          <Sections sections={sections} />
         </fieldset>
         <fieldset className={styles.action} disabled={offline}>
           {action}

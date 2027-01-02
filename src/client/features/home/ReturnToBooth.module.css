@@ -1,13 +1,20 @@
+/* One line each: what is waiting, and the way back to it. */
 .return {
-  display: grid;
-  padding: var(--space-3) var(--space-4) var(--space-1);
-  border-radius: var(--radius-card);
-  background: var(--blush);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--paper-raised);
+  font-size: var(--text-sm);
+}
+
+.return > p {
+  flex: 1 1 9rem;
+  padding-block: var(--space-2);
 }
 
 .choices {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-inline: calc(var(--space-3) * -1);
 }

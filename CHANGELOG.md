@@ -2,6 +2,24 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.17.0 (2027-01-02)
+
+### Added
+
+- A way around: Booth, Day by Day and Studio, at the bottom of a phone and the top of a larger screen. Studio has a page of its own.
+- Pull the two people on the home page apart. They meet again on the next film and print a strip, and the strip opens Studio.
+- Pip and Fig, a rabbit and a bear, who wait with you and turn up when your strip is ready.
+- Motion with a job: two halves of a heart meet while something loads, prints develop, curtains draw back around an invitation, and pages cross-fade. All of it is still for anyone who asks for less motion.
+
+### Changed
+
+- Every screen has a new layout that fits phones, tablets and computers, with its main button always in reach.
+- Camera tools sit in one row of labelled icons. The mood of the poses moved into the booth settings.
+- Finishing a strip has three tabs, Paper, Film and Details, so the strip stays in view.
+- The four photos lie on a contact sheet, and the printer is cherry red.
+- Once the strip is ready there is one main button, and everything else is a tile.
+- Reminders, a second phone and ending Day by Day are behind one settings button.
+
 ## 0.16.0 (2027-01-02)
 
 ### Removed

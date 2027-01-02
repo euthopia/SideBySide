@@ -4,6 +4,7 @@ import { type SubmitEvent, useId, useState } from "react";
 import { Link, Redirect, useLocation } from "wouter";
 import { track } from "../../api/index.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
+import { PlacesBar } from "../../app/PlacesBar.tsx";
 import { savedDuos, startDuo } from "../../days/index.ts";
 import { RestingScreen, useIsOn } from "../../switches/index.ts";
 import { Button, InlineNotice, Screen } from "../../ui/index.ts";
@@ -23,7 +24,7 @@ export default function DaysScreen() {
   return (
     <Screen
       title="Day by Day"
-      back="/"
+      bar={<PlacesBar />}
       figure={<PoseCard promptId={poseOf(dayOn(new Date()))} />}
       actions={
         <Button variant="secondary" onClick={() => setAdding(true)}>
@@ -67,7 +68,7 @@ export function StartDays() {
   return (
     <Screen
       title="One photo a day, half each"
-      back="/"
+      bar={<PlacesBar />}
       figure={<PoseCard promptId={poseOf(dayOn(new Date()))} />}
       actions={
         <Button type="submit" form={formId} busy={busy}>

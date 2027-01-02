@@ -230,6 +230,7 @@ describe("decorating", () => {
     expect(screen.getByRole("heading", { name: "Mia is choosing the frame" })).toBeTruthy();
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("tab", { name: "Details" }));
     expect(screen.getByRole("combobox", { name: "Your city" })).toBeTruthy();
   });
 });

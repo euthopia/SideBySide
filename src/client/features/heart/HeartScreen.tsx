@@ -8,7 +8,7 @@ import {
   savedHearts,
 } from "../../heart/index.ts";
 import type { PhotoPacket } from "../../sealed/index.ts";
-import { Button, ButtonLink, InlineNotice, Screen } from "../../ui/index.ts";
+import { Button, ButtonLink, InlineNotice, LoadingScreen, Screen } from "../../ui/index.ts";
 import { BlankTicket } from "../invite/InviteTicket.tsx";
 import { FinishedHeart } from "./FinishedHeart.tsx";
 import { FinishHeart } from "./FinishHeart.tsx";
@@ -42,7 +42,7 @@ export default function HeartScreen({ heartId }: { readonly heartId: string }) {
 
   switch (loaded.kind) {
     case "loading":
-      return <Screen title="Opening" back="/" figure={<BlankTicket />} />;
+      return <LoadingScreen title="Opening" />;
     case "failed":
       return (
         <Screen

@@ -1,0 +1,47 @@
+.page {
+  --tabs: calc(3.75rem + env(safe-area-inset-bottom));
+
+  position: relative;
+  min-height: 100dvh;
+  padding-bottom: var(--tabs);
+  background: var(--paper);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-5)
+    max(var(--space-4), env(safe-area-inset-left));
+}
+
+.words {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 44rem;
+}
+
+.words p {
+  color: var(--ink-soft);
+}
+
+.title {
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.title:focus {
+  outline: none;
+}
+
+@media (min-width: 44rem) {
+  .page {
+    --tabs: 0px;
+  }
+
+  .main {
+    padding: var(--space-5) clamp(var(--space-5), 4vw, var(--space-8)) var(--space-7);
+  }
+}

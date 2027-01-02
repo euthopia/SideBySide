@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { SoloSession } from "../../booth/contracts.ts";
 import { createSoloSession } from "../../solo/index.ts";
 import { chosenStyle } from "../../style/index.ts";
-import { Screen } from "../../ui/index.ts";
+import { LoadingScreen } from "../../ui/index.ts";
 import { SoloRoom } from "./SoloRoom.tsx";
 
 export default function SoloBooth() {
@@ -14,5 +14,9 @@ export default function SoloBooth() {
     return () => created.dispose();
   }, []);
 
-  return session ? <SoloRoom session={session} /> : <Screen title="Opening the booth" />;
+  return session ? (
+    <SoloRoom session={session} />
+  ) : (
+    <LoadingScreen title="Opening the booth" inBooth />
+  );
 }

@@ -6,7 +6,7 @@
   min-height: var(--control-height);
   padding: 0 var(--space-5);
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: none;
   color: inherit;
   font-weight: 500;
@@ -39,12 +39,13 @@
 }
 
 .secondary {
-  border-color: var(--cherry);
-  color: var(--cherry);
+  border-color: var(--hairline);
+  background: var(--paper-raised);
+  color: var(--ink);
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--blush);
+  border-color: var(--ink-soft);
 }
 
 .quiet {

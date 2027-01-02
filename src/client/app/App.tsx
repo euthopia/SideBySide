@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Switch, useLocation } from "wouter";
+import { Route, Router, Switch, useLocation } from "wouter";
 import HomeScreen from "../features/home/HomeScreen.tsx";
+import { LoadingScreen } from "../ui/index.ts";
 import { EnvironmentBadge } from "./EnvironmentBadge.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { OfflineNotice } from "./OfflineNotice.tsx";
+import { smoothNavigation } from "./smooth-navigation.ts";
 
 const loadBooth = () => import("./BoothRoute.tsx");
 const loadSoloBooth = () => import("../features/solo/index.ts");
@@ -20,6 +22,7 @@ const StartHeartScreen = lazy(() => import("../features/heart/StartHeartScreen.t
 const HeartScreen = lazy(() => import("../features/heart/HeartScreen.tsx"));
 const DaysScreen = lazy(() => import("../features/days/DaysScreen.tsx"));
 const DuoScreen = lazy(() => import("../features/days/DuoScreen.tsx"));
+const StudioScreen = lazy(() => import("../features/studio/StudioScreen.tsx"));
 const StyleScreen = lazy(() => import("../features/studio/StyleScreen.tsx"));
 const DeskScreen = lazy(() => import("../features/desk/DeskScreen.tsx"));
 const NotFoundScreen = lazy(() => import("./NotFoundScreen.tsx"));
@@ -30,36 +33,39 @@ export function App() {
   return (
     <ErrorBoundary>
       <OfflineNotice />
-      <Suspense>
-        <Switch>
-          <Route path="/" component={HomeScreen} />
-          <Route path="/invite" component={InviteScreen} />
-          <Route path="/join/:inviteKey">
-            {({ inviteKey }) => <JoinScreen key={inviteKey} inviteKey={inviteKey} />}
-          </Route>
-          <Route path="/code" component={CodeScreen} />
-          <Route path="/booth" component={BoothRoute} />
-          <Route path="/continue" component={ContinueScreen} />
-          <Route path="/solo" component={SoloBooth} />
-          <Route path="/heart" component={StartHeartScreen} />
-          <Route path="/heart/:heartId">
-            {({ heartId }) => <HeartScreen key={heartId} heartId={heartId} />}
-          </Route>
-          <Route path="/days" component={DaysScreen} />
-          <Route path="/days/:duoId">
-            {({ duoId }) => <DuoScreen key={duoId} duoId={duoId} />}
-          </Route>
-          <Route path="/style/:film/:frame">
-            {({ film, frame }) => (
-              <StyleScreen key={`${film} ${frame}`} film={film} frame={frame} />
-            )}
-          </Route>
-          <Route path="/privacy" component={PrivacyScreen} />
-          <Route path="/report" component={ReportScreen} />
-          <Route path="/desk" component={DeskScreen} />
-          <Route component={NotFoundScreen} />
-        </Switch>
-      </Suspense>
+      <Router aroundNav={smoothNavigation}>
+        <Suspense fallback={<LoadingScreen />}>
+          <Switch>
+            <Route path="/" component={HomeScreen} />
+            <Route path="/invite" component={InviteScreen} />
+            <Route path="/join/:inviteKey">
+              {({ inviteKey }) => <JoinScreen key={inviteKey} inviteKey={inviteKey} />}
+            </Route>
+            <Route path="/code" component={CodeScreen} />
+            <Route path="/booth" component={BoothRoute} />
+            <Route path="/continue" component={ContinueScreen} />
+            <Route path="/solo" component={SoloBooth} />
+            <Route path="/heart" component={StartHeartScreen} />
+            <Route path="/heart/:heartId">
+              {({ heartId }) => <HeartScreen key={heartId} heartId={heartId} />}
+            </Route>
+            <Route path="/days" component={DaysScreen} />
+            <Route path="/days/:duoId">
+              {({ duoId }) => <DuoScreen key={duoId} duoId={duoId} />}
+            </Route>
+            <Route path="/studio" component={StudioScreen} />
+            <Route path="/style/:film/:frame">
+              {({ film, frame }) => (
+                <StyleScreen key={`${film} ${frame}`} film={film} frame={frame} />
+              )}
+            </Route>
+            <Route path="/privacy" component={PrivacyScreen} />
+            <Route path="/report" component={ReportScreen} />
+            <Route path="/desk" component={DeskScreen} />
+            <Route component={NotFoundScreen} />
+          </Switch>
+        </Suspense>
+      </Router>
       <EnvironmentBadge />
     </ErrorBoundary>
   );

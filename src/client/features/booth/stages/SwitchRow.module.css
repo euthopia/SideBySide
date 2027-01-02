@@ -41,7 +41,7 @@
 }
 
 .row input:checked {
-  border-color: var(--cherry);
+  border-color: var(--accent);
   background: var(--cherry);
 }
 

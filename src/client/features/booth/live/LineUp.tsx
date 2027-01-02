@@ -11,7 +11,9 @@ import { BoothLayout } from "../stages/BoothLayout.tsx";
 import { BoothTools } from "../stages/BoothTools.tsx";
 import { Cue, ShotPosition } from "../stages/Cue.tsx";
 import { ClosedCurtain } from "../stages/Curtain.tsx";
-import { PoseHelp } from "../stages/PoseHelp.tsx";
+import { Dock } from "../stages/Dock.tsx";
+import { MoodField } from "../stages/MoodField.tsx";
+import { AnotherPose, PoseHelp, Timer } from "../stages/PoseHelp.tsx";
 import { ShotRow, type SlotPhoto } from "../stages/ShotRow.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { FramingControls } from "./FramingControls.tsx";
@@ -77,6 +79,12 @@ export function LineUp({
       tools={
         !shot && (
           <BoothTools booth={booth} onSwitchCamera={switchCamera}>
+            {seat === "host" && (
+              <MoodField
+                mood={room.mood}
+                onChange={(mood) => session.send({ type: "set-mood", mood })}
+              />
+            )}
             <ReportLink inviteKey={inviteKey} />
           </BoothTools>
         )
@@ -84,18 +92,7 @@ export function LineUp({
       cue={
         <>
           <ScreenTitle title={shot ? "Taking photos" : "Line up"} className="visually-hidden" />
-          <Cue
-            slot={slot}
-            promptId={promptId}
-            count={count}
-            voice={booth.preferences.voice}
-            onSkipPrompt={
-              shot || reconnecting ? undefined : () => session.send({ type: "skip-prompt", slot })
-            }
-          >
-            <PoseHelp booth={booth} />
-            <SecretPose seated={seated} session={session} />
-          </Cue>
+          <Cue slot={slot} promptId={promptId} count={count} voice={booth.preferences.voice} />
         </>
       }
       picture={
@@ -122,11 +119,26 @@ export function LineUp({
             </Button>
           </>
         ) : (
-          <FramingControls
-            seated={seated}
-            session={session}
-            canBeReady={camera.state.status === "ready"}
-          />
+          <>
+            <Dock>
+              <AnotherPose onSkip={() => session.send({ type: "skip-prompt", slot })} />
+              <PoseHelp booth={booth} />
+              {seat === "host" && (
+                <>
+                  <SecretPose seated={seated} session={session} />
+                  <Timer
+                    seconds={room.countdown}
+                    onChange={(seconds) => session.send({ type: "set-countdown", seconds })}
+                  />
+                </>
+              )}
+            </Dock>
+            <FramingControls
+              seated={seated}
+              session={session}
+              canBeReady={camera.state.status === "ready"}
+            />
+          </>
         )
       }
     />

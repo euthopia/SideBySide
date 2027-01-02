@@ -29,11 +29,11 @@
 .reasons input {
   width: 1.25rem;
   height: 1.25rem;
-  accent-color: var(--cherry);
+  accent-color: var(--accent);
 }
 
 .missing {
   padding-top: var(--space-2);
-  color: var(--cherry);
+  color: var(--accent);
   font-size: var(--text-sm);
 }

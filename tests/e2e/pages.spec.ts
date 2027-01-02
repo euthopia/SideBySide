@@ -12,6 +12,7 @@ const PAGES = [
   "/days",
   "/desk",
   "/continue",
+  "/studio",
   "/style/milk-tea/ivory-classic",
   "/nowhere",
 ];
@@ -46,21 +47,31 @@ for (const path of PAGES) {
   });
 }
 
-test("the home page shows two rooms that meet, and plays again when asked", async ({ page }) => {
+test("two rooms meet on the home page, and pulling them apart prints another strip", async ({
+  page,
+}) => {
   await page.goto("/");
-  const booth = page.getByRole("img", { name: /^A photobooth/ });
+  const rooms = page.getByRole("img", { name: /^Two people in different rooms/ });
   const gap = () =>
-    booth.evaluate((front) => {
-      const [left, right] = [...front.querySelectorAll("img")].map((half) =>
-        half.getBoundingClientRect(),
-      );
-      return Math.round(Math.abs((left?.top ?? 0) - (right?.top ?? 0)));
+    rooms.evaluate((front) => {
+      const [left, right] = [...front.children].map((half) => half.getBoundingClientRect());
+      return Math.round((right?.left ?? 0) - (left?.right ?? 0));
     });
-  const again = page.getByRole("button", { name: "Play it again" });
-  expect(await gap()).toBeGreaterThan(10);
+  const strip = page.getByRole("link", { name: "Try the films and papers" });
   await expect.poll(gap, { timeout: 8_000 }).toBe(0);
-  await again.click();
+  await expect(strip).toContainText("Original");
+
+  const box = await rooms.boundingBox();
+  if (!box) throw new Error("The rooms are not on the page");
+  await page.mouse.move(box.x + box.width / 2, box.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 160, box.y + 200, { steps: 5 });
   expect(await gap()).toBeGreaterThan(10);
+  await page.mouse.up();
+  await expect.poll(gap).toBe(0);
+  await expect(strip).toContainText("Cherry Flash");
+  await strip.click();
+  await expect(page).toHaveURL(/\/studio$/);
 });
 
 test("an unknown invitation reveals nothing", async ({ page }) => {

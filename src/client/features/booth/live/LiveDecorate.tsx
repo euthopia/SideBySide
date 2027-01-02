@@ -40,60 +40,73 @@ export function LiveDecorate({ seated, session, strip, reconnecting }: LiveDecor
       stripAlt={`Your strip in the ${frame.name} frame`}
       offline={reconnecting}
       onBack={() => session.send({ type: "back-to-review" })}
-      frames={
-        isHost ? (
-          <FramePicker
-            value={look.frame}
-            onChange={(next) => session.send({ type: "set-frame", frame: next })}
-          />
-        ) : (
-          <div aria-live="polite">
-            <h2 className={styles.title}>{frame.name}</h2>
-            <p>{frame.description}.</p>
-            {look.film !== "original" && (
-              <p>
-                On {film.name} film. {film.character}.
-              </p>
-            )}
-          </div>
-        )
-      }
-      details={
-        <>
-          {isHost && hasFilms && sample && (
-            <FilmPicker
-              value={look.film}
-              sample={sample}
-              onChange={(next) => session.send({ type: "set-film", film: next })}
+      sections={[
+        {
+          name: "Paper",
+          content: isHost ? (
+            <FramePicker
+              value={look.frame}
+              onChange={(next) => session.send({ type: "set-frame", frame: next })}
             />
-          )}
-          <CityField
-            label="Your city"
-            hint="Optional. Printed at the bottom of the strip."
-            value={look.cities[seat]}
-            onChange={(city) => session.send({ type: "set-city", city })}
-          />
-          <p className={styles.soft}>
-            {partnerCity
-              ? `${name} added ${findCity(partnerCity)?.name ?? "a city"}.`
-              : `${name} can add a city too.`}
-          </p>
-          {isHost && (
-            <div>
-              <SwitchRow
-                label="Show the date"
-                checked={look.showDate}
-                onChange={(shown) => session.send({ type: "set-date", shown })}
-              />
-              <SwitchRow
-                label="Stamp it “Our first strip”"
-                checked={look.firstStrip}
-                onChange={(shown) => session.send({ type: "set-first-strip", shown })}
-              />
+          ) : (
+            <div aria-live="polite">
+              <h2 className={styles.title}>{frame.name}</h2>
+              <p>{frame.description}.</p>
+              {look.film !== "original" && (
+                <p>
+                  On {film.name} film. {film.character}.
+                </p>
+              )}
             </div>
-          )}
-        </>
-      }
+          ),
+        },
+        ...(isHost && hasFilms && sample
+          ? [
+              {
+                name: "Film",
+                content: (
+                  <FilmPicker
+                    value={look.film}
+                    sample={sample}
+                    onChange={(next) => session.send({ type: "set-film", film: next })}
+                  />
+                ),
+              },
+            ]
+          : []),
+        {
+          name: "Details",
+          content: (
+            <>
+              <CityField
+                label="Your city"
+                hint="Optional. Printed at the bottom of the strip."
+                value={look.cities[seat]}
+                onChange={(city) => session.send({ type: "set-city", city })}
+              />
+              <p className={styles.soft}>
+                {partnerCity
+                  ? `${name} added ${findCity(partnerCity)?.name ?? "a city"}.`
+                  : `${name} can add a city too.`}
+              </p>
+              {isHost && (
+                <div>
+                  <SwitchRow
+                    label="Show the date"
+                    checked={look.showDate}
+                    onChange={(shown) => session.send({ type: "set-date", shown })}
+                  />
+                  <SwitchRow
+                    label="Stamp it “Our first strip”"
+                    checked={look.firstStrip}
+                    onChange={(shown) => session.send({ type: "set-first-strip", shown })}
+                  />
+                </div>
+              )}
+            </>
+          ),
+        },
+      ]}
       action={<Approval seated={seated} session={session} />}
     />
   );

@@ -13,8 +13,11 @@
   height: var(--machine-height);
   padding: 0 var(--space-5) var(--space-5);
   border-radius: var(--radius-card);
-  background: var(--paper);
-  box-shadow: var(--shadow-print);
+  background: linear-gradient(var(--panel), var(--panel-deep));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    var(--shadow-print);
+  color: #fffbf4;
   animation: settle var(--medium) var(--ease);
 }
 
@@ -26,7 +29,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--cherry);
+  background: #ffe3b0;
 }
 
 /* A slit cut into the front plate. Its dark inside is what the paper comes out of. */
@@ -40,7 +43,7 @@
   background: var(--ink);
   box-shadow:
     inset 0 2px 0 rgb(0 0 0 / 0.6),
-    0 1px 0 var(--paper-raised);
+    0 1px 0 rgb(255 255 255 / 0.25);
   transform: translateX(-50%);
 }
 

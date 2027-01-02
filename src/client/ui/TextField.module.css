@@ -23,8 +23,8 @@
 
 .control:focus-visible {
   outline: none;
-  border-bottom-color: var(--cherry);
-  box-shadow: 0 1px 0 var(--cherry);
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
 }
 
 .control::placeholder {
@@ -33,7 +33,7 @@
 }
 
 .control[aria-invalid="true"] {
-  border-bottom-color: var(--cherry);
+  border-bottom-color: var(--accent);
 }
 
 .multiline {
@@ -53,7 +53,7 @@
 }
 
 .error {
-  color: var(--cherry);
+  color: var(--accent);
 }
 
 .hint:empty {

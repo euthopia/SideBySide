@@ -2,6 +2,7 @@ import type { Knock, RoomState } from "@shared/room/state.ts";
 import { Share } from "lucide-react";
 import { useEffect } from "react";
 import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
+import { Mascot } from "../../../mascots/index.ts";
 import { Button, CopyButton, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
 import { INVITE_CARDS } from "../../invite/cards.ts";
 import { InviteTicket } from "../../invite/InviteTicket.tsx";
@@ -71,10 +72,11 @@ export function Lobby({
           mine={<OwnHalf seat="host" camera={camera.state} />}
           theirs={
             knock ? (
-              <HalfMessage>{`${knock.name} is at the door`}</HalfMessage>
+              <HalfMessage who="fig">{`${knock.name} is at the door`}</HalfMessage>
             ) : (
               <div className={styles.ticket}>
                 <InviteTicket card={room.card} from={room.people.host?.name} />
+                <Mascot who="fig" className={styles.beside} />
               </div>
             )
           }

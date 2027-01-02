@@ -5,7 +5,7 @@
 
   min-height: 100dvh;
   overflow-x: clip;
-  background: linear-gradient(rgb(40 0 10 / 0.1), rgb(40 0 10 / 0.6)), var(--velvet);
+  background: var(--paper);
 }
 
 .bar {
@@ -32,8 +32,8 @@
 /* A sheet of paper under the strip, like the page it is stuck into. */
 .choices {
   display: grid;
-  gap: var(--space-5);
-  padding: var(--space-5) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom));
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom));
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--paper);
   animation: arrive var(--medium) var(--ease);
@@ -96,4 +96,48 @@
     top: var(--space-2);
     padding-top: 0;
   }
+}
+
+/* More ways to keep it, two to a row. One that has been made takes the whole width. */
+.extras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.extras > section,
+.extras > p,
+.extras > :only-child {
+  grid-column: 1 / -1;
+}
+
+.extras button {
+  width: 100%;
+  padding-inline: var(--space-2);
+}
+
+.extras > :nth-child(odd):last-child {
+  grid-column: 1 / -1;
+}
+
+.ready {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-style: italic;
+  line-height: 1;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.guests {
+  flex: none;
+  width: 6.5rem;
 }

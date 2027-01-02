@@ -3,8 +3,8 @@ import type { Participant } from "@shared/room/state.ts";
 import { Check } from "lucide-react";
 import type { LiveSession } from "../../../booth/contracts.ts";
 import { Button } from "../../../ui/index.ts";
+import { MOOD_NAMES } from "../stages/MoodField.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
-import { ShootingSettings } from "../stages/ShootingSettings.tsx";
 import styles from "./live.module.css";
 import { noticeText, partnerName, type SeatedRoom } from "./room-view.ts";
 
@@ -38,14 +38,13 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
 
   return (
     <>
-      <ShootingSettings
-        countdown={room.countdown}
-        mood={room.mood}
-        {...(isHost && {
-          onCountdown: (seconds) => session.send({ type: "set-countdown", seconds }),
-          onMood: (mood) => session.send({ type: "set-mood", mood }),
-        })}
-      />
+      {!isHost && (
+        <p className={`${styles.soft} ${styles.centred}`}>
+          {room.secret
+            ? "Secret Pose is on. You won’t see each other."
+            : `${MOOD_NAMES[room.mood]} poses, ${room.countdown} seconds for each photo`}
+        </p>
+      )}
       {/* Each person's status sits under their own half of the frame. */}
       <div className={styles.halves}>
         {isHost ? own : theirs}

@@ -33,6 +33,85 @@ p {
   text-wrap: pretty;
 }
 
+/* Moving between pages: the old one lets go and the new one settles into its place. */
+::view-transition-old(root) {
+  animation: page-out 140ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 360ms var(--ease) both;
+}
+
+/* A booth opens from the seam, over the page it was entered from. */
+[data-arriving="booth"]::view-transition-old(root) {
+  animation: none;
+}
+
+[data-arriving="booth"]::view-transition-new(root) {
+  animation: from-the-seam 620ms cubic-bezier(0.7, 0, 0.15, 1) both;
+}
+
+/* These stay where they are while the page behind them changes. */
+::view-transition-group(tabs),
+::view-transition-group(bar) {
+  animation-duration: 1ms;
+}
+
+/* A picture coming up in the tray. Give it a key, and a new picture develops again. */
+[data-develop] {
+  animation: develop 1100ms var(--ease) both;
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+    filter: brightness(1.9) sepia(0.7) blur(10px);
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes from-the-seam {
+  from {
+    clip-path: inset(0 50%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Sections rise into place as they are scrolled to, where the browser can do it without a script. */
+@supports (animation-timeline: view()) {
+  [data-rise] {
+    animation: rise-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
 button,
 input,
 select,
@@ -55,7 +134,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cherry);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -74,6 +153,7 @@ svg {
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }

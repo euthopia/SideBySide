@@ -1,57 +1,50 @@
 .ways {
   display: grid;
   gap: var(--space-5);
-  width: 100%;
   max-width: 80rem;
   margin-inline: auto;
-  padding: var(--space-7) var(--space-4);
+  padding: var(--space-7) max(var(--space-5), env(safe-area-inset-right)) var(--space-7)
+    max(var(--space-5), env(safe-area-inset-left));
 }
 
 .ways h2 {
-  padding-inline: var(--space-2);
-  font-size: clamp(2.5rem, 11vw, 4.5rem);
-  font-style: italic;
+  font-size: clamp(2.5rem, 11vw, 4.75rem);
   line-height: 0.95;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-.list {
+.ways ul {
   display: grid;
-  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Each is its own colour all the way through, like a card of stock. */
+/* Torn along the seam, like tickets on one roll. */
+.ways li {
+  border-top: 2px dotted var(--blush-deep);
+}
+
+.ways li:last-child {
+  border-bottom: 2px dotted var(--blush-deep);
+}
+
 .way {
   display: grid;
-  grid-template-rows: auto 1fr;
-  border-radius: var(--radius-sheet);
-  overflow: clip;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--space-4);
+  align-items: center;
+  padding-block: var(--space-4);
   text-decoration: none;
-  transition: transform var(--fast) var(--ease);
-}
-
-.way:active {
-  transform: scale(0.985);
-}
-
-.way[data-look="days"] {
-  background: var(--panel);
-  color: #fff6ea;
-}
-
-.way[data-look="live"] {
-  background: var(--blush);
-}
-
-.way[data-look="heart"] {
-  background: var(--oatmeal);
 }
 
 .picture {
-  display: grid;
-  margin: var(--space-3) var(--space-3) 0;
-  border-radius: calc(var(--radius-sheet) - var(--space-3));
+  grid-row: span 2;
+  border-radius: var(--radius-photo);
   overflow: clip;
+  transition: transform var(--medium) var(--ease);
 }
 
 .picture svg {
@@ -59,76 +52,76 @@
   height: auto;
 }
 
-.words {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  padding: var(--space-4) var(--space-5) var(--space-5);
+/* The words on a pose card, at the size of a thumbnail. */
+.picture > div {
+  font-size: 0.9375rem;
 }
 
-.words h3 {
+.picture > div > span {
+  padding: var(--space-1);
+}
+
+.way h3 {
+  align-self: end;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 8vw, 2.75rem);
-  font-style: italic;
+  font-size: clamp(1.75rem, 7.5vw, 3.25rem);
   font-weight: 500;
   line-height: 1;
 }
 
-.words p {
-  max-width: 34ch;
+.way p {
+  align-self: start;
+  padding-top: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-wrap: pretty;
 }
 
-.note {
-  font-weight: 500;
+.go {
+  display: none;
+}
+
+.way:active .picture {
+  transform: scale(0.97);
 }
 
 @media (min-width: 44rem) {
   .ways {
-    gap: var(--space-6);
-    padding: var(--space-8) clamp(var(--space-5), 5vw, var(--space-8));
+    gap: var(--space-7);
+    padding: 7rem clamp(var(--space-5), 4vw, var(--space-8));
   }
 
-  .list {
-    grid-template-columns: 1.35fr 1fr;
-    gap: var(--space-5);
+  .way {
+    grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 20rem) auto;
+    grid-template-rows: auto;
+    column-gap: clamp(var(--space-5), 3vw, var(--space-7));
+    padding-block: var(--space-5);
   }
 
-  .way[data-look="days"] {
-    grid-row: span 2;
+  .picture {
+    grid-row: auto;
   }
 
-  /* Left alone when the owner has switched the others off. */
-  .way:only-child {
-    grid-column: 1 / -1;
+  .way h3,
+  .way p {
+    align-self: center;
+    padding: 0;
   }
 
-  .way[data-look="days"] .words {
-    align-content: end;
-    padding: var(--space-6);
+  .way p {
+    font-size: var(--text-md);
   }
 
-  .way[data-look="days"] .words h3 {
-    font-size: clamp(3rem, 6vw, 5.5rem);
+  .go {
+    display: block;
+    transition: transform var(--medium) var(--ease);
   }
 
-  .way:not([data-look="days"]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 64rem) {
-  .way:not([data-look="days"]) {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr;
-    align-items: center;
+  .way:hover .go {
+    transform: translateX(var(--space-2));
   }
 
-  .way:not([data-look="days"]) .picture {
-    margin-block: var(--space-3);
-    margin-inline-end: 0;
-  }
-
-  .way:not([data-look="days"]) .words {
-    align-content: center;
+  .way:hover .picture {
+    transform: rotate(-3deg) scale(1.04);
   }
 }

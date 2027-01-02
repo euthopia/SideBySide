@@ -1,9 +1,9 @@
 import { Redirect } from "wouter";
+import { PlacesBar } from "../../app/PlacesBar.tsx";
 import { styleFrom, styleName } from "../../style/index.ts";
 import { ScreenTitle } from "../../ui/index.ts";
 import Studio from "./Studio.tsx";
-import { StudioBar } from "./StudioBar.tsx";
-import styles from "./StyleScreen.module.css";
+import styles from "./StudioScreen.module.css";
 
 interface StyleScreenProps {
   readonly film: string;
@@ -16,7 +16,7 @@ export default function StyleScreen({ film, frame }: StyleScreenProps) {
   if (!style) return <Redirect to="/" replace />;
   return (
     <div className={styles.page} data-theme="booth">
-      <StudioBar />
+      <PlacesBar />
       <main className={styles.main}>
         <div className={styles.words}>
           <ScreenTitle title={styleName(style)} className={styles.title} />

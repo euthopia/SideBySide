@@ -25,7 +25,7 @@
 }
 
 .total strong {
-  color: var(--cherry);
+  color: var(--accent);
   font-weight: 500;
 }
 
@@ -66,7 +66,7 @@
 }
 
 td[data-today] .open {
-  border: 2px solid var(--cherry);
-  color: var(--cherry);
+  border: 2px solid var(--accent);
+  color: var(--accent);
   font-weight: 500;
 }

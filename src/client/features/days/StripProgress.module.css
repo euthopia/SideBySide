@@ -3,7 +3,8 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-sheet);
-  background: var(--panel);
+  background: var(--paper-raised);
+  box-shadow: 0 0 0 1px var(--hairline);
 }
 
 /* A strip on its side. */
@@ -14,7 +15,7 @@
   margin: 0;
   padding: 0.4rem;
   background: var(--paper-print);
-  box-shadow: 0 10px 18px -8px rgb(40 0 10 / 0.8);
+  box-shadow: var(--shadow-print);
   list-style: none;
   transform: rotate(-1deg);
 }

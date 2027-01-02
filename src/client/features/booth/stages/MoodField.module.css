@@ -1,35 +1,30 @@
-.settings {
+.mood {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  min-height: var(--target-min);
 }
 
-.mood {
+.choice {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-.mood select {
+.choice select {
   min-height: var(--target-min);
-  padding: 0 var(--space-6) 0 var(--space-4);
+  padding: 0 2.25rem 0 var(--space-4);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   appearance: none;
-  background: none;
-  font-size: var(--text-md);
+  background: var(--paper-raised);
+  color: var(--ink);
   cursor: pointer;
 }
 
-.mood svg {
+.choice svg {
   position: absolute;
   right: var(--space-3);
   pointer-events: none;
-}
-
-.readOnly {
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  text-align: center;
 }

@@ -20,7 +20,7 @@
 
 .promise summary svg {
   flex: none;
-  color: var(--cherry);
+  color: var(--accent);
   transition: transform var(--fast) var(--ease);
 }
 

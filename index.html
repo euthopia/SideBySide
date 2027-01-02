@@ -8,7 +8,7 @@
       name="description"
       content="A live photobooth for two people in two places. Invite someone, take four shots together and keep one strip."
     />
-    <meta name="theme-color" content="#a10725" />
+    <meta name="theme-color" content="#131010" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -27,9 +27,18 @@
       content="A photobooth ticket that reads: Two cities, one strip."
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/client/styles/opening.css" />
   </head>
   <body>
     <div id="root"></div>
+    <div id="opening" aria-hidden="true">
+      <div>
+        <svg aria-hidden="true" viewBox="0 0 50 92"><path pathLength="1" d="M51 31C44 9 13 4 8 30 4 53 30 72 51.5 87.5" /></svg>
+      </div>
+      <div>
+        <svg aria-hidden="true" viewBox="50 0 50 92"><path pathLength="1" d="M50 32C57 8 89 6 92 31 94 54 68 72 48 88.5" /></svg>
+      </div>
+    </div>
     <noscript>Side by Side needs JavaScript to open the camera and the booth.</noscript>
     <script type="module" src="/src/client/main.tsx"></script>
   </body>

@@ -1,4 +1,4 @@
-import { Pause } from "lucide-react";
+import { Pause, Users } from "lucide-react";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { Button, ScreenTitle } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
@@ -9,11 +9,11 @@ import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
 import { CoachTip } from "../booth/stages/CoachTip.tsx";
 import { Cue, ShotPosition } from "../booth/stages/Cue.tsx";
-import { PoseHelp } from "../booth/stages/PoseHelp.tsx";
+import { Dock, Tool } from "../booth/stages/Dock.tsx";
+import { MoodField } from "../booth/stages/MoodField.tsx";
+import { AnotherPose, PoseHelp, Timer } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
-import { ShootingSettings } from "../booth/stages/ShootingSettings.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
-import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
 import { CameraFeed, HalfMessage, ShutterFlash, WholeView } from "../booth/stages/Viewfinder.tsx";
 import styles from "./SoloShoot.module.css";
 import { soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
@@ -52,7 +52,13 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
     <BoothLayout
       onLeave={onLeave}
       label={<ShotPosition slot={slot} />}
-      tools={!shot && <BoothTools booth={booth} onSwitchCamera={camera.switchFacing} />}
+      tools={
+        !shot && (
+          <BoothTools booth={booth} onSwitchCamera={camera.switchFacing}>
+            <MoodField mood={snapshot.mood} onChange={session.setMood} />
+          </BoothTools>
+        )
+      }
       cue={
         <>
           <ScreenTitle title={shot ? "Taking photos" : "Line up"} className="visually-hidden" />
@@ -61,10 +67,7 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
             promptId={snapshot.prompts[slot]}
             count={count}
             voice={booth.preferences.voice}
-            onSkipPrompt={shot ? undefined : () => session.skipPrompt(slot)}
-          >
-            <PoseHelp booth={booth} canCoach={canCoach} />
-          </Cue>
+          />
         </>
       }
       picture={
@@ -96,34 +99,36 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
             </Button>
           </>
         ) : (
-          <SoloSettings snapshot={snapshot} session={session} canStart={openCamera !== null} />
+          <>
+            <Dock>
+              <AnotherPose onSkip={() => session.skipPrompt(slot)} />
+              <PoseHelp booth={booth} canCoach={canCoach} />
+              <Tool
+                icon={<Users size={20} strokeWidth={1.5} aria-hidden />}
+                label="Group"
+                name="Group, more than one of us"
+                on={snapshot.group}
+                onClick={() => session.setGroup(!snapshot.group)}
+              />
+              <Timer seconds={snapshot.countdown} onChange={session.setCountdown} />
+            </Dock>
+            <StartSolo snapshot={snapshot} session={session} canStart={openCamera !== null} />
+          </>
         )
       }
     />
   );
 }
 
-interface SoloSettingsProps {
+interface StartSoloProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
   readonly canStart: boolean;
 }
 
-function SoloSettings({ snapshot, session, canStart }: SoloSettingsProps) {
+function StartSolo({ snapshot, session, canStart }: StartSoloProps) {
   return (
     <>
-      <ShootingSettings
-        countdown={snapshot.countdown}
-        mood={snapshot.mood}
-        onCountdown={session.setCountdown}
-        onMood={session.setMood}
-      />
-      <SwitchRow
-        label="There’s more than one of us"
-        hint="Adds poses for groups."
-        checked={snapshot.group}
-        onChange={session.setGroup}
-      />
       <Button disabled={!canStart} onClick={session.start}>
         {snapshot.photos[0] ? "Carry on" : "Start"}
       </Button>

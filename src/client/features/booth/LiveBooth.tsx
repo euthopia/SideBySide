@@ -1,6 +1,6 @@
 import type { InviteDetails, RoomCredentials } from "@shared/room/protocol.ts";
 import { useState } from "react";
-import { Screen } from "../../ui/index.ts";
+import { LoadingScreen } from "../../ui/index.ts";
 import { LiveRoom } from "./live/LiveRoom.tsx";
 import { useLiveSession } from "./live/useLiveSession.ts";
 
@@ -25,6 +25,6 @@ interface ConnectedBoothProps extends LiveBoothProps {
 
 function ConnectedBooth({ onReopen, ...booth }: ConnectedBoothProps) {
   const session = useLiveSession(booth.credentials);
-  if (!session) return <Screen title="Opening the booth" />;
+  if (!session) return <LoadingScreen title="Opening the booth" inBooth />;
   return <LiveRoom session={session} onReopen={onReopen} {...booth} />;
 }

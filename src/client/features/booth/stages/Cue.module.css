@@ -12,21 +12,11 @@
   font-weight: 500;
   line-height: 1.05;
   text-wrap: balance;
-}
-
-.help {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.help > button {
-  padding-inline: var(--space-2);
-  font-size: var(--text-sm);
+  animation: turn 420ms var(--ease);
 }
 
 .numeral {
-  color: var(--cherry);
+  color: var(--accent);
   font-family: var(--font-display);
   font-size: clamp(7.5rem, calc((100dvh - 75vw - 20rem) * 1.15), 17rem);
   font-style: italic;
@@ -63,20 +53,10 @@
   }
 }
 
-/* The smallest phones: the three helpers stay on one line, so Start stays on the screen. */
-@media (max-width: 23.5rem) {
-  .help {
-    flex-wrap: nowrap;
-  }
-
-  .help > button {
-    gap: var(--space-1);
-    padding-inline: var(--space-1);
-    font-size: var(--text-xs);
-    white-space: nowrap;
-  }
-
-  .pose {
-    font-size: 1.625rem;
+/* The next pose turns up from under the last one. */
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
   }
 }

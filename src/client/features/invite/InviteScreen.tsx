@@ -5,7 +5,7 @@ import { createRoom, savedSeat, track } from "../../api/index.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
 import { chosenStyle, styleName } from "../../style/index.ts";
 import { useIsOn } from "../../switches/index.ts";
-import { Button, InlineNotice, Screen } from "../../ui/index.ts";
+import { Button, Drapes, InlineNotice, Screen } from "../../ui/index.ts";
 import { CardPicker } from "./CardPicker.tsx";
 import { FirstNameField } from "./FirstNameField.tsx";
 
@@ -40,7 +40,12 @@ export default function InviteScreen() {
     <Screen
       title="Write an invitation"
       back="/"
-      figure={<CardPicker value={card} from={name.trim()} onChange={setCard} />}
+      figure={
+        <>
+          <Drapes />
+          <CardPicker value={card} from={name.trim()} onChange={setCard} />
+        </>
+      }
       actions={
         <Button type="submit" form={formId} busy={busy}>
           Create invitation

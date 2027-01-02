@@ -1,4 +1,7 @@
-/* Warm ivory paper, cherry ink. Every colour, size and duration in the product comes from here. */
+/*
+ * Quiet paper, cherry ink. Every colour, size and duration in the product comes from here. Cherry is for
+ * the one thing to press and the stage a print stands on, so the photos stay the brightest thing.
+ */
 :root,
 [data-theme="paper"] {
   --paper: #fffbf4;
@@ -7,30 +10,34 @@
   --blush-deep: #e6b9bc;
   --cherry: #ab0627;
   --cherry-pressed: #85041e;
+  /* Cherry as a line or a word, where it has to be seen without a fill behind it. */
+  --accent: var(--cherry);
   --ink: #211c1b;
-  --ink-soft: #70635d;
+  --ink-soft: #6b605b;
   --on-cherry: #fffbf4;
-  --hairline: color-mix(in srgb, var(--ink) 12%, transparent);
+  --hairline: color-mix(in srgb, var(--ink) 11%, transparent);
   --positive: #2f6b45;
 
   color: var(--ink);
 }
 
 /*
- * Inside the booth: dark, so the picture is the brightest thing in it. The same names keep the same
- * jobs, so nothing that uses them needs to know where it is. Here the accent is warm lamp light.
+ * Inside the booth: a dark room with no colour of its own, so the picture is the brightest thing in it.
+ * The same names keep the same jobs, so nothing that uses them needs to know where it is. Cherry stays on
+ * whatever gets pressed. Lines and words in it are lit up, or the dark would swallow them.
  */
 [data-theme="booth"] {
-  --paper: #2a0a12;
-  --paper-raised: #3d131d;
-  --blush: #4d1a26;
-  --blush-deep: #7a2c3c;
-  --cherry: #fff1dc;
-  --cherry-pressed: #f5dcb8;
-  --ink: #fff6ea;
-  --ink-soft: #dcbfb8;
-  --on-cherry: #6b0519;
-  --hairline: color-mix(in srgb, var(--ink) 22%, transparent);
+  --paper: #131010;
+  --paper-raised: #221c1c;
+  --blush: #2e2626;
+  --blush-deep: #4a3d3c;
+  --cherry: #ab0627;
+  --cherry-pressed: #c70b31;
+  --accent: #f4657d;
+  --ink: #f8f2ea;
+  --ink-soft: #b5a9a3;
+  --on-cherry: #fffbf4;
+  --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
   --positive: #a9d8b6;
 
   color: var(--ink);
@@ -56,6 +63,8 @@
   --rosewood: #b9695c;
 
   --font-display: "Cormorant Garamond", Georgia, serif;
+  /* Only for a few words that somebody could have written on a print. */
+  --font-hand: "Reenie Beanie", "Bradley Hand", cursive;
   --font-body: "DM Sans Variable", system-ui, sans-serif;
 
   --text-xs: 0.8125rem;
@@ -75,16 +84,19 @@
   --space-8: 4rem;
 
   --control-height: 3.5rem;
+  /* Room for the tab bar on a phone. Zero wherever there is none. */
+  --tabs: 0px;
   --target-min: 2.75rem;
   --radius-pill: 999px;
-  --radius-sheet: 1.75rem;
-  --radius-card: 0.75rem;
-  --radius-photo: 0.25rem;
+  --radius-sheet: 1.5rem;
+  --radius-card: 1rem;
+  --radius-control: 1rem;
+  --radius-photo: 0.1875rem;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --fast: 140ms;
   --medium: 320ms;
   --reveal: 4s;
 
-  --shadow-print: 0 1px 2px rgb(33 28 27 / 0.1), 0 14px 32px -12px rgb(33 28 27 / 0.28);
+  --shadow-print: 0 1px 2px rgb(29 24 23 / 0.14), 0 18px 36px -16px rgb(29 24 23 / 0.38);
 }

@@ -26,6 +26,6 @@
 }
 
 .topic a {
-  color: var(--cherry);
+  color: var(--accent);
   text-underline-offset: 0.25em;
 }

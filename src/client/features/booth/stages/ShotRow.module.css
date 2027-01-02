@@ -1,16 +1,37 @@
+/* A contact sheet: a length of film with its sprocket holes, a number under every frame. */
 .row {
+  --hole: radial-gradient(closest-side, #f1e6d6 88%, transparent) 0 0 / 0.75rem 0.3125rem repeat-x;
+
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-1);
   margin: 0;
-  padding: var(--space-1);
-  background: var(--paper-raised);
-  box-shadow: var(--shadow-print);
+  padding: 0.875rem var(--space-1) 0.875rem;
+  background: var(--hole), var(--hole), #0a0808;
+  background-position:
+    0 0.25rem,
+    0 calc(100% - 0.25rem),
+    0 0;
+  counter-reset: frame;
   list-style: none;
 }
 
 .row li {
   position: relative;
+  counter-increment: frame;
+}
+
+.row li::before {
+  position: absolute;
+  z-index: 1;
+  bottom: 0.125rem;
+  left: 0.25rem;
+  color: #ffd9a0;
+  content: counter(frame) "A";
+  font-size: 0.6875rem;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.9);
 }
 
 .row button {
@@ -26,7 +47,7 @@
 .current::after {
   position: absolute;
   inset: 0;
-  border: 2px solid var(--cherry);
+  border: 2px solid var(--accent);
   content: "";
   pointer-events: none;
 }

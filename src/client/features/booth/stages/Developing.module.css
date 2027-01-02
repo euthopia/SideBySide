@@ -1,0 +1,9 @@
+.developing {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 12rem;
+  font-size: var(--text-sm);
+}

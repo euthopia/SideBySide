@@ -1,86 +1,49 @@
 .home {
+  --tabs: calc(3.75rem + env(safe-area-inset-bottom));
+
+  position: relative;
+  padding-bottom: var(--tabs);
   overflow-x: clip;
 }
 
-/* The painted side of the booth, exactly one screen tall, so the buttons are never below it. */
+/* One screen, with the two of them filling whatever the words leave. */
 .opening {
+  position: relative;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  min-height: 29rem;
-  background: var(--panel);
+  min-height: calc(100svh - var(--tabs));
+  background: var(--paper);
 }
 
-/* Someone coming back sees more here, and may have to scroll for it on a small phone. */
-.opening:has(.offer > :nth-child(4)) {
-  height: auto;
-  min-height: 100svh;
+.rooms {
+  position: relative;
+  flex: 1 1 15rem;
+  min-height: 15rem;
 }
 
-.bar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--control-height);
-  padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0
-    max(var(--space-4), env(safe-area-inset-left));
-}
-
-.wordmark {
-  font-size: 1.625rem;
-}
-
-.links {
-  display: flex;
-  gap: var(--space-4);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-.links a,
-.footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-min);
-  text-decoration: none;
-}
-
-.links a:hover,
-.footer a:hover {
-  text-decoration: underline;
-}
-
-.main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.front {
-  flex: 1 1 11rem;
-  min-height: 10rem;
-  padding: var(--space-2) var(--space-5) var(--space-3) var(--space-4);
+/* The picture sinks into the room instead of ending at a line. */
+.rooms::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: linear-gradient(transparent, var(--paper));
+  content: "";
+  pointer-events: none;
 }
 
 .offer {
+  position: relative;
   display: grid;
-  flex: none;
-  gap: var(--space-4);
-  width: 100%;
-  max-width: 34rem;
-  margin-inline: auto;
-  padding: 0 max(var(--space-4), env(safe-area-inset-right))
-    max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  gap: var(--space-3);
+  margin-top: -3.5rem;
+  padding: 0 max(var(--space-5), env(safe-area-inset-right)) var(--space-4)
+    max(var(--space-5), env(safe-area-inset-left));
 }
 
 .brandLine {
-  font-size: clamp(3rem, min(15.5vw, 11svh), 5.5rem);
-  font-style: italic;
-  line-height: 0.88;
-  letter-spacing: -0.015em;
+  font-size: clamp(3.25rem, min(16.5vw, 11.5svh), 5.75rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
 }
 
 .brandLine:focus {
@@ -89,8 +52,28 @@
 
 .promise {
   max-width: 30rem;
-  line-height: 1.35;
-  text-wrap: balance;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.returns {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.returns:empty {
+  display: none;
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.actions > * {
+  padding-inline: var(--space-3);
+  white-space: nowrap;
 }
 
 /* Where height is scarce, the first sentence has to do. */
@@ -100,60 +83,43 @@
   }
 }
 
-.actions {
+/* Over a photo the second way in is an outline, so cherry is the only thing that is filled. */
+.actions > :nth-child(2) {
+  border-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  background: rgb(19 16 16 / 0.35);
+}
+
+.studio {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
+  gap: var(--space-5);
+  padding: var(--space-7) max(var(--space-4), env(safe-area-inset-right)) var(--space-7)
+    max(var(--space-4), env(safe-area-inset-left));
+  background: var(--paper);
 }
 
-.actions > :first-child {
-  grid-column: 1 / -1;
-}
-
-.actions > * {
-  padding-inline: var(--space-2);
-}
-
-.papers {
-  display: grid;
-  gap: var(--space-4);
-  padding-block: var(--space-7);
-  background: linear-gradient(rgb(40 0 10 / 0.15), rgb(40 0 10 / 0.6)), var(--velvet);
-}
-
-.papers h2 {
+.studio h2 {
   width: 100%;
-  max-width: 76rem;
+  max-width: 80rem;
   margin-inline: auto;
-  padding-inline: var(--space-5);
-  font-size: clamp(2.5rem, 11vw, 4.5rem);
-  font-style: italic;
+  padding-inline: var(--space-1);
+  font-size: clamp(2.5rem, 11vw, 4.75rem);
   line-height: 0.95;
+  letter-spacing: -0.025em;
 }
 
 /* About as tall as the studio, so little below it moves when it arrives. */
-.studio {
+.bench {
   min-width: 0;
-  min-height: 52rem;
-  padding-inline: var(--space-4);
-}
-
-@media (min-width: 56rem) {
-  .studio {
-    min-height: 38rem;
-    padding-inline: var(--space-7);
-  }
+  min-height: 50rem;
 }
 
 .footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-6) max(var(--space-5), env(safe-area-inset-right))
-    max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left));
-  background: var(--panel);
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) max(var(--space-5), env(safe-area-inset-right)) var(--space-6)
+    max(var(--space-5), env(safe-area-inset-left));
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-soft);
   font-size: var(--text-sm);
 }
 
@@ -162,46 +128,80 @@
   gap: var(--space-5);
 }
 
-.footerMark {
-  font-size: clamp(2.5rem, 10vw, 4rem);
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
 }
 
-/* Tablets, desktops, and phones on their side: words on one side of the booth, the window on the other. */
+/* From a tablet up, the words stand in the quiet corner of the photograph itself. */
 @media (min-width: 44rem) {
-  .bar {
-    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
+  .home {
+    --tabs: 0px;
   }
 
-  .main {
+  .opening {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    align-items: center;
-    gap: clamp(var(--space-5), 4vw, var(--space-8));
-    padding: 0 clamp(var(--space-6), 5vw, 6rem) clamp(var(--space-4), 5svh, var(--space-7))
-      clamp(var(--space-5), 4vw, var(--space-8));
+    min-height: 100svh;
+    align-items: end;
   }
 
-  .front {
-    grid-area: 1 / 2;
+  .rooms,
+  .offer {
+    grid-area: 1 / 1;
+  }
+
+  .rooms {
     height: 100%;
-    padding: 0;
+  }
+
+  .rooms::after {
+    height: 75%;
+    background: linear-gradient(transparent, rgb(13 10 10 / 0.88));
   }
 
   .offer {
-    grid-area: 1 / 1;
-    gap: clamp(var(--space-4), 4svh, var(--space-6));
+    z-index: 2;
+    gap: var(--space-4);
+    width: 100%;
     margin: 0;
-    padding: 0;
+    padding: 0 clamp(var(--space-5), 4vw, var(--space-8)) clamp(var(--space-6), 7svh, 5rem);
+    pointer-events: none;
+  }
+
+  .offer > * {
+    max-width: min(36rem, 42vw);
+    pointer-events: auto;
   }
 
   .brandLine {
-    font-size: clamp(3rem, min(8.5vw, 19svh), 9rem);
+    font-size: clamp(4.5rem, min(7.6vw, 14svh), 8.5rem);
+  }
+
+  .promise {
+    color: var(--ink);
+  }
+
+  .actions {
+    width: 22rem;
+  }
+
+  .studio {
+    gap: var(--space-6);
+    padding-block: 7rem;
+    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
   }
 }
 
-/* A phone on its side has width to spare and no height. */
-@media (min-width: 44rem) and (max-height: 30rem) {
-  .opening {
-    min-height: 100svh;
+@media (min-width: 56rem) {
+  .bench {
+    min-height: 38rem;
   }
 }

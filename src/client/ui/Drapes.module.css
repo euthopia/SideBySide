@@ -1,0 +1,33 @@
+/* Squeezed rather than slid, so the folds bunch up the way cloth does. */
+.cloth {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background: linear-gradient(rgb(40 0 10 / 0), rgb(40 0 10 / 0.45)), var(--velvet);
+  box-shadow: 0 0 24px rgb(40 0 10 / 0.7);
+  pointer-events: none;
+  transform: scaleX(0.24);
+  animation-duration: 1200ms;
+  animation-delay: 120ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
+  animation-fill-mode: backwards;
+  animation-name: draw-back;
+}
+
+.left {
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.right {
+  right: 0;
+  transform-origin: 100% 0;
+}
+
+@keyframes draw-back {
+  from {
+    transform: scaleX(1);
+  }
+}

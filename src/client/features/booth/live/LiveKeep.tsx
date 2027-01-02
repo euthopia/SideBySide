@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useState } from "react";
 import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
 import { useIsOn } from "../../../switches/index.ts";
-import { Button, ButtonLink, Dialog, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
+import { Button, ButtonLink, Dialog, InlineNotice } from "../../../ui/index.ts";
 import { SendStyle } from "../../studio/SendStyle.tsx";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../hooks/useKeepsake.ts";
@@ -12,7 +12,7 @@ import { useReveal } from "../hooks/useReveal.ts";
 import type { StripPrints } from "../hooks/useStripPrints.ts";
 import { SoundToggle } from "../stages/BoothTools.tsx";
 import { GifKeepsake } from "../stages/GifKeepsake.tsx";
-import { KeepStage } from "../stages/KeepStage.tsx";
+import { Extras, KeepStage, Ready } from "../stages/KeepStage.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
 import { RevealKeepsake } from "../stages/RevealKeepsake.tsx";
 import { RevealPrint } from "../stages/RevealPrint.tsx";
@@ -95,7 +95,7 @@ export function LiveKeep({
     >
       {!reveal.printing && (
         <>
-          <ScreenTitle title="Your strip is ready" className={styles.title} />
+          <Ready />
           {ending && (
             <InlineNotice tone="info">
               {ending === "partner-left" ? `${name} has left, and the` : "The"} booth is closed.
@@ -106,18 +106,18 @@ export function LiveKeep({
           {sharing("strip", keepsake.files)}
           {keepsake.attempt && <AnalyticsConsent />}
           {unansweredQuestion("reveal")}
-          <RevealKeepsake
-            prints={prints}
-            onSave={(files) => void keepsake.save(files)}
-            sharing={(files) => sharing("reveal", files)}
-          />
           {unansweredQuestion("gif")}
-          <GifKeepsake
-            prints={prints}
-            onSave={(files) => void keepsake.save(files)}
-            sharing={(files) => sharing("gif", files)}
-          />
-          <div className={styles.afterwards}>
+          <Extras>
+            <RevealKeepsake
+              prints={prints}
+              onSave={(files) => void keepsake.save(files)}
+              sharing={(files) => sharing("reveal", files)}
+            />
+            <GifKeepsake
+              prints={prints}
+              onSave={(files) => void keepsake.save(files)}
+              sharing={(files) => sharing("gif", files)}
+            />
             {!ending && (
               <EditAgain
                 partnerName={name}
@@ -125,11 +125,11 @@ export function LiveKeep({
                 onConfirm={() => session.send({ type: "edit-again" })}
               />
             )}
-            <Button variant="quiet" onClick={onMakeAnother}>
+            <Button variant="secondary" onClick={onMakeAnother}>
               Make another
             </Button>
-            <SendStyle style={room.look} variant="quiet" />
-          </div>
+            <SendStyle style={room.look} />
+          </Extras>
           {canDoDays && (
             <div className={styles.everyDay}>
               <p>Want to see {name} every day? Take half a photo each, whenever you’re free.</p>
@@ -161,8 +161,8 @@ interface EditAgainProps {
 function EditAgain({ partnerName: name, disabled, onConfirm }: EditAgainProps) {
   const [asking, setAsking] = useState(false);
   return (
-    <>
-      <Button variant="quiet" disabled={disabled} onClick={() => setAsking(true)}>
+    <div>
+      <Button variant="secondary" disabled={disabled} onClick={() => setAsking(true)}>
         Edit again
       </Button>
       <Dialog
@@ -183,6 +183,6 @@ function EditAgain({ partnerName: name, disabled, onConfirm }: EditAgainProps) {
           sharing again.
         </p>
       </Dialog>
-    </>
+    </div>
   );
 }

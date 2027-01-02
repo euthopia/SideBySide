@@ -2,7 +2,7 @@
   display: grid;
   gap: var(--space-4);
   padding-block: var(--space-5);
-  border-block: 2px dotted var(--cherry);
+  border-block: 2px dotted var(--accent);
 }
 
 .offer h2 {

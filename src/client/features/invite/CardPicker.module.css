@@ -1,5 +1,5 @@
 .picker {
-  --ticket-width: clamp(6.75rem, 23svh, 15rem);
+  --ticket-width: min(14rem, 46cqi, 24svh);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -10,12 +10,13 @@
   border: 0;
 }
 
-/* Runs to the edges of the screen, so the next ticket shows that there is more. */
+/* Runs under the curtains at both edges, so the next ticket shows that there is more. */
 .row {
   position: relative;
   display: flex;
   gap: var(--space-5);
-  margin-inline: calc(50% - 50vw);
+  width: calc(100cqi + 2 * var(--stage-edge));
+  margin-inline: calc(50% - 50cqi - var(--stage-edge));
   padding-block: var(--space-1) var(--space-3);
   overflow-x: auto;
   scroll-behavior: smooth;
@@ -38,7 +39,7 @@
 }
 
 .option:has(:focus-visible) {
-  outline: 2px solid var(--cherry);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -51,12 +52,8 @@
 }
 
 /* Beside the form, the row fills its panel and the ticket grows with the height there is. */
-@media (min-width: 44rem) {
+@media (min-width: 62rem), (orientation: landscape) and (min-width: 44rem) {
   .picker {
-    --ticket-width: min(20rem, 30vw, (100dvh - 14rem) / 1.38);
-  }
-
-  .row {
-    margin-inline: calc(var(--space-5) * -1);
+    --ticket-width: min(21rem, 52cqi, (100dvh - 17rem) / 1.38);
   }
 }

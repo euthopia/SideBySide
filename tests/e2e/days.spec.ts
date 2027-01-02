@@ -100,6 +100,7 @@ test("either person can end it for both, and a reminder goes to the calendar", a
   const mina = await openPhone(browser);
   const link = await startDays(mina.page, "Mina");
 
+  await mina.page.getByRole("button", { name: "Settings" }).click();
   await mina.page.getByRole("button", { name: "Remind me every day" }).click();
   const [reminder] = await Promise.all([
     mina.page.waitForEvent("download"),

@@ -1,0 +1,24 @@
+.loading {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  min-height: 100dvh;
+  padding-bottom: 6vh;
+  background: var(--paper);
+}
+
+.title {
+  font-size: var(--text-lg);
+  animation: arrive 500ms 400ms both;
+}
+
+.title:focus {
+  outline: none;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

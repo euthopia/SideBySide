@@ -1,13 +1,20 @@
 .ticket {
-  --ticket-width: clamp(6.5rem, 20svh, 13rem);
+  --ticket-width: min(13rem, 46cqi, 21svh);
 
-  justify-self: center;
-  margin-inline: auto;
   transform: rotate(-2deg);
+  animation: dealt 720ms 480ms var(--ease) backwards;
 }
 
-@media (min-width: 44rem) {
+@media (min-width: 62rem), (orientation: landscape) and (min-width: 44rem) {
   .ticket {
-    --ticket-width: min(22rem, 32vw, (100dvh - 9rem) / 1.38);
+    --ticket-width: min(23rem, 58cqi, (100dvh - 11rem) / 1.38);
+  }
+}
+
+/* Put down on the table in front of you. */
+@keyframes dealt {
+  from {
+    opacity: 0;
+    transform: translateY(3rem) rotate(7deg);
   }
 }
