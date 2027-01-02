@@ -30,6 +30,20 @@ describe("the wardrobe", () => {
     expect(wardrobe.get().wearing).toEqual({ pip: "campus", fig: "studio" });
   });
 
+  it("brings another browser’s looks back without losing any from here", async () => {
+    const wardrobe = await open();
+    wardrobe.countPicture("room-1");
+    wardrobe.wear("pip", "campus");
+    wardrobe.bringBack({ pictures: 3, earned: ["magic"], wearing: { pip: "magic", fig: "magic" } });
+    expect(wardrobe.get()).toMatchObject({
+      pictures: 3,
+      wearing: { pip: "campus", fig: "studio" },
+    });
+    expect(new Set(wardrobe.get().earned)).toEqual(
+      new Set(["studio", "campus", "berry", "sailor", "magic"]),
+    );
+  });
+
   it("never takes a look back after a reload", async () => {
     localStorage.setItem(
       "side-by-side.wardrobe",

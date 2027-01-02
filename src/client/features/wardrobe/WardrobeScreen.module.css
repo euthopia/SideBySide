@@ -199,3 +199,9 @@
     padding-top: var(--space-5);
   }
 }
+
+.backup {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}

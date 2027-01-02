@@ -3,7 +3,14 @@ import type { CoverContent, StripContent, StripRenderer } from "../../../booth/c
 import { createStripRenderer } from "../../../strip/index.ts";
 import { type Rendered, useRendered } from "./useRendered.ts";
 
-type Extra = "sheet" | "square" | "cover" | "gif" | "reveal";
+type Extra = "sheet" | "square" | "cover" | "postcard" | "gif" | "reveal";
+
+/** What some prints need besides the strip. Keep each the same object until it changes. */
+interface PrintChoices {
+  readonly cover?: CoverChoice;
+  /** Of the places on a postcard. */
+  readonly names?: readonly string[];
+}
 
 /** What somebody decides about the front of their magazine. */
 export type CoverChoice = Pick<CoverContent, "title" | "front" | "words">;
@@ -13,6 +20,7 @@ export interface StripPrints {
   readonly sheet: Rendered;
   readonly square: Rendered;
   readonly cover: Rendered;
+  readonly postcard: Rendered;
   readonly gif: Rendered;
   readonly reveal: Rendered;
   /** Everything but the strip takes a moment, so it is made only once somebody asks. */
@@ -22,13 +30,14 @@ export interface StripPrints {
 /** Draws the strip, and the other ways to keep it, for the content on screen. Null draws nothing. */
 export function useStripPrints(
   latest: StripContent | null,
-  cover: CoverChoice | null = null,
+  { cover, names }: PrintChoices = {},
 ): StripPrints {
   const [renderer] = useState<StripRenderer>(createStripRenderer);
   const [requested, setRequested] = useState<Readonly<Record<Extra, boolean>>>({
     sheet: false,
     square: false,
     cover: false,
+    postcard: false,
     gif: false,
     reveal: false,
   });
@@ -56,6 +65,15 @@ export function useStripPrints(
       [renderer, content, cover, requested.cover],
     ),
   );
+  const postcard = useRendered(
+    useMemo(
+      () =>
+        content && names && requested.postcard
+          ? () => renderer.postcard({ ...content, names })
+          : null,
+      [renderer, content, names, requested.postcard],
+    ),
+  );
   const gif = useRendered(
     useMemo(
       () => (content && requested.gif ? () => renderer.gif(content) : null),
@@ -72,7 +90,7 @@ export function useStripPrints(
     (extra: Extra) => setRequested((current) => ({ ...current, [extra]: true })),
     [],
   );
-  return { strip, sheet, square, cover: front, gif, reveal, request };
+  return { strip, sheet, square, cover: front, postcard, gif, reveal, request };
 }
 
 /** Room updates arrive for many reasons. Only a real change to the strip should draw it again. */

@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PlacesBar } from "../../app/PlacesBar.tsx";
 import {
   type Character,
@@ -8,11 +8,13 @@ import {
   LOOKS,
   type LookId,
   type LookStyle,
+  linkToWardrobe,
   Mascot,
   useWardrobe,
   wardrobe,
+  wardrobeFrom,
 } from "../../mascots/index.ts";
-import { Button, ScreenTitle } from "../../ui/index.ts";
+import { Button, CopyButton, ScreenTitle } from "../../ui/index.ts";
 import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
 import { Wallpapers } from "./Wallpapers.tsx";
 import styles from "./WardrobeScreen.module.css";
@@ -27,6 +29,7 @@ export default function WardrobeScreen() {
   const [who, setWho] = useState<Character>("pip");
   const [filter, setFilter] = useState<LookStyle | "All">("All");
   const [showingWallpapers, setShowingWallpapers] = useState(false);
+  const broughtBack = useBroughtBack();
   const shown = LOOK_IDS.filter((id) => filter === "All" || LOOKS[id].style === filter);
   const next = LOOK_IDS.find((id) => !earned.includes(id));
 
@@ -58,6 +61,7 @@ export default function WardrobeScreen() {
           <div>
             <ScreenTitle title="The wardrobe" className={styles.title} />
             <p className={styles.soft}>{progressText(pictures, next)}</p>
+            {broughtBack && <p role="status">Welcome back. Everything you’d earned is here.</p>}
           </div>
           <ChoiceRow
             legend="Kind of look"
@@ -78,9 +82,16 @@ export default function WardrobeScreen() {
               </li>
             ))}
           </ul>
-          <p className={styles.soft}>
-            Kept in this browser. Clearing its data starts the wardrobe again.
-          </p>
+          <div className={styles.backup}>
+            <p className={styles.soft}>
+              Kept in this browser, and lost if you clear its data. Save this link somewhere safe,
+              and it brings everything back, here or on another phone.
+            </p>
+            <CopyButton
+              text={linkToWardrobe({ pictures, earned, wearing })}
+              label="Copy my wardrobe link"
+            />
+          </div>
         </div>
       </main>
       <Wallpapers
@@ -90,6 +101,17 @@ export default function WardrobeScreen() {
       />
     </div>
   );
+}
+
+/** Opens a wardrobe link, once, and takes it out of the address. */
+function useBroughtBack(): boolean {
+  const [packed] = useState(() => wardrobeFrom(window.location.hash));
+  useEffect(() => {
+    if (!packed) return;
+    wardrobe.bringBack(packed);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, [packed]);
+  return packed !== null;
 }
 
 function progressText(pictures: number, next: LookId | undefined): string {

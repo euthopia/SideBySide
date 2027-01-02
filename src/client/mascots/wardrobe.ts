@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { deviceStorage } from "../api/device-storage.ts";
 import { Store } from "../booth/observable.ts";
 import { earnedBy, isLook, type LookId } from "./looks.ts";
+import type { PackedWardrobe } from "./wardrobe-link.ts";
 
 /** Pip is the rabbit and Fig is the bear. They turn up to wait and to celebrate, never in a photo unasked. */
 export type Character = "pip" | "fig";
@@ -66,6 +67,26 @@ export const wardrobe = {
     change((now) =>
       now.earned.includes(id) ? { ...now, wearing: { ...now.wearing, [who]: id } } : now,
     );
+  },
+
+  /** Adds what somebody had in another browser. It can only ever add, so nothing here is lost. */
+  bringBack({ pictures, earned, wearing }: PackedWardrobe): void {
+    change((now) => {
+      const most = Math.max(now.pictures, pictures);
+      const all = [...new Set([...now.earned, ...earned, ...earnedBy(most)])];
+      const isFresh = now.pictures === 0;
+      return {
+        ...now,
+        pictures: most,
+        earned: all,
+        wearing: isFresh
+          ? {
+              pip: all.includes(wearing.pip) ? wearing.pip : "studio",
+              fig: all.includes(wearing.fig) ? wearing.fig : "studio",
+            }
+          : now.wearing,
+      };
+    });
   },
 
   /** Counts a finished picture once, and says which looks it earned. */

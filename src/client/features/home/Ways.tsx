@@ -45,6 +45,12 @@ export function Ways() {
           what="Four sides of you: sweet, cool, chaotic and off guard. Then put one on a cover."
           picture={<img src={artPicture("halo")} alt="" loading="lazy" />}
         />
+        <Way
+          to="/trip"
+          when="On a trip"
+          what="One pose in four places. You stay still and the world changes behind you."
+          picture={<img src={artPicture("camera")} alt="" loading="lazy" />}
+        />
       </ul>
     </section>
   );

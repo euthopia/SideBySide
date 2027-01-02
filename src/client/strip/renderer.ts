@@ -31,6 +31,10 @@ export function createStripRenderer(): StripRenderer {
       const { printCover } = await import("./cover.ts");
       return toJpeg(await printCover(content));
     },
+    async postcard(content) {
+      const { printPostcard } = await import("./postcard.ts");
+      return toJpeg(await printPostcard(content));
+    },
     async month(content) {
       return toJpeg(await printMonth(content));
     },

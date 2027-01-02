@@ -10,6 +10,8 @@ interface FormatsOptions {
   readonly film?: boolean;
   /** The front of a magazine is about one person. */
   readonly cover?: boolean;
+  /** One pose in several places. */
+  readonly postcard?: boolean;
 }
 
 /** The ways this browser can keep this print. */
@@ -17,6 +19,7 @@ export function useFormats({
   shapes = true,
   film = false,
   cover = false,
+  postcard = false,
 }: FormatsOptions): readonly PrintFormat[] {
   const hasGif = useIsOn("gif");
   const hasFilm = useIsOn("reveal");
@@ -24,6 +27,7 @@ export function useFormats({
   return [
     "strip",
     ...(shapes ? (["sheet", "square"] as const) : []),
+    ...(postcard ? (["postcard"] as const) : []),
     ...(cover ? (["cover"] as const) : []),
     ...(hasGif ? (["gif"] as const) : []),
     ...(film && hasFilm && canFilm ? (["reveal"] as const) : []),

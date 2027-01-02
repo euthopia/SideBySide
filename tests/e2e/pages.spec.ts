@@ -14,6 +14,7 @@ const PAGES = [
   "/continue",
   "/studio",
   "/sample",
+  "/trip",
   "/wardrobe",
   "/style/milk-tea/ivory-classic",
   "/nowhere",
@@ -111,6 +112,7 @@ const MAIN_ACTIONS = {
   "/code": "Find the booth",
   "/solo": "I’m ready",
   "/heart": "Take my half",
+  "/trip": "Take the first photo",
   "/days": "Start Day by Day",
 } as const;
 /** The smallest phone we support, a common iPhone with Safari's bars showing, and a phone on its side. */

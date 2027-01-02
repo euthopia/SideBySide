@@ -10,18 +10,26 @@ interface TimedShotOptions {
   readonly countdown: CountdownSeconds;
   /** In pixels. */
   readonly height: number;
+  /** Width over height. A half unless it says otherwise. */
+  readonly aspect?: number;
   readonly onTaken: (photo: Blob) => void;
 }
 
 /** One photo on a timer, for a picture that nobody else has to be ready for. */
-export function useTimedShot({ camera, countdown, height, onTaken }: TimedShotOptions) {
+export function useTimedShot({
+  camera,
+  countdown,
+  height,
+  aspect = HALF_ASPECT,
+  onTaken,
+}: TimedShotOptions) {
   const [shotAt, setShotAt] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
 
   const expose = useEffectEvent(async (lateness: number) => {
     try {
       if (!camera || lateness > ASLEEP_MS) throw new Error("The shutter was missed");
-      onTaken(await camera.capture({ aspect: HALF_ASPECT, height }));
+      onTaken(await camera.capture({ aspect, height }));
     } catch {
       setFailed(true);
       setShotAt(null);

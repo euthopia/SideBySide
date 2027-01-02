@@ -49,7 +49,7 @@ export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
     () => ({ ...FIRST_COVER, ...chosen, words: coverWords(mood, shots) }),
     [chosen, mood, shots],
   );
-  const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null, cover);
+  const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null, { cover });
 
   useEffect(() => {
     // Nobody is posing for a page they have left.

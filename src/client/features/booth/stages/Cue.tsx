@@ -8,15 +8,17 @@ interface CueProps {
   readonly slot: number;
   /** How many photos there are in all. */
   readonly of?: number;
-  readonly promptId: string | undefined;
+  readonly promptId?: string | undefined;
+  /** What to do, where there is no prompt for it. */
+  readonly words?: string;
   /** Null while lining up. */
   readonly count: ShotCount | null;
   readonly voice: boolean;
 }
 
 /** The pose, then the count, in one place. It sits by the lens so nobody looks away to read it. */
-export function Cue({ slot, of = SHOTS_PER_STRIP, promptId, count, voice }: CueProps) {
-  const pose = promptId === undefined ? "" : promptText(promptId);
+export function Cue({ slot, of = SHOTS_PER_STRIP, promptId, words = "", count, voice }: CueProps) {
+  const pose = promptId === undefined ? words : promptText(promptId);
   const line = count && spoken(count, { slot, of, pose });
   useSpokenCue(voice, line);
   return (

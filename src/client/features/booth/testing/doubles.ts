@@ -15,6 +15,7 @@ export const aStripRenderer = (): StripRenderer => ({
   card: () => Promise.resolve(new Blob(["card"], { type: "image/jpeg" })),
   sheet: () => Promise.resolve(new Blob(["sheet"], { type: "image/jpeg" })),
   cover: () => Promise.resolve(new Blob(["cover"], { type: "image/jpeg" })),
+  postcard: () => Promise.resolve(new Blob(["postcard"], { type: "image/jpeg" })),
   square: () => Promise.resolve(new Blob(["square"], { type: "image/jpeg" })),
   month: () => Promise.resolve(new Blob(["month"], { type: "image/jpeg" })),
   gif: () => Promise.resolve(new Blob(["gif"], { type: "image/gif" })),

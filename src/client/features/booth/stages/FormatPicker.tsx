@@ -1,4 +1,12 @@
-import { BookOpen, Columns2, Film, Grid2x2, Images, RectangleVertical } from "lucide-react";
+import {
+  BookOpen,
+  Columns2,
+  Film,
+  Grid2x2,
+  Images,
+  Mailbox,
+  RectangleVertical,
+} from "lucide-react";
 import { type ReactNode, useId } from "react";
 import type { PrintFormat } from "../hooks/useKeepsake.ts";
 import styles from "./FormatPicker.module.css";
@@ -11,6 +19,7 @@ const FORMATS: Readonly<Record<PrintFormat, { readonly icon: ReactNode; readonly
     sheet: { icon: <Columns2 {...ICON} />, label: "2 strips" },
     square: { icon: <Grid2x2 {...ICON} />, label: "Square" },
     cover: { icon: <BookOpen {...ICON} />, label: "Cover" },
+    postcard: { icon: <Mailbox {...ICON} />, label: "Postcard" },
     gif: { icon: <Images {...ICON} />, label: "GIF" },
     reveal: { icon: <Film {...ICON} />, label: "Video" },
   };

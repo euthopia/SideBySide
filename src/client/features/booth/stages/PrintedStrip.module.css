@@ -13,6 +13,7 @@
 .square,
 .gif,
 .cover,
+.postcard,
 .reveal {
   height: auto;
   box-shadow: var(--shadow-print);
@@ -36,6 +37,12 @@
 
 .cover {
   width: min(100%, calc(var(--print-height) * 3 / 4));
+}
+
+.postcard {
+  width: auto;
+  max-width: 100%;
+  max-height: var(--print-height);
 }
 
 .reveal {

@@ -10,6 +10,7 @@ export const COLOURS = {
   oatmeal: "#ead9c4",
 
   ivory: "#faf3e6",
+  airmail: "#7fb2de",
   midnight: "#171312",
   midnightSoft: "#a89a8f",
   edgePrint: "#e0a458",

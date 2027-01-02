@@ -183,6 +183,12 @@ export interface CoverContent extends StripContent {
   readonly words: readonly string[];
 }
 
+/** One pose in several places. */
+export interface PostcardContent extends StripContent {
+  /** What each place is called, in the order of the photos. Empty where nobody said. */
+  readonly names: readonly string[];
+}
+
 export interface StripRenderer {
   /** 1080 x 3240 JPEG for four photos. Six are printed two by three, and are shorter. */
   strip(content: StripContent): Promise<Blob>;
@@ -194,6 +200,8 @@ export interface StripRenderer {
   square(content: StripContent): Promise<Blob>;
   /** One photo as the front of a magazine, with the others along the bottom. 1080 x 1440. */
   cover(content: CoverContent): Promise<Blob>;
+  /** Up to four photos down an airmail card, 1080 pixels wide. */
+  postcard(content: PostcardContent): Promise<Blob>;
   /** Up to 31 pictures on one sheet, 1080 pixels wide. */
   month(content: MonthContent): Promise<Blob>;
   /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */

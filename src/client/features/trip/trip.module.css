@@ -1,0 +1,77 @@
+.flipbook,
+.empty {
+  position: relative;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  border: 0.625rem solid #fffdf8;
+  border-bottom-width: 1.75rem;
+  background: #fffdf8;
+  box-shadow: var(--shadow-print);
+  transform: rotate(-1.5deg);
+}
+
+/* Every page lies on the last, and only one of them can be seen. */
+.flipbook {
+  display: grid;
+}
+
+.flipbook > div {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.flipbook > [data-shown] {
+  visibility: visible;
+}
+
+.empty {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--cherry);
+}
+
+.outline {
+  justify-self: center;
+  height: 100%;
+}
+
+.stops {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stops li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.thumb {
+  align-self: center;
+}
+
+.soft,
+.note {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.note {
+  text-align: center;
+}
+
+/* Faint enough to see the camera through it, strong enough to stand in. */
+.ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  pointer-events: none;
+}

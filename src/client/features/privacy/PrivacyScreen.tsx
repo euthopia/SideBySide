@@ -36,6 +36,13 @@ export default function PrivacyScreen() {
         </p>
       </Topic>
 
+      <Topic title="If you take one pose in several places">
+        <p>
+          The photos and the names you give the places stay in this browser until you remove them or
+          start another trip. They are never uploaded, and we don’t ask for your location.
+        </p>
+      </Topic>
+
       <Topic title="If you finish a heart in turns">
         <p>
           Your half is locked on your phone before it is sent. The key is inside the link, in a part

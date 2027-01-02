@@ -2,6 +2,15 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.27.0 (2027-01-02)
+
+### Added
+
+- Same pose, new place. Take one pose in up to four places, over as many days as you like. Your first photo lies faintly over the camera, so you can stand in the same spot.
+- It prints at any point: as a strip, as a GIF where only the place changes, or as an airmail postcard with your names for the places.
+- The photos and names stay in this browser, and are never uploaded.
+- A wardrobe link. Save it somewhere safe, and it brings Pip and Fig’s looks back in any browser.
+
 ## 0.26.0 (2027-01-02)
 
 ### Added

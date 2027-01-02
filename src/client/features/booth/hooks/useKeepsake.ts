@@ -5,7 +5,7 @@ import type { Rendered } from "./useRendered.ts";
 import type { StripPrints } from "./useStripPrints.ts";
 
 /** How someone takes the strip home. */
-export type PrintFormat = "strip" | "sheet" | "square" | "cover" | "gif" | "reveal";
+export type PrintFormat = "strip" | "sheet" | "square" | "cover" | "postcard" | "gif" | "reveal";
 
 /** What a yes to sharing covers. All the still prints count as the strip. */
 const mediumOf = (format: PrintFormat): ShareMedium =>
@@ -58,6 +58,7 @@ const FILES: Readonly<Record<PrintFormat, { readonly name: string; readonly type
   sheet: { name: "side-by-side-two-copies.jpg", type: "image/jpeg" },
   square: { name: "side-by-side-square.jpg", type: "image/jpeg" },
   cover: { name: "side-by-side-cover.jpg", type: "image/jpeg" },
+  postcard: { name: "side-by-side-postcard.jpg", type: "image/jpeg" },
   gif: { name: "side-by-side.gif", type: "image/gif" },
   reveal: { name: "side-by-side.mp4", type: "video/mp4" },
 };

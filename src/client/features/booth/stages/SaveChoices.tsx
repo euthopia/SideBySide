@@ -11,6 +11,7 @@ const WORDS: Readonly<Record<PrintFormat, { readonly save: string; readonly maki
   sheet: { save: "Save two strips", making: "Making two strips" },
   square: { save: "Save square", making: "Making the square" },
   cover: { save: "Save cover", making: "Making the cover" },
+  postcard: { save: "Save postcard", making: "Making the postcard" },
   gif: { save: "Save GIF", making: "Making the GIF" },
   reveal: { save: "Save video", making: "Making the video" },
 };
