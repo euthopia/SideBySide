@@ -7,10 +7,11 @@ import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { OfflineNotice } from "./OfflineNotice.tsx";
 import { smoothNavigation } from "./smooth-navigation.ts";
 
+const loadInvite = () => import("../features/invite/InviteScreen.tsx");
 const loadBooth = () => import("./BoothRoute.tsx");
 const loadSoloBooth = () => import("../features/solo/index.ts");
 
-const InviteScreen = lazy(() => import("../features/invite/InviteScreen.tsx"));
+const InviteScreen = lazy(loadInvite);
 const JoinScreen = lazy(() => import("../features/join/JoinScreen.tsx"));
 const CodeScreen = lazy(() => import("../features/join/CodeScreen.tsx"));
 const PrivacyScreen = lazy(() => import("../features/privacy/PrivacyScreen.tsx"));
@@ -90,15 +91,24 @@ function useTopOfPageOnNavigation() {
   }, [path]);
 }
 
-/** Fetches the booths once the first screen has settled, so the next tap opens one at once. */
+/** Fetches what the first screen leads to once that has loaded, the likeliest first. */
 function useBoothReadyInAdvance() {
   useEffect(() => {
     const connection: { saveData?: boolean } | undefined = Reflect.get(navigator, "connection");
     if (connection?.saveData) return;
-    const timer = setTimeout(() => {
-      // A failure here costs nothing: opening a booth asks again and reports any problem.
-      void Promise.allSettled([loadBooth(), loadSoloBooth()]);
-    }, 4_000);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // A failure here costs nothing: opening a page asks again and reports any problem.
+    const fetchAhead = () =>
+      void loadInvite()
+        .catch(() => undefined)
+        .then(() => {
+          timer = setTimeout(() => void Promise.allSettled([loadBooth(), loadSoloBooth()]), 1_500);
+        });
+    if (document.readyState === "complete") fetchAhead();
+    else window.addEventListener("load", fetchAhead, { once: true });
+    return () => {
+      window.removeEventListener("load", fetchAhead);
+      clearTimeout(timer);
+    };
   }, []);
 }

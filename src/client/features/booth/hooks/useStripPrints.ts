@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { CoverContent, StripContent, StripRenderer } from "../../../booth/contracts.ts";
+import { hasSamePhotos } from "../../../booth/strip-rows.ts";
 import { createStripRenderer } from "../../../strip/index.ts";
 import { type Rendered, useRendered } from "./useRendered.ts";
 
@@ -119,9 +120,6 @@ function isSameStrip(a: StripContent | null, b: StripContent | null): boolean {
     a.firstStrip === b.firstStrip &&
     a.places.join() === b.places.join() &&
     a.rows.length === b.rows.length &&
-    blobsOf(a).every((blob, index) => blob === blobsOf(b)[index])
+    hasSamePhotos(a.rows, b.rows)
   );
 }
-
-const blobsOf = (content: StripContent): Blob[] =>
-  content.rows.flatMap((row) => (row.kind === "split" ? [row.left, row.right] : [row.photo]));

@@ -1,7 +1,10 @@
 import type { StripContent, StripRenderer } from "../booth/contracts.ts";
 import { release, toFinalJpeg } from "./canvas.ts";
+import { draftSize, keepLast, type Size } from "./drafts.ts";
 import { layoutOn, squareOn } from "./frames/index.ts";
 import type { PrintLayout } from "./geometry.ts";
+import type { Still } from "./gif.ts";
+import { encodeGifAside } from "./gif-aside.ts";
 import { loadLettering } from "./lettering.ts";
 import { printMonth } from "./month.ts";
 import { developRow } from "./photos.ts";
@@ -18,9 +21,13 @@ interface RendererOptions {
 }
 
 export function createStripRenderer({ isDraft = false }: RendererOptions = {}): StripRenderer {
-  const scaleOf = (layout: PrintLayout): number => (isDraft ? DRAFT_SCALE : sharpestScale(layout));
-  const print = (content: StripContent, layout = layoutFor(content)) =>
-    printRows(content, layout, scaleOf(layout));
+  const draftPhotos = keepLast(developAll, (photos) => release(...photos));
+  const print = async (content: StripContent, layout = layoutFor(content)) => {
+    const [place] = layout.photos;
+    if (!isDraft || !place) return printRows(content, layout, sharpestScale(layout));
+    await loadLettering();
+    return composePrint(content, layout, await draftPhotos(content, draftSize(place)), DRAFT_SCALE);
+  };
 
   return {
     async strip(content) {
@@ -52,8 +59,7 @@ export function createStripRenderer({ isDraft = false }: RendererOptions = {}): 
       return toFinalJpeg(await printMonth(content));
     },
     async gif(content) {
-      const [{ encodeGif }, stills] = await Promise.all([import("./gif.ts"), gifStills(content)]);
-      return encodeGif(stills);
+      return encodeGifAside(await gifStills(content));
     },
     async reveal(content) {
       const [{ filmReveal }, { PHOTO }] = await Promise.all([
@@ -85,7 +91,7 @@ async function printRows(
 }
 
 /** Each still is the same card holding one photo. */
-async function gifStills(content: StripContent): Promise<ImageData[]> {
+async function gifStills(content: StripContent): Promise<Still[]> {
   const card = layoutFor({ ...content, rows: content.rows.slice(0, 1) });
   const scale = GIF_WIDTH / card.width;
   const photos = await prepare(content, card, scale);
@@ -98,9 +104,9 @@ async function gifStills(content: StripContent): Promise<ImageData[]> {
     );
     const pen = canvas.getContext("2d");
     if (!pen) throw new Error("This browser cannot read a 2D canvas");
-    const still = pen.getImageData(0, 0, canvas.width, canvas.height);
+    const { data, width, height } = pen.getImageData(0, 0, canvas.width, canvas.height);
     release(canvas);
-    return still;
+    return { data, width, height };
   });
   release(...photos);
   return stills;
@@ -117,10 +123,7 @@ async function prepare(
 }
 
 /** One after another, because each needs several times its own size in memory while it develops. */
-async function developAll(
-  content: StripContent,
-  size: { readonly width: number; readonly height: number },
-): Promise<HTMLCanvasElement[]> {
+async function developAll(content: StripContent, size: Size): Promise<HTMLCanvasElement[]> {
   const photos: HTMLCanvasElement[] = [];
   for (const [index, row] of content.rows.entries()) {
     photos.push(await developRow(row, size, index, content));

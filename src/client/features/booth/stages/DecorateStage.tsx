@@ -50,7 +50,8 @@ export function DecorateStage({
             aria-busy={strip.status === "drawing"}
           >
             {strip.url ? (
-              <img key={strip.url} data-develop src={strip.url} alt={stripAlt} />
+              // It develops once. After that a new paper is simply there, because somebody is comparing.
+              <img data-develop src={strip.url} alt={stripAlt} />
             ) : (
               <Developing />
             )}

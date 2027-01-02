@@ -2,6 +2,10 @@ import { Link2 } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { PlacesBar } from "../../app/PlacesBar.tsx";
+import camera from "../../assets/home/camera.webp";
+import cherries from "../../assets/home/cherries.webp";
+import heart from "../../assets/home/halo.webp";
+import bow from "../../assets/home/sailor-bow.webp";
 import { ButtonLink, ScreenTitle } from "../../ui/index.ts";
 import styles from "./HomeScreen.module.css";
 import { PeelSticker } from "./PeelSticker.tsx";
@@ -23,10 +27,10 @@ export default function HomeScreen() {
         <section className={styles.opening} data-theme="cherry">
           <div className={styles.print}>
             <TwoRooms />
-            <PeelSticker art="sailor-bow" className={styles.bow} />
-            <PeelSticker art="cherries" className={styles.cherries} />
-            <PeelSticker art="halo" className={styles.heart} />
-            <PeelSticker art="camera" className={styles.camera} />
+            <PeelSticker picture={bow} className={styles.bow} />
+            <PeelSticker picture={cherries} className={styles.cherries} />
+            <PeelSticker picture={heart} className={styles.heart} />
+            <PeelSticker picture={camera} className={styles.camera} />
           </div>
           <div className={styles.offer}>
             <ScreenTitle title="Two cities, one strip." className={styles.brandLine} />

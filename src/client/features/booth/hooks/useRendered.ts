@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useObjectUrl } from "./useObjectUrl.ts";
 
 export interface Rendered {
@@ -9,12 +9,16 @@ export interface Rendered {
   retry(): void;
 }
 
-/** Draws a picture whenever `draw` changes and keeps only the newest result. Null draws nothing. */
+/**
+ * Draws a picture whenever `draw` changes and keeps only the newest result. Null draws nothing. One at a
+ * time, so somebody flicking through papers waits for the last one and not for all of them.
+ */
 export function useRendered(draw: (() => Promise<Blob>) | null): Rendered {
   const [attempt, setAttempt] = useState(0);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState<Rendered["status"]>("idle");
   const url = useObjectUrl(blob);
+  const before = useRef<Promise<unknown>>(Promise.resolve());
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt draws the same thing again.
   useEffect(() => {
@@ -25,7 +29,9 @@ export function useRendered(draw: (() => Promise<Blob>) | null): Rendered {
     }
     let superseded = false;
     setStatus("drawing");
-    draw().then(
+    const drawing = before.current.then(() => (superseded ? null : draw()));
+    before.current = drawing.catch(() => undefined);
+    drawing.then(
       (finished) => {
         if (superseded) return;
         setBlob(finished);

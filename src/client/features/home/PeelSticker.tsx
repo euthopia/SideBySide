@@ -1,15 +1,14 @@
 import { type CSSProperties, type PointerEvent, useRef, useState } from "react";
-import { type PropId, propPicture } from "../../stickers/props.ts";
 import styles from "./PeelSticker.module.css";
 
 interface PeelStickerProps {
-  readonly art: PropId;
+  readonly picture: string;
   /** Where it is stuck to begin with. */
   readonly className?: string | undefined;
 }
 
 /** A sticker that can be peeled off and put down anywhere. Only for fun, so it says nothing aloud. */
-export function PeelSticker({ art, className }: PeelStickerProps) {
+export function PeelSticker({ picture, className }: PeelStickerProps) {
   const [at, setAt] = useState({ x: 0, y: 0 });
   const [held, setHeld] = useState(false);
   const from = useRef({ x: 0, y: 0 });
@@ -31,7 +30,8 @@ export function PeelSticker({ art, className }: PeelStickerProps) {
       onPointerUp={letGo}
       onPointerCancel={letGo}
     >
-      <img src={propPicture(art)} alt="" draggable={false} />
+      {/* The photos behind it come first. */}
+      <img src={picture} alt="" loading="lazy" fetchPriority="low" draggable={false} />
     </div>
   );
 }
