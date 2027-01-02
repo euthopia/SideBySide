@@ -16,6 +16,7 @@ export function aSoloSession(change: Partial<SoloSnapshot> = {}): FakeSoloSessio
     phase: "framing",
     countdown: 3,
     mood: "sweet",
+    dares: null,
     group: false,
     prompts: ["tiny-wave", "eyes-closed", "chin-on-palm", "blow-a-kiss"],
     photos: [null, null, null, null],

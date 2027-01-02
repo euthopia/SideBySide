@@ -108,3 +108,47 @@ test("guests give a host their strips, and only the host can open them", async (
     guest.getByRole("heading", { name: "This party isn’t here any more" }),
   ).toBeVisible();
 });
+
+test("guests draw dares, swap one, and the booth asks for what is left", async ({ browser }) => {
+  const { page } = await openPhone(browser);
+  await page.goto("/party");
+  await page.getByLabel("Name of the party").fill("Mia turns thirty");
+  await page.getByLabel("Your first name").fill("Mia");
+  await page.getByRole("button", { name: "Make the sign" }).click();
+  await page.getByRole("button", { name: "Copy the link" }).click();
+  const guestLink = await page.evaluate(() => navigator.clipboard.readText());
+  const { page: guest } = await openPhone(browser);
+  await guest.goto(guestLink);
+  await guest.getByRole("button", { name: "Draw dares" }).click();
+
+  await expect(guest.getByRole("heading", { name: "Draw your dares" })).toBeVisible();
+  const cards = guest.getByRole("list").getByRole("paragraph");
+  await expect(cards).toHaveText(["", "", "", ""]);
+  await guest.getByRole("radio", { name: "Two of us" }).check({ force: true });
+  await guest.getByRole("button", { name: "Turn over card 1" }).click();
+  await expect(cards.first()).not.toBeEmpty();
+  await expect(guest.getByRole("button", { name: "Swap dare 1" })).toBeFocused();
+  const before = await cards.first().textContent();
+  await guest.getByRole("button", { name: "Swap dare 1" }).click();
+  await expect(cards.first()).not.toHaveText(before ?? "");
+  await guest.getByRole("button", { name: "Turn over the rest" }).dblclick();
+  await expect(guest.getByRole("button", { name: "Open the booth" })).toBeFocused();
+  const dares = await cards.allTextContents();
+  expect(new Set([before, ...dares]).size).toBe(5);
+
+  // The phone's own Back button leads out of the cards and out of the booth, never off the party.
+  await guest.getByRole("button", { name: "Open the booth" }).click();
+  await expect(guest.getByText(dares[0] ?? "")).toBeVisible();
+  await expect(guest.getByRole("button", { name: /^Group/ })).toHaveCount(0);
+  await guest.getByRole("button", { name: "I’m ready" }).click();
+  await guest.getByRole("button", { name: "Keep this one" }).click({ timeout: 45_000 });
+  await expect(guest.getByText(dares[1] ?? "")).toBeVisible();
+  await guest.getByRole("button", { name: "Another dare" }).click();
+  await expect(guest.getByText(dares[1] ?? "")).toHaveCount(0);
+  await guest.goBack();
+  await guest.getByRole("dialog").getByRole("button", { name: /Leave/ }).click();
+  await expect(guest.getByRole("heading", { name: "Take a strip for Mia" })).toBeVisible();
+  await guest.getByRole("button", { name: "Draw dares" }).click();
+  await guest.goBack();
+  await expect(guest.getByRole("heading", { name: "Take a strip for Mia" })).toBeVisible();
+});

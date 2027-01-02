@@ -3,6 +3,7 @@
  * WebSockets, getUserMedia or canvas directly.
  */
 import type {
+  Company,
   CountdownSeconds,
   FilmId,
   FilmStrength,
@@ -92,10 +93,21 @@ export interface LiveSession extends Observable<LiveSnapshot> {
 
 export type SoloPhase = "framing" | "shooting" | "review" | "decorating" | "finished";
 
+/** The cards somebody turned over before they came into the booth. */
+export interface DrawnDares {
+  readonly company: Company;
+  /** In the order they are shot. */
+  readonly hand: readonly string[];
+  /** Everything that was on the table, so a dare somebody swapped away stays away. */
+  readonly dealt: readonly string[];
+}
+
 export interface SoloSnapshot {
   readonly phase: SoloPhase;
   readonly countdown: CountdownSeconds;
   readonly mood: SoloMood;
+  /** Given when every photo is a dare somebody drew, and not a pose from the mood. */
+  readonly dares: DrawnDares | null;
   /** Group prompts are offered only when this is on. */
   readonly group: boolean;
   readonly prompts: readonly string[];

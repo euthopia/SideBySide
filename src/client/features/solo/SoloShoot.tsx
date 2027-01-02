@@ -20,7 +20,7 @@ import { ShotRow } from "../booth/stages/ShotRow.tsx";
 import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
 import { CameraFeed, HalfMessage, ShutterFlash, WholeView } from "../booth/stages/Viewfinder.tsx";
 import styles from "./SoloShoot.module.css";
-import { sideOf, soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
+import { askedOf, isGuided, sideOf, soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
 
 interface SoloShootProps {
   readonly snapshot: SoloSnapshot;
@@ -54,10 +54,10 @@ export function SoloShoot({
   useShotFeedback(count, booth.feedback);
   const openCamera = camera.state.status === "ready" ? camera.state.camera : null;
 
-  // It follows one person, so it has nothing useful to say to a group.
-  const canCoach = !snapshot.group;
+  const hasGuide = isGuided(snapshot);
+
   const coaching = usePoseCoach({
-    active: preferences.coach && canCoach && (!count || count.kind === "pose"),
+    active: preferences.coach && hasGuide && (!count || count.kind === "pose"),
     camera: camera.state,
     promptId,
     place: "whole",
@@ -67,38 +67,14 @@ export function SoloShoot({
     <BoothLayout
       onLeave={onLeave}
       label={<ShotPosition slot={slot} of={snapshot.photos.length} side={sideOf(snapshot, slot)} />}
-      tools={
-        !shot && (
-          <BoothTools booth={booth} onSwitchCamera={camera.switchFacing}>
-            <SwitchRow
-              label="Flip the outline"
-              hint="For using the other hand."
-              checked={preferences.flipGuide}
-              onChange={(flipGuide) => booth.changePreferences({ flipGuide })}
-            />
-            {canCoach && booth.offers.coach && (
-              <SwitchRow
-                label="Coach me"
-                hint="Your camera tells you how to move. Nothing leaves this phone."
-                checked={preferences.coach}
-                onChange={(coach) => booth.changePreferences({ coach })}
-              />
-            )}
-            <MoodField
-              mood={snapshot.mood}
-              extra={{ "four-sides": "Four sides of me" }}
-              onChange={session.setMood}
-            />
-          </BoothTools>
-        )
-      }
+      tools={!shot && <SoloTools snapshot={snapshot} session={session} booth={booth} />}
       cue={
         <>
           <ScreenTitle title={shot ? "Taking photos" : "Line up"} className="visually-hidden" />
           <Cue
             slot={slot}
             of={snapshot.photos.length}
-            promptId={promptId}
+            {...askedOf(snapshot, slot)}
             count={count}
             voice={booth.preferences.voice}
           />
@@ -115,11 +91,10 @@ export function SoloShoot({
           ) : (
             <HalfMessage>Your camera is starting</HalfMessage>
           )}
-          {!isTaken && (
+          {!isTaken && hasGuide && (
             <Outline
               promptId={promptId}
               fits={fitsOutline}
-              isGroup={snapshot.group}
               isDim={count?.kind === "count"}
               preferences={preferences}
             />
@@ -157,22 +132,59 @@ export function SoloShoot({
   );
 }
 
-type SoloDockProps = Pick<SoloShootProps, "snapshot" | "session" | "booth">;
+type SoloControlsProps = Pick<SoloShootProps, "snapshot" | "session" | "booth">;
 
-function SoloDock({ snapshot, session, booth }: SoloDockProps) {
+/** Settings for how the booth helps with a pose. Dares come without that help, and out of no mood. */
+function SoloTools({ snapshot, session, booth }: SoloControlsProps) {
+  const { preferences, changePreferences } = booth;
+  return (
+    <BoothTools booth={booth} onSwitchCamera={booth.camera.switchFacing}>
+      {!snapshot.dares && (
+        <SwitchRow
+          label="Flip the outline"
+          hint="For using the other hand."
+          checked={preferences.flipGuide}
+          onChange={(flipGuide) => changePreferences({ flipGuide })}
+        />
+      )}
+      {isGuided(snapshot) && booth.offers.coach && (
+        <SwitchRow
+          label="Coach me"
+          hint="Your camera tells you how to move. Nothing leaves this phone."
+          checked={preferences.coach}
+          onChange={(coach) => changePreferences({ coach })}
+        />
+      )}
+      {!snapshot.dares && (
+        <MoodField
+          mood={snapshot.mood}
+          extra={{ "four-sides": "Four sides of me" }}
+          onChange={session.setMood}
+        />
+      )}
+    </BoothTools>
+  );
+}
+
+function SoloDock({ snapshot, session, booth }: SoloControlsProps) {
   const hasPhotos = snapshot.photos.some((photo) => photo !== null);
   return (
     <Dock>
-      <AnotherPose onSkip={() => session.skipPrompt(soloCurrentSlot(snapshot))} />
-      <GuideTool booth={booth} />
-      <TouchUpTool booth={booth} />
-      <Tool
-        icon={<Users size={20} strokeWidth={1.5} aria-hidden />}
-        label="Group"
-        name="Group, more than one of us"
-        on={snapshot.group}
-        onClick={() => session.setGroup(!snapshot.group)}
+      <AnotherPose
+        kind={snapshot.dares ? "Dare" : "Pose"}
+        onSkip={() => session.skipPrompt(soloCurrentSlot(snapshot))}
       />
+      {snapshot.dares?.company !== "one" && <GuideTool booth={booth} />}
+      <TouchUpTool booth={booth} />
+      {!snapshot.dares && (
+        <Tool
+          icon={<Users size={20} strokeWidth={1.5} aria-hidden />}
+          label="Group"
+          name="Group, more than one of us"
+          on={snapshot.group}
+          onClick={() => session.setGroup(!snapshot.group)}
+        />
+      )}
       {!hasPhotos && (
         <Tool
           icon={snapshot.photos.length}
@@ -189,16 +201,15 @@ function SoloDock({ snapshot, session, booth }: SoloDockProps) {
 interface OutlineProps {
   readonly promptId: string;
   readonly fits: OutlineFit;
-  readonly isGroup: boolean;
   /** It steps back for the numbers, when people look at the lens. */
   readonly isDim: boolean;
   readonly preferences: BoothPreferences;
 }
 
 /** The pose to step into. Nothing but this screen ever sees it, so it is never in a photo. */
-function Outline({ promptId, fits, isGroup, isDim, preferences }: OutlineProps) {
-  // The coach marks the same place, and the outline of one person is no use to several.
-  if (!preferences.guide || preferences.coach || isGroup) return null;
+function Outline({ promptId, fits, isDim, preferences }: OutlineProps) {
+  // The coach marks the same place.
+  if (!preferences.guide || preferences.coach) return null;
   const className = [
     styles.outline,
     fits === "width" && styles.wide,

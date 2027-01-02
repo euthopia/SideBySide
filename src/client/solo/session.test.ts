@@ -1,3 +1,4 @@
+import { DARES } from "@shared/booth/dares.ts";
 import { PROMPTS } from "@shared/booth/prompts.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Camera, SoloSession } from "../booth/contracts.ts";
@@ -280,6 +281,50 @@ describe("four sides of somebody", () => {
     session.skipPrompt(1);
     expect(session.get().prompts[1]).not.toBe(before);
     expect(sides()[1]).toBe("cool");
+  });
+});
+
+describe("dares somebody drew", () => {
+  const hand = ["penguins", "rollercoaster", "family-portrait", "octopus"];
+  const refused = ["stadium-wave", "silent-disco"];
+  const companies = () =>
+    session.get().prompts.map((id) => DARES.find((dare) => dare.id === id)?.company);
+
+  beforeEach(() => {
+    session.dispose();
+    session = createSoloSession({
+      dares: { company: "crowd", hand, dealt: [...hand, ...refused] },
+    });
+  });
+
+  it("are shot in the order of the cards, by however many they were drawn for", () => {
+    expect(session.get()).toMatchObject({
+      prompts: hand,
+      dares: { company: "crowd" },
+      group: true,
+    });
+    const alone = createSoloSession({ dares: { company: "one", hand: [], dealt: [] } });
+    expect(alone.get().group).toBe(false);
+  });
+
+  it("are swapped for other dares, never for a pose", () => {
+    session.skipPrompt(1);
+    expect(hand).not.toContain(session.get().prompts[1]);
+    session.setShots(6);
+    expect(new Set(session.get().prompts).size).toBe(6);
+    expect(new Set(companies())).toEqual(new Set(["crowd"]));
+  });
+
+  it("are all new for another strip", () => {
+    session.startOver();
+    for (const id of session.get().prompts) expect([...hand, ...refused]).not.toContain(id);
+    expect(new Set(companies())).toEqual(new Set(["crowd"]));
+  });
+
+  it("stay whatever else is chosen, because they come out of no mood", () => {
+    session.setMood("cool");
+    session.setGroup(false);
+    expect(session.get()).toMatchObject({ prompts: hand, group: true });
   });
 });
 

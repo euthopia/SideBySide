@@ -1,8 +1,8 @@
 import { FRAME_ASPECT, type SoloMood } from "@shared/booth/vocabulary.ts";
-import type { Camera, SoloSession, Style } from "../booth/contracts.ts";
+import type { Camera, DrawnDares, SoloSession, Style } from "../booth/contracts.ts";
 import { Store } from "../booth/observable.ts";
 import { ASLEEP_MS, fireAt, LARGEST_HEIGHT } from "../camera/index.ts";
-import { createSoloState, reduceSolo, type SoloEvent, type SoloShot } from "./rules.ts";
+import { createSoloState, reduceSolo, type SoloEvent, type SoloShot, withDares } from "./rules.ts";
 
 const now = () => performance.now();
 const context = () => ({ now: now(), random: Math.random });
@@ -11,12 +11,14 @@ interface SoloOptions {
   readonly style?: Style | undefined;
   readonly mood?: SoloMood | undefined;
   readonly prompts?: readonly string[];
+  readonly dares?: DrawnDares | undefined;
 }
 
 /** The one-phone booth, with poses of its own choosing unless it is given some. Photos live only in memory and never leave the device. */
-export function createSoloSession({ style, mood, prompts }: SoloOptions = {}): SoloSession {
+export function createSoloSession({ style, mood, prompts, dares }: SoloOptions = {}): SoloSession {
   const fresh = createSoloState(context(), style, mood);
-  const store = new Store(prompts ? { ...fresh, prompts } : fresh);
+  const given = prompts ? { ...fresh, prompts } : fresh;
+  const store = new Store(dares ? withDares(given, dares) : given);
   let camera: Camera | null = null;
   let scheduled: SoloShot | null = null;
   let lookingUntil: number | null = null;

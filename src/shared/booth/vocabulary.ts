@@ -19,6 +19,10 @@ export const SIDES = ["sweet", "cool", "chaotic", "nostalgic"] as const satisfie
 /** One phone can also be asked for four sides of the same person. */
 export type SoloMood = Mood | "four-sides";
 
+/** How many are in the photos, as far as a dare cares. */
+export const COMPANIES = ["one", "two", "crowd"] as const;
+export type Company = (typeof COMPANIES)[number];
+
 /**
  * "step" stops after every photo until people say they are ready. "auto" goes on by itself, with a
  * moment to look at each photo.

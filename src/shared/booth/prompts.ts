@@ -1,3 +1,4 @@
+import { shuffled } from "../shuffled.ts";
 import { PROMPTS, type Prompt, type PromptAudience, type SeamPose } from "./prompts.data.ts";
 import type { Mood } from "./vocabulary.ts";
 
@@ -58,11 +59,3 @@ export function choosePrompts(options: PromptChoice): string[] {
 
 const suits = (prompt: Prompt, audience: PromptAudience): boolean =>
   prompt.audience === audience || (audience === "group" && prompt.audience === "solo");
-
-/** Sorting by one random key per item keeps the shuffle unbiased. */
-function shuffled<T>(items: readonly T[], random: () => number): T[] {
-  return items
-    .map((item) => ({ item, key: random() }))
-    .sort((a, b) => a.key - b.key)
-    .map(({ item }) => item);
-}

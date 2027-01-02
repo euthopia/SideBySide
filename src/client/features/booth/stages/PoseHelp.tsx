@@ -6,8 +6,21 @@ import { Tool } from "./Dock.tsx";
 
 const ICON = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
 
-export function AnotherPose({ onSkip }: { readonly onSkip: () => void }) {
-  return <Tool icon={<RefreshCw {...ICON} />} label="Pose" name="Another pose" onClick={onSkip} />;
+interface AnotherPoseProps {
+  /** What the booth is asking for. */
+  readonly kind?: "Pose" | "Dare";
+  readonly onSkip: () => void;
+}
+
+export function AnotherPose({ kind = "Pose", onSkip }: AnotherPoseProps) {
+  return (
+    <Tool
+      icon={<RefreshCw {...ICON} />}
+      label={kind}
+      name={`Another ${kind.toLowerCase()}`}
+      onClick={onSkip}
+    />
+  );
 }
 
 interface TimerProps {

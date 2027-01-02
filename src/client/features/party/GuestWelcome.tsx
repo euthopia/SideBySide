@@ -10,10 +10,11 @@ import styles from "./party.module.css";
 interface GuestWelcomeProps {
   readonly party: GuestParty;
   readonly onStart: () => void;
+  readonly onDares: () => void;
 }
 
 /** What the code on the table opens. */
-export function GuestWelcome({ party, onStart }: GuestWelcomeProps) {
+export function GuestWelcome({ party, onStart, onDares }: GuestWelcomeProps) {
   const { title, organiser, isOpen, erasedAt } = party;
   return (
     <Screen
@@ -22,7 +23,14 @@ export function GuestWelcome({ party, onStart }: GuestWelcomeProps) {
       figure={
         <InviteTicket card="playful" message={title} stub={`From ${organiser}`} admits="everyone" />
       }
-      actions={<Button onClick={onStart}>Open the booth</Button>}
+      actions={
+        <>
+          <Button onClick={onStart}>Open the booth</Button>
+          <Button variant="secondary" onClick={onDares}>
+            Draw dares
+          </Button>
+        </>
+      }
     >
       {isOpen ? (
         <>
@@ -40,6 +48,7 @@ export function GuestWelcome({ party, onStart }: GuestWelcomeProps) {
           {organiser} isn’t taking strips any more. You can still take one and keep it for yourself.
         </p>
       )}
+      <p>Not sure how to pose? Draw four dares, and the booth asks for those instead.</p>
       <Given party={party} />
       <ReportLink inviteKey={`party:${party.access.id}`} />
     </Screen>

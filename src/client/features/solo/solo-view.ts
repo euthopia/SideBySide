@@ -1,4 +1,5 @@
 import { findCity } from "@shared/booth/cities.ts";
+import { dareText } from "@shared/booth/dares.ts";
 import { RETAKES_PER_SLOT, SIDES } from "@shared/booth/vocabulary.ts";
 import type { SoloSnapshot, StripContent } from "../../booth/contracts.ts";
 import { formatPrintDate } from "../booth/print-date.ts";
@@ -17,6 +18,18 @@ export const soloRetakesLeft = (snapshot: SoloSnapshot): number[] =>
 /** The slot being shot, or the next one without a photo. */
 export const soloCurrentSlot = ({ shot, photos }: SoloSnapshot): number =>
   Math.max(shot?.slot ?? photos.indexOf(null), 0);
+
+/**
+ * Whether the outline and the coach have anything to say. Both show one person how to stand, which is no
+ * use to a group, and a dare is for people to work out themselves.
+ */
+export const isGuided = ({ group, dares }: SoloSnapshot): boolean => !group && !dares;
+
+/** What a photo asks for: a pose, or the words of a dare. */
+export function askedOf({ dares, prompts }: SoloSnapshot, slot: number) {
+  const id = prompts[slot] ?? "";
+  return dares ? { words: dareText(id) ?? "" } : { promptId: id };
+}
 
 /** Null until all the photos are taken. */
 export function soloStripContent({ photos, look }: SoloSnapshot): StripContent | null {

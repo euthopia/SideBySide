@@ -35,6 +35,8 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Guest pass           | What a party’s link or code carries. It lets anyone give, and nobody look.                                                          |
 | Contributor          | One phone that has given something to a party. It has no name unless it signs one.                                                  |
 | Contribution         | One finished strip, with an optional name and wish, locked to the organiser.                                                        |
+| Dare                 | Something playful a photo asks for instead of a pose, drawn from face-down cards at a party. Always fine to swap.                   |
+| Company              | Who a dare is for: one person, two, or a crowd.                                                                                     |
 | Wish                 | A few words a contributor leaves with a strip.                                                                                      |
 | Letterbox            | The pair of keys behind a party: an address anyone may write to, and a key only the organiser has.                                  |
 | Keyring              | What opens everything in a party, kept sealed with the organiser’s own link.                                                        |

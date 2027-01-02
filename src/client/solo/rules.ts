@@ -1,3 +1,4 @@
+import { drawDares } from "@shared/booth/dares.ts";
 import { choosePrompts } from "@shared/booth/prompts.ts";
 import {
   type CountdownSeconds,
@@ -11,7 +12,7 @@ import {
   type SoloMood,
   type SoloShots,
 } from "@shared/booth/vocabulary.ts";
-import type { SoloLook, SoloSnapshot, Style } from "../booth/contracts.ts";
+import type { DrawnDares, SoloLook, SoloSnapshot, Style } from "../booth/contracts.ts";
 
 export type SoloShot = NonNullable<SoloSnapshot["shot"]>;
 
@@ -47,7 +48,7 @@ export function createSoloState(
   style: Partial<Style> = {},
   mood: SoloMood = "sweet",
 ): SoloSnapshot {
-  const settings = { countdown: 3, mood, group: false } as const;
+  const settings = { countdown: 3, mood, dares: null, group: false } as const;
   return {
     ...settings,
     pace: "step",
@@ -63,6 +64,14 @@ export function createSoloState(
     },
   };
 }
+
+/** The same booth, where every photo is a dare. */
+export const withDares = (state: SoloSnapshot, dares: DrawnDares): SoloSnapshot => ({
+  ...state,
+  dares,
+  group: dares.company !== "one",
+  prompts: dares.hand,
+});
 
 /** Applies one event. An event that makes no sense in the current phase returns the same state. */
 export function reduceSolo(
@@ -214,12 +223,16 @@ const sideAt = (slot: number): Mood => SIDES[slot % SIDES.length] ?? "sweet";
 
 /** New prompts for `count` slots, beginning at `from`. */
 function pickPrompts(
-  { mood, group }: Pick<SoloSnapshot, "mood" | "group">,
+  { mood, group, dares }: Pick<SoloSnapshot, "mood" | "group" | "dares">,
   count: number,
   exclude: readonly string[],
   { random }: SoloContext,
   from = 0,
 ): string[] {
+  if (dares) {
+    const { company, dealt } = dares;
+    return drawDares({ company, count, exclude: [...dealt, ...exclude], random });
+  }
   const audience = group ? "group" : "solo";
   if (mood !== "four-sides") return choosePrompts({ audience, mood, count, exclude, random });
   const picked: string[] = [];
@@ -232,13 +245,16 @@ function pickPrompts(
   return picked;
 }
 
-/** New prompts for the slots still to be shot; finished photos keep the prompt they were shot with. */
+/**
+ * New prompts for the slots still to be shot; finished photos keep the prompt they were shot with. Drawn
+ * dares stay, because they don't come out of a mood.
+ */
 function withFreshPrompts(
   state: SoloSnapshot,
   change: Partial<Pick<SoloSnapshot, "mood" | "group">>,
   context: SoloContext,
 ): SoloSnapshot {
-  if (state.phase !== "framing") return state;
+  if (state.phase !== "framing" || state.dares) return state;
   const next = { ...state, ...change };
   const used = state.prompts.filter((_, slot) => state.photos[slot]);
   const fresh = pickPrompts(next, state.photos.length, used, context);

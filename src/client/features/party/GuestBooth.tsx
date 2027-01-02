@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import type { DrawnDares } from "../../booth/contracts.ts";
 import type { GuestParty } from "../../party/index.ts";
 import { linkTo } from "../../sealed/index.ts";
 import { createSoloSession } from "../../solo/index.ts";
@@ -9,17 +10,19 @@ import { type Copy, GiveCopy, newCopy } from "./GiveCopy.tsx";
 
 interface GuestBoothProps {
   readonly party: GuestParty;
+  /** Given when somebody would sooner play than pose. */
+  readonly dares: DrawnDares | null;
   readonly onLeave: () => void;
 }
 
 /** The ordinary one-phone booth, set for a few people, with somebody waiting for a copy. */
-export function GuestBooth({ party, onLeave }: GuestBoothProps) {
+export function GuestBooth({ party, dares, onLeave }: GuestBoothProps) {
   const session = useSoloSession(
     useCallback(() => {
-      const created = createSoloSession();
-      created.setGroup(true);
+      const created = createSoloSession({ dares: dares ?? undefined });
+      if (!dares) created.setGroup(true);
       return created;
-    }, []),
+    }, [dares]),
   );
   // Here and not beside the button, which goes away whenever somebody adds stickers or edits.
   const [copies, setCopies] = useState<Readonly<Record<string, Copy>>>({});

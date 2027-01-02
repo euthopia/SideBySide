@@ -2,6 +2,12 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.32.0 (2027-01-02)
+
+### Added
+
+- Dares for parties. A guest says whether it’s just them, two of them or a crowd, and turns over four cards. The booth then asks for those dares instead of poses. Any card can be swapped, before or during the strip, and another strip gets new ones.
+
 ## 0.31.0 (2027-01-02)
 
 ### Added
