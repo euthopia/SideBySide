@@ -89,6 +89,9 @@ Set these on each Worker that should have them. Everything works without them.
 
 Reports only reach someone who reads the ledger. Name that person before inviting the public.
 
+Each environment has its own TURN key, named after its Worker. Cloudflare's first 1,000 GB a month are free,
+then $0.05 per GB. After adding or replacing a key, run the **Check the video relay** workflow.
+
 ## Before a public launch
 
 - Replace the home page photograph, which is a concept image (`src/client/assets/hero-*.webp`).

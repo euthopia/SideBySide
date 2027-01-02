@@ -2,6 +2,12 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.9.1 (2027-01-02)
+
+### Added
+
+- A check, run from GitHub, that two people can see each other through the video relay when nothing else gets through.
+
 ## 0.9.0 (2027-01-02)
 
 ### Changed

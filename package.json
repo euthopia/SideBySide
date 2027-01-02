@@ -1,6 +1,6 @@
 {
   "name": "side-by-side",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "type": "module",
   "description": "The photobooth for people who are apart.",
@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:relay": "playwright test --config playwright.live.config.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm changelog && pnpm build",
     "deploy": "node scripts/deploy.ts",
     "deploy:preview": "cf previews deploy --prebuilt --mode sit",

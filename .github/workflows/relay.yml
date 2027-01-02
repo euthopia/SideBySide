@@ -1,0 +1,33 @@
+name: Check the video relay
+
+# Two browsers meet on a real site and may only use the relay. Run it after adding or replacing a
+# TURN key. It opens one booth, which erases itself within a day.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where
+        type: choice
+        options: [sit, uat, production]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  relay:
+    name: Relay on ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chrome
+      - run: pnpm test:relay
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
