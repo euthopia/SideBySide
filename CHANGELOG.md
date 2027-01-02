@@ -2,6 +2,13 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.23.0 (2027-01-02)
+
+### Added
+
+- Four pop papers in Studio and in every booth: Comic Strip, High Score, Disco Nap and Zebra Crossing.
+- Two phones can use a little of a film too. Your partner sees how much you chose.
+
 ## 0.22.0 (2027-01-02)
 
 ### Added

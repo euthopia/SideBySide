@@ -1,5 +1,5 @@
 import { findCity } from "@shared/booth/cities.ts";
-import { partnerOf } from "@shared/booth/vocabulary.ts";
+import { type FilmStrength, partnerOf } from "@shared/booth/vocabulary.ts";
 import { useMemo } from "react";
 import type { LiveSession, StripRow } from "../../../booth/contracts.ts";
 import { filmDetails, frameDetails } from "../../../strip/index.ts";
@@ -7,12 +7,18 @@ import { useIsOn } from "../../../switches/index.ts";
 import type { Rendered } from "../hooks/useRendered.ts";
 import { CityField } from "../stages/CityField.tsx";
 import { DecorateStage } from "../stages/DecorateStage.tsx";
-import { FilmPicker } from "../stages/FilmPicker.tsx";
+import { FilmSection } from "../stages/FilmSection.tsx";
 import { FramePicker } from "../stages/FramePicker.tsx";
 import { SwitchRow } from "../stages/SwitchRow.tsx";
 import { Approval } from "./Approval.tsx";
 import styles from "./live.module.css";
 import { partnerName, type SeatedRoom } from "./room-view.ts";
+
+const HOW_MUCH: Readonly<Record<FilmStrength, string>> = {
+  light: ", just a little",
+  medium: ", not all the way",
+  full: "",
+};
 
 interface LiveDecorateProps {
   readonly seated: SeatedRoom;
@@ -54,7 +60,7 @@ export function LiveDecorate({ seated, session, strip, reconnecting }: LiveDecor
               <p>{frame.description}.</p>
               {look.film !== "original" && (
                 <p>
-                  On {film.name} film. {film.character}.
+                  On {film.name} film{HOW_MUCH[look.strength]}. {film.character}.
                 </p>
               )}
             </div>
@@ -65,10 +71,11 @@ export function LiveDecorate({ seated, session, strip, reconnecting }: LiveDecor
               {
                 name: "Film",
                 content: (
-                  <FilmPicker
-                    value={look.film}
+                  <FilmSection
+                    look={look}
                     sample={sample}
-                    onChange={(next) => session.send({ type: "set-film", film: next })}
+                    onFilm={(next) => session.send({ type: "set-film", film: next })}
+                    onStrength={(strength) => session.send({ type: "set-strength", strength })}
                   />
                 ),
               },

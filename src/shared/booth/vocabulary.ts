@@ -42,8 +42,6 @@ export const FRAME_IDS = [
   "zebra-crossing",
 ] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
-/** What screens offer. A room has to know a paper one release before any phone may choose it. */
-export const FRAMES_ON_OFFER: readonly FrameId[] = FRAME_IDS.slice(0, 18);
 
 /** How the photos are developed. "original" is the booth's own gentle print, as it has always been. */
 export const FILM_IDS = [
