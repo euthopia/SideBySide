@@ -10,14 +10,14 @@ export interface KeepsakeOfferProps {
   readonly sharing: (files: readonly File[]) => ReactNode;
 }
 
-/** The same four photos as a silent loop. */
+/** The same photos as a silent loop. */
 export function GifKeepsake({ prints, onSave, sharing }: KeepsakeOfferProps) {
   if (!useIsOn("gif")) return null;
   return (
     <ExtraKeepsake
       noun="GIF"
       made={prints.gif}
-      preview={(url) => <img src={url} alt="Your four photos, looping" />}
+      preview={(url) => <img src={url} alt="Your photos, looping" />}
       asFile={gifFile}
       onRequest={() => prints.request("gif")}
       onSave={onSave}

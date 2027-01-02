@@ -18,17 +18,25 @@ const SAVE_LABELS: Readonly<Record<PrintFormat, string>> = {
 };
 
 /** Saving is always private and never waits for anyone. */
-export function SaveChoices({ keepsake }: { readonly keepsake: Keepsake }) {
+interface SaveChoicesProps {
+  readonly keepsake: Keepsake;
+  /** Six photos come one way only, two by three. */
+  readonly hasShapes?: boolean;
+}
+
+export function SaveChoices({ keepsake, hasShapes = true }: SaveChoicesProps) {
   const { format, picture, files, attempt } = keepsake;
   return (
     <div className={styles.save}>
-      <ChoiceRow
-        legend="How to keep it"
-        legendHidden
-        options={FORMATS}
-        value={format}
-        onChange={keepsake.choose}
-      />
+      {hasShapes && (
+        <ChoiceRow
+          legend="How to keep it"
+          legendHidden
+          options={FORMATS}
+          value={format}
+          onChange={keepsake.choose}
+        />
+      )}
       {picture.status === "failed" ? (
         <InlineNotice tone="problem">
           That didn’t come together. Your photos are safe.{" "}

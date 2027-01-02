@@ -121,8 +121,11 @@ function paintCity(pen: Pen, name: string, x: number, middle: number): void {
 }
 
 function paintStrip(pen: Pen, strip: HTMLCanvasElement, out: number): void {
-  const width = (STRIP_HEIGHT * strip.width) / strip.height;
-  const y = SCREEN.height + (STRIP_TOP - SCREEN.height) * out;
+  const scale = Math.min(STRIP_HEIGHT / strip.height, PHOTO.width / strip.width);
+  const width = strip.width * scale;
+  const height = strip.height * scale;
+  const top = STRIP_TOP + (STRIP_HEIGHT - height) / 2;
+  const y = SCREEN.height + (top - SCREEN.height) * out;
   // Under the strip, which passes over them on its way up.
   isolated(pen, () => {
     pen.globalAlpha = out ** 4;
@@ -133,7 +136,7 @@ function paintStrip(pen: Pen, strip: HTMLCanvasElement, out: number): void {
     pen.shadowColor = "rgb(0 0 0 / 45%)";
     pen.shadowBlur = 60;
     pen.shadowOffsetY = 20;
-    pen.drawImage(strip, MIDDLE - width / 2, y, width, STRIP_HEIGHT);
+    pen.drawImage(strip, MIDDLE - width / 2, y, width, height);
   });
 }
 

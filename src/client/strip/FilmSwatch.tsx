@@ -18,7 +18,7 @@ export function FilmSwatch({ film, row, className }: FilmSwatchProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let isCurrent = true;
-    developRow(row, SIZE, 0, film).then(
+    developRow(row, SIZE, 0, { film }).then(
       (photo) => {
         if (isCurrent) canvasRef.current?.getContext("2d")?.drawImage(photo, 0, 0);
       },

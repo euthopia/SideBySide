@@ -1,5 +1,3 @@
-import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
-
 export const REVEAL_SECONDS = 8;
 export const FRAMES_PER_SECOND = 30;
 
@@ -7,10 +5,13 @@ const WORDS_IN = 0.5;
 const LEAN_IN = 1.7;
 /** The halves touch here, and the first flash goes off. */
 export const TOUCH = 2.5;
-/** Under two flashes a second, which is well inside the limit for people sensitive to flashing. */
-const SHOT_EVERY = 0.8;
+/**
+ * All the photos share this, however many there are. Six make under two flashes a second, which is
+ * well inside the limit for people sensitive to flashing.
+ */
+const SHOOTING = 3.2;
 const FLASH = 0.35;
-const PRINT = TOUCH + SHOTS_PER_STRIP * SHOT_EVERY;
+const PRINT = TOUCH + SHOOTING;
 const PRINTED = PRINT + 1.2;
 
 /** One moment of the film. Every number but `photo` runs from 0 to 1. */
@@ -26,10 +27,11 @@ export interface Scene {
   readonly strip: number;
 }
 
-export function sceneAt(seconds: number): Scene {
-  const shot = Math.floor((seconds - TOUCH) / SHOT_EVERY);
-  const photo = Math.min(Math.max(shot, 0), SHOTS_PER_STRIP - 1);
-  const sinceShutter = seconds - (TOUCH + photo * SHOT_EVERY);
+export function sceneAt(seconds: number, shots: number): Scene {
+  const shotEvery = SHOOTING / shots;
+  const shot = Math.floor((seconds - TOUCH) / shotEvery);
+  const photo = Math.min(Math.max(shot, 0), shots - 1);
+  const sinceShutter = seconds - (TOUCH + photo * shotEvery);
   return {
     // Slow to start and quick at the end, like two people who can't wait.
     apart: 1 - progress(seconds, LEAN_IN, TOUCH) ** 3,

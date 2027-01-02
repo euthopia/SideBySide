@@ -1,12 +1,14 @@
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/500-italic.css";
 import "@fontsource-variable/dm-sans";
+import "@fontsource/shrikhand/latin-400.css";
 import type { Pen } from "./canvas.ts";
 import type { Point } from "./geometry.ts";
 import { paintHeart } from "./marks.ts";
 
 const FONTS = {
   wordmark: (size: number) => `italic 500 ${size}px "Cormorant Garamond", Georgia, serif`,
+  pop: (size: number) => `400 ${size}px "Shrikhand", Georgia, serif`,
   display: (size: number) => `500 ${size}px "Cormorant Garamond", Georgia, serif`,
   plain: (size: number) => `400 ${size}px "DM Sans Variable", system-ui, sans-serif`,
 } as const;

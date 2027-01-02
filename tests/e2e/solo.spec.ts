@@ -12,7 +12,7 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   const streamId = () =>
     ownPicture.evaluate((video: HTMLVideoElement) => (video.srcObject as MediaStream | null)?.id);
   const plain = await streamId();
-  await page.getByRole("button", { name: "Touch up" }).click();
+  await page.getByRole("button", { name: "Retouch" }).click();
   await expect(page.getByRole("button", { name: "Touch-up: soft" })).toBeVisible();
   await expect.poll(streamId).not.toBe(plain);
   await page.getByRole("button", { name: /^Start/ }).click();

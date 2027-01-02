@@ -46,6 +46,7 @@ export function liveStripContent(seated: SeatedRoom): StripContent | null {
   return {
     frame: look.frame,
     film: look.film,
+    strength: look.strength,
     rows,
     date: look.showDate ? sessionDate(seated.room) : null,
     places: [host, guest].flatMap((city) => (city === null ? [] : (findCity(city)?.name ?? []))),

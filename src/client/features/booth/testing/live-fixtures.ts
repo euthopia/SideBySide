@@ -44,6 +44,7 @@ export function aRoom(change: Partial<RoomState> = {}): RoomState {
     look: {
       frame: "ivory-classic",
       film: "original",
+      strength: "full",
       showDate: true,
       firstStrip: false,
       cities: { host: null, guest: null },

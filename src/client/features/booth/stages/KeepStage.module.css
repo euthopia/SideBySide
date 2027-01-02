@@ -1,6 +1,6 @@
 .keep {
-  /* Strips are 1:3, so the height available decides the width. */
-  --strip-width: clamp(6rem, calc((100dvh - 21rem) / 3), 13rem);
+  /* The height available decides the width, whatever shape the print is. */
+  --strip-width: min(clamp(18rem, 100dvh - 21rem, 39rem) / var(--print-ratio), 100vw - 5rem);
   --machine-height: 5.5rem;
 
   min-height: 100dvh;
@@ -48,7 +48,7 @@
 
 @media (orientation: landscape) and (min-width: 35rem) {
   .keep {
-    --strip-width: clamp(5.5rem, calc((100dvh - 12rem) / 3), 15rem);
+    --strip-width: min(clamp(16.5rem, 100dvh - 12rem, 45rem) / var(--print-ratio), 40vw);
   }
 
   .bar {
@@ -84,7 +84,7 @@
 /* A phone on its side is short, so the machine gives its height to the strip. */
 @media (orientation: landscape) and (min-width: 35rem) and (max-height: 30rem) {
   .keep {
-    --strip-width: clamp(5rem, calc((100dvh - 7rem) / 3), 9rem);
+    --strip-width: calc(clamp(15rem, 100dvh - 7rem, 27rem) / var(--print-ratio));
     --machine-height: 3.75rem;
   }
 

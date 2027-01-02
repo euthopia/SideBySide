@@ -64,7 +64,7 @@ export function Printer({ url, alt, startsIn, playSound, onDone }: PrinterProps)
       </div>
       <div className={styles.mouth}>
         <div ref={paper} className={styles.paper}>
-          <img src={url} alt={alt} width={1080} height={3240} />
+          <img src={url} alt={alt} />
         </div>
         <span className={styles.shade} aria-hidden />
       </div>

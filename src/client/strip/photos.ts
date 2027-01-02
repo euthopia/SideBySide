@@ -1,16 +1,35 @@
-import { type FilmId, FRAME_ASPECT, HALF_ASPECT } from "@shared/booth/vocabulary.ts";
+import {
+  type FilmId,
+  type FilmStrength,
+  FRAME_ASPECT,
+  HALF_ASPECT,
+} from "@shared/booth/vocabulary.ts";
 import type { StripRow } from "../booth/contracts.ts";
 import { type Canvas, createCanvas, isolated, type Pen } from "./canvas.ts";
 import { developFilm, matchLight } from "./film.ts";
 import { FILMS, type Film } from "./films.ts";
 import { centreCrop, type Rect, splitAtSeam } from "./geometry.ts";
 
+/** Which film, and how much of it. A whole strip's content will do. */
+export interface Development {
+  readonly film: FilmId;
+  readonly strength?: FilmStrength;
+}
+
+const AMOUNT: Readonly<Record<FilmStrength, number>> = { light: 0.4, medium: 0.7, full: 1 };
+
+function copyOf(source: HTMLCanvasElement): HTMLCanvasElement {
+  const { canvas, pen } = createCanvas(source.width, source.height);
+  pen.drawImage(source, 0, 0);
+  return canvas;
+}
+
 /** Decodes a row and develops it at the exact size it will be printed. */
 export async function developRow(
   row: StripRow,
   size: { width: number; height: number },
   seed: number,
-  film: FilmId,
+  { film, strength = "full" }: Development,
 ): Promise<HTMLCanvasElement> {
   const { canvas, pen }: Canvas = createCanvas(size.width, size.height);
   const frame = { x: 0, y: 0, width: canvas.width, height: canvas.height };
@@ -23,12 +42,21 @@ export async function developRow(
       drawPhoto(pen, row.right, right, HALF_ASPECT),
     ]);
   }
+  const isPartial = film !== "original" && strength !== "full";
+  const before = isPartial ? copyOf(canvas) : null;
   const image = pen.getImageData(0, 0, canvas.width, canvas.height);
   // The original leaves each room as it was. Every other film is one look laid over both.
   if (film !== "original" && row.kind === "split") matchLight(image.data, canvas.width);
   developFilm(image.data, canvas.width, seed, film);
   pen.putImageData(image, 0, 0);
   if (film !== "original") finish(canvas, pen, FILMS[film]);
+  if (before) {
+    // What the film leaves of the photo as it was.
+    isolated(pen, () => {
+      pen.globalAlpha = 1 - AMOUNT[strength];
+      pen.drawImage(before, 0, 0);
+    });
+  }
   return canvas;
 }
 

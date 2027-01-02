@@ -32,6 +32,20 @@ describe("the square print", () => {
   });
 });
 
+describe("six photos", () => {
+  it.each(FRAME_IDS)("go two by three on %s, clear of the footer and the edges", (frame) => {
+    const { photos, footer, gap, margin, width, height } = layoutOn(frame, 6);
+    expect(photos).toHaveLength(6);
+    for (const photo of photos) expect(photo.width / photo.height).toBeCloseTo(4 / 3);
+    const [first, , third] = photos;
+    expect((third?.y ?? 0) - ((first?.y ?? 0) + (first?.height ?? 0))).toBeCloseTo(gap);
+    const last = photos.at(-1);
+    expect((last?.x ?? 0) + (last?.width ?? 0)).toBeCloseTo(width - margin);
+    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeCloseTo(footer.y);
+    expect(footer.y + footer.height).toBe(height);
+  });
+});
+
 describe("the seam", () => {
   it("splits a frame into two 2:3 halves that share an edge", () => {
     const frame = { x: 88, y: 72, width: 904, height: 678 };

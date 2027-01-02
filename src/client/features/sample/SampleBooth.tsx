@@ -18,8 +18,8 @@ export default function SampleBooth() {
   if (!session) return <LoadingScreen title="Opening the sample booth" inBooth />;
   return (
     <>
-      <SoloRoom session={session} sampleCamera={openSampleCamera} />
       <p className={styles.badge}>Sample booth. Your camera is off.</p>
+      <SoloRoom session={session} sampleCamera={openSampleCamera} />
     </>
   );
 }

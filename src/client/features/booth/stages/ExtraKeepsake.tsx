@@ -16,7 +16,7 @@ interface ExtraKeepsakeProps {
   readonly sharing: (files: readonly File[]) => ReactNode;
 }
 
-/** Another way to keep the same four photos, made only when somebody asks. */
+/** Another way to keep the same photos, made only when somebody asks. */
 export function ExtraKeepsake({
   noun,
   made,

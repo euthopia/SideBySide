@@ -23,6 +23,8 @@ export interface StudioPaper {
   readonly tile: readonly Shape[];
   readonly tileOpacity: number;
   readonly motif: readonly Shape[];
+  /** "pop" sets its name in heavy comic letters. */
+  readonly lettering?: "pop";
 }
 
 const CHERRIES: readonly Shape[] = [
@@ -203,5 +205,66 @@ export const STUDIO_PAPERS = {
     ],
     tileOpacity: 0.36,
     motif: HEART,
+  },
+  "comic-strip": {
+    title: "Comic Strip",
+    description: "Halftone dots and a yellow burst",
+    paper: "#ffd93b",
+    ink: "#181616",
+    accent: "#ef2f3c",
+    tile: [{ d: "M6 1.6a4.4 4.4 0 1 0 .01 0ZM18 13.6a4.4 4.4 0 1 0 .01 0Z", fill: "accent" }],
+    tileOpacity: 0.55,
+    motif: [
+      {
+        d: "M0 -12L3 -4L11 -7L6 0L12 5L4 5L2 12L-2 5L-10 8L-6 1L-12 -4L-4 -4Z",
+        fill: "accent",
+        stroke: "ink",
+        width: 1.6,
+      },
+    ],
+    lettering: "pop",
+  },
+  "high-score": {
+    title: "High Score",
+    description: "An arcade cabinet, pixel hearts and all",
+    paper: "#1c1550",
+    ink: "#5cf2d6",
+    accent: "#ff4fa3",
+    tile: [{ d: "M0 0h24M0 0v24", stroke: "ink", width: 0.8 }],
+    tileOpacity: 0.35,
+    motif: [{ d: "M-9 -7h6v3h6v-3h6v6h-3v3h-3v3h-3v3h-3v-3h-3v-3h-3v-3h-3z", fill: "accent" }],
+    lettering: "pop",
+  },
+  "disco-nap": {
+    title: "Disco Nap",
+    description: "Lilac checks and lime flowers",
+    paper: "#d9c6ff",
+    ink: "#3a1a7a",
+    accent: "#b7f34d",
+    tile: [{ d: "M0 0h12v12h-12ZM12 12h12v12h-12Z", fill: "#ffffff" }],
+    tileOpacity: 0.55,
+    motif: [
+      {
+        d: "M0 -10a4.6 4.6 0 0 1 4.6 4.6a4.6 4.6 0 1 1 2.8 8.6a4.6 4.6 0 1 1 -7.4 5.4a4.6 4.6 0 1 1 -7.4 -5.4a4.6 4.6 0 1 1 2.8 -8.6a4.6 4.6 0 0 1 4.6 -4.6Z",
+        fill: "accent",
+        stroke: "ink",
+        width: 1.2,
+      },
+      { d: "M0 -3a3.4 3.4 0 1 0 .01 0Z", fill: "ink" },
+    ],
+    lettering: "pop",
+  },
+  "zebra-crossing": {
+    title: "Zebra Crossing",
+    description: "Black and white stripes with a red bolt",
+    paper: "#ffffff",
+    ink: "#181616",
+    accent: "#ef2f3c",
+    tile: [{ d: "M-6 6L6 -6M0 24L24 0M18 30L30 18", stroke: "ink", width: 7 }],
+    tileOpacity: 1,
+    motif: [
+      { d: "M0 -10L-8 1H-1L-4 11L9 -2H2L6 -10Z", fill: "accent", stroke: "paper", width: 1.4 },
+    ],
+    lettering: "pop",
   },
 } as const satisfies Readonly<Record<string, StudioPaper>>;

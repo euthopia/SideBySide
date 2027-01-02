@@ -1,3 +1,4 @@
+import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
 import type { StripContent, StripRenderer } from "../booth/contracts.ts";
 import { toJpeg } from "./canvas.ts";
 import { layoutOn, squareOn } from "./frames/index.ts";
@@ -9,8 +10,8 @@ import { composePrint } from "./print.ts";
 import { composeSheet } from "./sheet.ts";
 
 const GIF_WIDTH = 480;
-/** Its photos are half as wide on the page, so it is printed larger to keep them sharp. */
-const SQUARE_SCALE = 1.5;
+/** Photos in pairs are half as wide on the page, so those prints are larger to keep them sharp. */
+const PAIRS_SCALE = 1.5;
 
 export function createStripRenderer(): StripRenderer {
   return {
@@ -24,7 +25,7 @@ export function createStripRenderer(): StripRenderer {
       return toJpeg(composeSheet(await printRows(content), content.frame));
     },
     async square(content) {
-      return toJpeg(await printRows(content, squareOn(content.frame), SQUARE_SCALE));
+      return toJpeg(await printRows(content, squareOn(content.frame), PAIRS_SCALE));
     },
     async month(content) {
       return toJpeg(await printMonth(content));
@@ -40,7 +41,7 @@ export function createStripRenderer(): StripRenderer {
         printRows(content),
       ]);
       const photos = await Promise.all(
-        content.rows.map((row, index) => developRow(row, PHOTO, index, content.film)),
+        content.rows.map((row, index) => developRow(row, PHOTO, index, content)),
       );
       return filmReveal({ photos, strip, content });
     },
@@ -50,7 +51,7 @@ export function createStripRenderer(): StripRenderer {
 async function printRows(
   content: StripContent,
   layout = layoutOn(content.frame, content.rows.length),
-  scale = 1,
+  scale = content.rows.length > SHOTS_PER_STRIP ? PAIRS_SCALE : 1,
 ): Promise<HTMLCanvasElement> {
   return composePrint(content, layout, await prepare(content, layout, scale), scale);
 }
@@ -81,7 +82,7 @@ async function prepare(
   if (!place) return [];
   const size = { width: place.width * scale, height: place.height * scale };
   const [photos] = await Promise.all([
-    Promise.all(content.rows.map((row, index) => developRow(row, size, index, content.film))),
+    Promise.all(content.rows.map((row, index) => developRow(row, size, index, content))),
     loadLettering(),
   ]);
   return photos;

@@ -47,6 +47,7 @@ export function createSoloSession(style?: Style): SoloSession {
     setCountdown: (seconds) => dispatch({ type: "set-countdown", seconds }),
     setMood: (mood) => dispatch({ type: "set-mood", mood }),
     setGroup: (group) => dispatch({ type: "set-group", group }),
+    setShots: (shots) => dispatch({ type: "set-shots", shots }),
     skipPrompt: (slot) => dispatch({ type: "skip-prompt", slot }),
     start: () => dispatch({ type: "start" }),
     pause: () => dispatch({ type: "pause" }),

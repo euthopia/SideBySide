@@ -11,7 +11,7 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Code                 | A short spoken form of the invitation, such as MINT 4207.                               |
 | Knock                | A request to come in. The host admits it or turns it away.                              |
 | Seam                 | The line where the two halves meet.                                                     |
-| Slot                 | One of the four places on a strip.                                                      |
+| Slot                 | One of the four places on a strip, or six when one phone chooses that.                  |
 | Shot                 | One scheduled exposure, with an id both phones acknowledge.                             |
 | Take                 | The matched pair of stills a shot produced. Halves of different takes are never mixed.  |
 | Half                 | One person's portrait still in a take.                                                  |

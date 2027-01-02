@@ -2,6 +2,19 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.22.0 (2027-01-02)
+
+### Added
+
+- One phone can take six photos, printed two by three on any paper.
+- Use a little of a film, more of it, or all of it, when you make a strip on one phone.
+- The server knows film strength and four pop papers, Comic Strip, High Score, Disco Nap and Zebra Crossing. Screens offer them to two phones in the next release.
+
+### Fixed
+
+- The sample booth's notice has its own line, and no longer covers the pose or the print.
+- No label under the camera is cut short on a small phone.
+
 ## 0.21.0 (2027-01-02)
 
 ### Changed

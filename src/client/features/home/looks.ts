@@ -36,7 +36,7 @@ async function develop(film: FilmId): Promise<Look> {
     fetchBlob(left),
     fetchBlob(right),
   ]);
-  const photo = await developRow({ kind: "split", left: first, right: second }, SIZE, 1, film);
+  const photo = await developRow({ kind: "split", left: first, right: second }, SIZE, 1, { film });
   return {
     film,
     name: filmDetails(film).name,

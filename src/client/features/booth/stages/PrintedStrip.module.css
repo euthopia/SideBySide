@@ -16,7 +16,7 @@
 
 .strip {
   width: var(--strip-width);
-  aspect-ratio: 1 / 3;
+  aspect-ratio: 1 / var(--print-ratio);
 }
 
 .sheet {

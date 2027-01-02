@@ -75,10 +75,12 @@ function isSameStrip(a: StripContent | null, b: StripContent | null): boolean {
   return (
     a.frame === b.frame &&
     a.film === b.film &&
+    a.strength === b.strength &&
     a.date === b.date &&
     a.distance === b.distance &&
     a.firstStrip === b.firstStrip &&
     a.places.join() === b.places.join() &&
+    a.rows.length === b.rows.length &&
     blobsOf(a).every((blob, index) => blob === blobsOf(b)[index])
   );
 }

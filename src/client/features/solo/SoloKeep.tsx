@@ -1,7 +1,9 @@
+import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
 import { useState } from "react";
 import { track } from "../../api/index.ts";
 import { AnalyticsConsent } from "../../app/analytics-consent/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
+import { printRatio } from "../../strip/index.ts";
 import { Button } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../booth/hooks/useKeepsake.ts";
@@ -69,6 +71,7 @@ export function SoloKeep({
 
   return (
     <KeepStage
+      ratio={printRatio(snapshot.look.frame, snapshot.photos.length)}
       onLeave={onLeave}
       tools={<SoundToggle booth={booth} />}
       print={
@@ -84,7 +87,7 @@ export function SoloKeep({
       {!reveal.printing && (
         <>
           <Ready />
-          <SaveChoices keepsake={keepsake} />
+          <SaveChoices keepsake={keepsake} hasShapes={snapshot.photos.length === SHOTS_PER_STRIP} />
           {newLook && <NewLook look={newLook} />}
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
           {isSample ? <YourTurn /> : saved && <FarAwayOffer />}

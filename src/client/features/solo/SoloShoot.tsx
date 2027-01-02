@@ -28,13 +28,14 @@ interface SoloShootProps {
 /** The clock the solo session schedules its shutter on. */
 const now = () => performance.now();
 
-/** Lining up and the four exposures with one camera filling the frame. */
+/** Lining up and the exposures, with one camera filling the frame. */
 export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps) {
   const { camera, preferences } = booth;
   const { shot } = snapshot;
   const slot = soloCurrentSlot(snapshot);
   const shotCount = useShotCount(shot?.fireAt ?? null, snapshot.countdown, now);
   const count = shot ? shotCount : null;
+  const hasPhotos = snapshot.photos.some((photo) => photo !== null);
   const isTaken = count?.kind === "taken";
   useShotFeedback(count, booth.feedback);
   const openCamera = camera.state.status === "ready" ? camera.state.camera : null;
@@ -51,7 +52,7 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
   return (
     <BoothLayout
       onLeave={onLeave}
-      label={<ShotPosition slot={slot} />}
+      label={<ShotPosition slot={slot} of={snapshot.photos.length} />}
       tools={
         !shot && (
           <BoothTools booth={booth} onSwitchCamera={camera.switchFacing}>
@@ -64,6 +65,7 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
           <ScreenTitle title={shot ? "Taking photos" : "Line up"} className="visually-hidden" />
           <Cue
             slot={slot}
+            of={snapshot.photos.length}
             promptId={snapshot.prompts[slot]}
             count={count}
             voice={booth.preferences.voice}
@@ -110,6 +112,14 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
                 on={snapshot.group}
                 onClick={() => session.setGroup(!snapshot.group)}
               />
+              {!hasPhotos && (
+                <Tool
+                  icon={snapshot.photos.length}
+                  label="Photos"
+                  name={`${snapshot.photos.length} photos on the print`}
+                  onClick={() => session.setShots(snapshot.photos.length === 4 ? 6 : 4)}
+                />
+              )}
               <Timer seconds={snapshot.countdown} onChange={session.setCountdown} />
             </Dock>
             <StartSolo snapshot={snapshot} session={session} canStart={openCamera !== null} />

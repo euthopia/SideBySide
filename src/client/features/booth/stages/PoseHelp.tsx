@@ -31,7 +31,7 @@ export function Timer({ seconds, onChange }: TimerProps) {
 }
 
 const TOUCH_UPS: Readonly<Record<TouchUp, { label: string; name: string; next: TouchUp }>> = {
-  off: { label: "Touch up", name: "Touch up", next: "soft" },
+  off: { label: "Retouch", name: "Retouch", next: "soft" },
   soft: { label: "Soft", name: "Touch-up: soft", next: "more" },
   more: { label: "More", name: "Touch-up: more", next: "off" },
 };

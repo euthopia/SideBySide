@@ -1,4 +1,4 @@
-import { FRAME_IDS, type FrameId } from "@shared/booth/vocabulary.ts";
+import { FRAMES_ON_OFFER, type FrameId } from "@shared/booth/vocabulary.ts";
 import { useId } from "react";
 import { FrameSwatch, frameDetails } from "../../../strip/index.ts";
 import styles from "./FramePicker.module.css";
@@ -13,7 +13,7 @@ export function FramePicker({ value, onChange }: FramePickerProps) {
   return (
     <fieldset className={styles.picker}>
       <legend className="visually-hidden">Frame</legend>
-      {FRAME_IDS.map((frame) => (
+      {FRAMES_ON_OFFER.map((frame) => (
         <label key={frame}>
           <input
             type="radio"

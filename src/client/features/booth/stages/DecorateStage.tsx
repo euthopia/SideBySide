@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Button, IconButton, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
 import type { Rendered } from "../hooks/useRendered.ts";
 import styles from "./DecorateStage.module.css";
@@ -11,6 +11,8 @@ interface DecorateStageProps {
   /** The strip exactly as it will print. */
   readonly strip: Rendered;
   readonly stripAlt: string;
+  /** How many times taller than wide it is. */
+  readonly ratio?: number;
   readonly sections: readonly Section[];
   readonly action: ReactNode;
   /** Switches the controls off while no change could reach the room. */
@@ -23,6 +25,7 @@ export function DecorateStage({
   title,
   strip,
   stripAlt,
+  ratio = 3,
   sections,
   action,
   offline = false,
@@ -41,16 +44,13 @@ export function DecorateStage({
       </header>
       <main className={styles.main}>
         <div className={styles.table} data-theme="cherry">
-          <div className={styles.strip} aria-busy={strip.status === "drawing"}>
+          <div
+            className={styles.strip}
+            style={{ "--print-ratio": ratio } as CSSProperties}
+            aria-busy={strip.status === "drawing"}
+          >
             {strip.url ? (
-              <img
-                key={strip.url}
-                data-develop
-                src={strip.url}
-                alt={stripAlt}
-                width={1080}
-                height={3240}
-              />
+              <img key={strip.url} data-develop src={strip.url} alt={stripAlt} />
             ) : (
               <Developing />
             )}

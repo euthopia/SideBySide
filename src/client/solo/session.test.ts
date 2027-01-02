@@ -161,6 +161,30 @@ describe("decorating", () => {
   });
 });
 
+describe("six photos", () => {
+  it("takes six in a row, each with its own pose, and starts over with six", async () => {
+    const before = session.get().prompts;
+    session.setShots(6);
+    expect(session.get().prompts.slice(0, 4)).toEqual(before);
+    expect(new Set(session.get().prompts).size).toBe(6);
+    session.start();
+    for (let shot = 0; shot < 6; shot++) await oneShot();
+    expect(session.get()).toMatchObject({ phase: "review", photos: taken });
+    expect(taken).toHaveLength(6);
+    session.continueToDecorate();
+    session.startOver();
+    expect(session.get().photos).toEqual(Array(6).fill(null));
+  });
+
+  it("can’t change once a photo is taken, so none is lost", async () => {
+    session.start();
+    await oneShot();
+    session.pause();
+    session.setShots(6);
+    expect(session.get().photos).toEqual([taken[0], null, null, null]);
+  });
+});
+
 describe("prompts", () => {
   it("replaces only the skipped prompt, with one not already on the strip", () => {
     const before = session.get().prompts;

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { SoloSession, SoloSnapshot, StripRow } from "../../booth/contracts.ts";
-import { frameDetails } from "../../strip/index.ts";
+import { frameDetails, printRatio } from "../../strip/index.ts";
 import { useIsOn } from "../../switches/index.ts";
 import { Button } from "../../ui/index.ts";
 import type { Rendered } from "../booth/hooks/useRendered.ts";
@@ -8,6 +8,7 @@ import { CityField } from "../booth/stages/CityField.tsx";
 import { DecorateStage } from "../booth/stages/DecorateStage.tsx";
 import { FilmPicker } from "../booth/stages/FilmPicker.tsx";
 import { FramePicker } from "../booth/stages/FramePicker.tsx";
+import { StrengthPicker } from "../booth/stages/StrengthPicker.tsx";
 import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
 
 interface SoloDecorateProps {
@@ -28,6 +29,7 @@ export function SoloDecorate({ snapshot, session, strip }: SoloDecorateProps) {
     <DecorateStage
       title="Choose a frame"
       strip={strip}
+      ratio={printRatio(look.frame, snapshot.photos.length)}
       stripAlt={`Your strip in the ${frameDetails[look.frame].name} frame`}
       onBack={session.backToReview}
       sections={[
@@ -42,11 +44,19 @@ export function SoloDecorate({ snapshot, session, strip }: SoloDecorateProps) {
               {
                 name: "Film",
                 content: (
-                  <FilmPicker
-                    value={look.film}
-                    sample={sample}
-                    onChange={(film) => session.setLook({ film })}
-                  />
+                  <>
+                    <FilmPicker
+                      value={look.film}
+                      sample={sample}
+                      onChange={(film) => session.setLook({ film })}
+                    />
+                    {look.film !== "original" && (
+                      <StrengthPicker
+                        value={look.strength}
+                        onChange={(strength) => session.setLook({ strength })}
+                      />
+                    )}
+                  </>
                 ),
               },
             ]

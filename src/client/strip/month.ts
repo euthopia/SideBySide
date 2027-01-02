@@ -29,7 +29,9 @@ export async function printMonth({ title, rows }: MonthContent): Promise<HTMLCan
   pen.fillRect(0, 0, canvas.width, canvas.height);
 
   const [photos] = await Promise.all([
-    Promise.all(rows.map((row, index) => developRow(row, { width, height }, index, "original"))),
+    Promise.all(
+      rows.map((row, index) => developRow(row, { width, height }, index, { film: "original" })),
+    ),
     loadLettering(),
   ]);
   for (const [index, photo] of photos.entries()) {

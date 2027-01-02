@@ -17,7 +17,8 @@ const CARD = { inset: 92, top: 48, bottom: 40, radius: 40 };
 
 /** A paper from the Studio collection: a pattern, a name on a label, and a motif beside every photo. */
 export function studioPaper(design: StudioPaper): FramePainter {
-  const { title, paper, ink, accent } = design;
+  const { title, paper, ink, accent, lettering } = design;
+  const size = lettering === "pop" ? 64 : 92;
   const colour = (name: Ink): string =>
     name === "paper" ? paper : name === "ink" ? ink : name === "accent" ? accent : name;
 
@@ -65,7 +66,15 @@ export function studioPaper(design: StudioPaper): FramePainter {
     pen.fill();
     const [line] = drawLines(
       pen,
-      [{ text: title, font: "wordmark", size: 92, colour: ink, leading: 92 }],
+      [
+        {
+          text: title,
+          font: lettering === "pop" ? "pop" : "wordmark",
+          size,
+          colour: ink,
+          leading: size,
+        },
+      ],
       { x: seamX, middle, align: "centre" },
     );
     if (!line) return;

@@ -18,7 +18,7 @@ export const soloRetakesLeft = (snapshot: SoloSnapshot): number[] =>
 export const soloCurrentSlot = ({ shot, photos }: SoloSnapshot): number =>
   Math.max(shot?.slot ?? photos.indexOf(null), 0);
 
-/** Null until all four photos are taken. */
+/** Null until all the photos are taken. */
 export function soloStripContent({ photos, look }: SoloSnapshot): StripContent | null {
   const taken = photos.filter((photo) => photo !== null);
   if (taken.length < photos.length) return null;
@@ -26,6 +26,7 @@ export function soloStripContent({ photos, look }: SoloSnapshot): StripContent |
   return {
     frame: look.frame,
     film: look.film,
+    strength: look.strength,
     rows: taken.map((photo) => ({ kind: "full", photo })),
     date: look.showDate ? formatPrintDate(new Date()) : null,
     places: city ? [city.name] : [],

@@ -4,6 +4,7 @@ import {
   type Mood,
   RETAKES_PER_SLOT,
   SHOTS_PER_STRIP,
+  type SoloShots,
 } from "@shared/booth/vocabulary.ts";
 import type { SoloLook, SoloSnapshot, Style } from "../booth/contracts.ts";
 
@@ -16,6 +17,7 @@ export type SoloEvent =
   | { readonly type: "set-countdown"; readonly seconds: CountdownSeconds }
   | { readonly type: "set-mood"; readonly mood: Mood }
   | { readonly type: "set-group"; readonly group: boolean }
+  | { readonly type: "set-shots"; readonly shots: SoloShots }
   | { readonly type: "skip-prompt"; readonly slot: number }
   | { readonly type: "start" }
   | { readonly type: "pause" }
@@ -41,9 +43,16 @@ export function createSoloState(context: SoloContext, style: Partial<Style> = {}
   const settings = { countdown: 3, mood: "sweet", group: false } as const;
   return {
     ...settings,
-    ...emptyStrip(),
+    ...emptyStrip(SHOTS_PER_STRIP),
     prompts: pickPrompts(settings, SHOTS_PER_STRIP, [], context),
-    look: { frame: "ivory-classic", film: "original", ...style, showDate: true, city: null },
+    look: {
+      frame: "ivory-classic",
+      film: "original",
+      ...style,
+      strength: "full",
+      showDate: true,
+      city: null,
+    },
   };
 }
 
@@ -60,6 +69,8 @@ export function reduceSolo(
       return withFreshPrompts(state, { mood: event.mood }, context);
     case "set-group":
       return withFreshPrompts(state, { group: event.group }, context);
+    case "set-shots":
+      return setShots(state, event.shots, context);
     case "skip-prompt":
       return skipPrompt(state, event.slot, context);
     case "start": {
@@ -91,21 +102,30 @@ export function reduceSolo(
     case "start-over":
       return {
         ...state,
-        ...emptyStrip(),
-        prompts: pickPrompts(state, SHOTS_PER_STRIP, state.prompts, context),
+        ...emptyStrip(state.photos.length),
+        prompts: pickPrompts(state, state.photos.length, state.prompts, context),
       };
   }
 }
 
-const emptyStrip = () =>
+const emptyStrip = (shots: number) =>
   ({
     phase: "framing",
-    photos: Array<null>(SHOTS_PER_STRIP).fill(null),
+    photos: Array<null>(shots).fill(null),
     shot: null,
     challenger: null,
-    retakesUsed: Array<number>(SHOTS_PER_STRIP).fill(0),
+    retakesUsed: Array<number>(shots).fill(0),
     captureFailed: false,
   }) as const;
+
+/** Nobody loses a photo to a change of mind, so this is settled before the first one. */
+function setShots(state: SoloSnapshot, shots: SoloShots, context: SoloContext): SoloSnapshot {
+  const hasBegun = state.phase !== "framing" || state.photos.some((photo) => photo !== null);
+  if (hasBegun || shots === state.photos.length) return state;
+  const added = pickPrompts(state, shots, state.prompts, context);
+  const prompts = [...state.prompts, ...added].slice(0, shots);
+  return { ...state, ...emptyStrip(shots), prompts };
+}
 
 const move = (
   state: SoloSnapshot,
@@ -178,7 +198,7 @@ function withFreshPrompts(
   if (state.phase !== "framing") return state;
   const next = { ...state, ...change };
   const used = state.prompts.filter((_, slot) => state.photos[slot]);
-  const fresh = pickPrompts(next, SHOTS_PER_STRIP, used, context);
+  const fresh = pickPrompts(next, state.photos.length, used, context);
   const prompts = state.prompts.map((prompt, slot) =>
     state.photos[slot] ? prompt : (fresh[slot] ?? prompt),
   );

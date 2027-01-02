@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { type ReactNode, useEffect } from "react";
+import { type CSSProperties, type ReactNode, useEffect } from "react";
 import { PipAndFig } from "../../../mascots/index.ts";
 import { celebrate } from "../../../stickers/index.ts";
 import { Button, IconButton, ScreenTitle } from "../../../ui/index.ts";
@@ -12,6 +12,8 @@ interface KeepStageProps {
   /** Absent while the strip is printing, when nothing should compete with it. */
   readonly children: ReactNode;
   readonly tools?: ReactNode;
+  /** How many times taller than wide the print is. */
+  readonly ratio?: number;
   readonly onLeave: () => void;
 }
 
@@ -51,9 +53,13 @@ export function AddStickers({ keepsake: { picture }, onStart }: AddStickersProps
 }
 
 /** The finished strip in the dark, and a sheet of paper with what to do next. */
-export function KeepStage({ print, children, tools, onLeave }: KeepStageProps) {
+export function KeepStage({ print, children, tools, ratio = 3, onLeave }: KeepStageProps) {
   return (
-    <div className={styles.keep} data-theme="cherry">
+    <div
+      className={styles.keep}
+      data-theme="cherry"
+      style={{ "--print-ratio": ratio } as CSSProperties}
+    >
       <header className={styles.bar}>
         <IconButton
           label="Leave the booth"

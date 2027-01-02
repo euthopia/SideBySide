@@ -1,17 +1,13 @@
-/* Always on show, where no control is. */
+/* Always on show. It has a line of its own, so it never lies over the booth. */
 .badge {
-  position: fixed;
+  position: sticky;
   z-index: 3;
-  top: calc(env(safe-area-inset-top) + 3rem);
-  left: 50%;
-  padding: 0.25rem var(--space-3);
-  border-radius: var(--radius-control);
-  background: #fffbf4;
+  top: 0;
+  padding: calc(env(safe-area-inset-top) + 0.25rem) var(--space-3) 0.25rem;
+  background: var(--candy-butter);
   color: #211c1b;
   font-size: var(--text-xs);
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translateX(-50%);
+  text-align: center;
 }
 
 .turn {

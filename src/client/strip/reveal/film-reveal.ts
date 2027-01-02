@@ -13,7 +13,7 @@ export async function filmReveal(props: Props): Promise<Blob> {
   await output.start();
   for (let frame = 0; frame < REVEAL_SECONDS * FRAMES_PER_SECOND; frame += 1) {
     const at = frame / FRAMES_PER_SECOND;
-    projector.show(sceneAt(at));
+    projector.show(sceneAt(at, props.photos.length));
     // Waits while the encoder is behind, which also lets the page stay responsive.
     await film.add(at, 1 / FRAMES_PER_SECOND);
   }

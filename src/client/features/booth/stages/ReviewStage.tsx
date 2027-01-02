@@ -35,7 +35,7 @@ interface ReviewStageProps {
   readonly onContinue: () => void;
 }
 
-/** Look through the four photos, take one again, and decide between the two versions. */
+/** Look through the photos, take one again, and decide between the two versions. */
 export function ReviewStage(props: ReviewStageProps) {
   const { comparison } = props;
   return comparison ? (
@@ -77,7 +77,10 @@ function LookThrough({
       offline={offline}
       cue={
         <>
-          <ScreenTitle title="Your four photos" className={styles.title} />
+          <ScreenTitle
+            title={photos.length === 6 ? "Your six photos" : "Your four photos"}
+            className={styles.title}
+          />
           <p role="status">{notice ?? "Tap one to look closer or take it again."}</p>
         </>
       }

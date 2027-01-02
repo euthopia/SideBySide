@@ -2,7 +2,15 @@
  * The seams between the client's modules. Screens depend on these types and never on WebRTC,
  * WebSockets, getUserMedia or canvas directly.
  */
-import type { CountdownSeconds, FilmId, FrameId, Mood, Seat } from "@shared/booth/vocabulary.ts";
+import type {
+  CountdownSeconds,
+  FilmId,
+  FilmStrength,
+  FrameId,
+  Mood,
+  Seat,
+  SoloShots,
+} from "@shared/booth/vocabulary.ts";
 import type { Rejection, RoomCommand } from "@shared/room/commands.ts";
 import type { RoomState } from "@shared/room/state.ts";
 import type { Observable } from "./observable.ts";
@@ -98,6 +106,7 @@ export interface SoloSnapshot {
 export interface SoloLook {
   readonly frame: FrameId;
   readonly film: FilmId;
+  readonly strength: FilmStrength;
   readonly showDate: boolean;
   readonly city: string | null;
 }
@@ -107,6 +116,8 @@ export interface SoloSession extends Observable<SoloSnapshot> {
   setCountdown(seconds: CountdownSeconds): void;
   setMood(mood: Mood): void;
   setGroup(group: boolean): void;
+  /** Only before the first photo. */
+  setShots(shots: SoloShots): void;
   skipPrompt(slot: number): void;
   start(): void;
   pause(): void;
@@ -137,6 +148,8 @@ export type StripRow =
 export interface StripContent {
   readonly frame: FrameId;
   readonly film: FilmId;
+  /** Left out, the film goes on in full. */
+  readonly strength?: FilmStrength;
   readonly rows: readonly StripRow[];
   /** Already formatted for display, e.g. "1 January 2027". Null hides the line. */
   readonly date: string | null;
@@ -154,7 +167,7 @@ export interface MonthContent {
 }
 
 export interface StripRenderer {
-  /** 1080 x 3240 JPEG. */
+  /** 1080 x 3240 JPEG for four photos. Six are printed two by three, and are shorter. */
   strip(content: StripContent): Promise<Blob>;
   /** One joined picture on a card, 1080 pixels wide. Draws the first row only. */
   card(content: StripContent): Promise<Blob>;

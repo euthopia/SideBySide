@@ -84,6 +84,11 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
     phases: ["decorating"],
     apply: (state, { film }) => changeLook(state, { film }),
   },
+  "set-strength": {
+    hostOnly: true,
+    phases: ["decorating"],
+    apply: (state, { strength }) => changeLook(state, { strength }),
+  },
   "set-date": {
     hostOnly: true,
     phases: ["decorating"],
@@ -177,6 +182,7 @@ export function createRoomState(
     look: {
       frame: input.frame ?? "ivory-classic",
       film: input.film ?? "original",
+      strength: "full",
       showDate: true,
       firstStrip: false,
       cities: { host: null, guest: null },

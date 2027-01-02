@@ -22,7 +22,13 @@ export function aSoloSession(change: Partial<SoloSnapshot> = {}): FakeSoloSessio
     shot: null,
     challenger: null,
     retakesUsed: [0, 0, 0, 0],
-    look: { frame: "ivory-classic", film: "original", showDate: true, city: null },
+    look: {
+      frame: "ivory-classic",
+      film: "original",
+      strength: "full",
+      showDate: true,
+      city: null,
+    },
     captureFailed: false,
     ...change,
   });
@@ -36,6 +42,7 @@ export function aSoloSession(change: Partial<SoloSnapshot> = {}): FakeSoloSessio
     useCamera: () => undefined,
     setCountdown: ask("setCountdown"),
     setMood: ask("setMood"),
+    setShots: ask("setShots"),
     setGroup: ask("setGroup"),
     skipPrompt: ask("skipPrompt"),
     start: ask("start"),

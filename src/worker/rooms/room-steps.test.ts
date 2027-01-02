@@ -37,7 +37,7 @@ async function finish({ hostKeys: { roomId } }: Couple): Promise<void> {
     const record = storage.kv.get<RoomRecord>("room");
     if (!record) throw new Error("The room is gone");
     const { reveal: _reveal, ...sharing } = record.state.sharing;
-    const { film: _film, ...look } = record.state.look;
+    const { film: _film, strength: _strength, ...look } = record.state.look;
     const { secret: _secret, ...earlier } = record.state;
     const state = { ...earlier, phase: "finished", sharing, look };
     storage.kv.put("room", { ...record, state });
@@ -78,7 +78,7 @@ describe("steps of a live room", () => {
 });
 
 describe("a room from an earlier release", () => {
-  it("learns about new kinds of sharing, film and Secret Pose", async () => {
+  it("learns about new kinds of sharing, film, strength and Secret Pose", async () => {
     const couple = await seatCouple();
     await finish(couple);
     const state = await runInDurableObject(
@@ -89,7 +89,7 @@ describe("a room from an earlier release", () => {
       },
     );
     expect(state?.sharing.reveal).toEqual({ status: "private" });
-    expect(state?.look.film).toBe("original");
+    expect(state?.look).toMatchObject({ film: "original", strength: "full" });
     expect(state?.secret).toBe(false);
   });
 });

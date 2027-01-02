@@ -52,7 +52,7 @@
   position: relative;
   z-index: 1;
   width: calc(var(--strip-width) + 2 * var(--space-5));
-  height: calc(var(--strip-width) * 3 + var(--space-5));
+  height: calc(var(--strip-width) * var(--print-ratio) + var(--space-5));
   margin-top: calc((var(--space-3) + 0.4375rem) * -1);
   padding-inline: var(--space-5);
   overflow: hidden;

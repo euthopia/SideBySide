@@ -39,10 +39,15 @@ export function Cue({ slot, of = SHOTS_PER_STRIP, promptId, count, voice }: CueP
   );
 }
 
-export function ShotPosition({ slot }: { readonly slot: number }) {
+interface ShotPositionProps {
+  readonly slot: number;
+  readonly of?: number;
+}
+
+export function ShotPosition({ slot, of = SHOTS_PER_STRIP }: ShotPositionProps) {
   return (
     <p className={styles.position}>
-      {slot + 1} of {SHOTS_PER_STRIP}
+      {slot + 1} of {of}
     </p>
   );
 }

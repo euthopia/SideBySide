@@ -409,6 +409,7 @@ describe("decorating", () => {
     const changes: [Seat, RoomCommand][] = [
       ["host", { type: "set-frame", frame: "cherry-crush" }],
       ["host", { type: "set-film", film: "milk-tea" }],
+      ["host", { type: "set-strength", strength: "light" }],
       ["host", { type: "set-date", shown: false }],
       ["host", { type: "set-first-strip", shown: true }],
       ["guest", { type: "set-city", city: "lisbon" }],
@@ -425,6 +426,7 @@ describe("decorating", () => {
     expect(s.state.look).toEqual({
       frame: "cherry-crush",
       film: "milk-tea",
+      strength: "light",
       showDate: false,
       firstStrip: true,
       cities: { host: null, guest: "lisbon" },

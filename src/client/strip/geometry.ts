@@ -61,15 +61,19 @@ export function printLayout(
   };
 }
 
-/** The same four photos, two by two, for anywhere a long strip is too long. */
-export function squareLayout({ margin, top, gap, footer }: Proportions = PLAIN): PrintLayout {
+/** Photos two to a row, for six of them or for anywhere a long strip is too long. */
+export function pairsLayout(
+  photoCount: number,
+  { margin, top, gap, footer }: Proportions = PLAIN,
+): PrintLayout {
   const width = (PRINT_WIDTH - 2 * margin - gap) / 2;
   const height = width / FRAME_ASPECT;
-  const footerTop = top + 2 * height + gap;
+  const rows = Math.ceil(photoCount / 2);
+  const footerTop = top + rows * height + (rows - 1) * gap;
   return {
     width: PRINT_WIDTH,
     height: footerTop + footer,
-    photos: [0, 1, 2, 3].map((index) => ({
+    photos: Array.from({ length: photoCount }, (_, index) => ({
       x: margin + (index % 2) * (width + gap),
       y: top + Math.floor(index / 2) * (height + gap),
       width,
