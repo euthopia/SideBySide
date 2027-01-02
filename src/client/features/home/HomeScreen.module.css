@@ -12,7 +12,7 @@
 }
 
 /* Someone coming back sees more here, and may have to scroll for it on a small phone. */
-.opening:has(.offer > :nth-child(3)) {
+.opening:has(.offer > :nth-child(4)) {
   height: auto;
   min-height: 100svh;
 }
@@ -85,6 +85,19 @@
 
 .brandLine:focus {
   outline: none;
+}
+
+.promise {
+  max-width: 30rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Where height is scarce, the first sentence has to do. */
+@media (max-height: 42rem) {
+  .promise span {
+    display: none;
+  }
 }
 
 .actions {

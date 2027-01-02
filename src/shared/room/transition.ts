@@ -1,5 +1,5 @@
 import { choosePrompts } from "../booth/prompts.ts";
-import { type InviteCardId, type Seat, SHOTS_PER_STRIP } from "../booth/vocabulary.ts";
+import { type Seat, SHOTS_PER_STRIP } from "../booth/vocabulary.ts";
 import type { RoomCommand, RoomCommandType } from "./commands.ts";
 import {
   type RoomEvent,
@@ -8,6 +8,7 @@ import {
   type TransitionContext,
   type TransitionResult,
 } from "./events.ts";
+import type { CreateRoomRequest } from "./protocol.ts";
 import { admit, connect, disconnect, knock, withdrawKnock } from "./rules/admission.ts";
 import {
   ALL_PRIVATE,
@@ -71,6 +72,11 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
     hostOnly: true,
     phases: ["decorating"],
     apply: (state, { frame }) => changeLook(state, { frame }),
+  },
+  "set-film": {
+    hostOnly: true,
+    phases: ["decorating"],
+    apply: (state, { film }) => changeLook(state, { film }),
   },
   "set-date": {
     hostOnly: true,
@@ -145,7 +151,7 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
 };
 
 export function createRoomState(
-  input: { hostName: string; card: InviteCardId; expiresAt: number },
+  input: CreateRoomRequest & { readonly expiresAt: number },
   { random }: TransitionContext,
 ): RoomState {
   const mood = "surprise";
@@ -162,7 +168,8 @@ export function createRoomState(
     slots: Array.from({ length: SHOTS_PER_STRIP }, () => EMPTY_SLOT),
     shot: null,
     look: {
-      frame: "ivory-classic",
+      frame: input.frame ?? "ivory-classic",
+      film: input.film ?? "original",
       showDate: true,
       firstStrip: false,
       cities: { host: null, guest: null },

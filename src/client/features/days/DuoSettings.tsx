@@ -2,9 +2,10 @@ import type { Day } from "@shared/days/calendar.ts";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useSubmission } from "../../app/hooks/index.ts";
+import { CarryOnByPhone } from "../../app/phone-handoff/index.ts";
 import { dailyReminder, endDuo } from "../../days/index.ts";
 import { type Access, linkTo } from "../../sealed/index.ts";
-import { Button, CopyButton, Dialog, InlineNotice, TextField } from "../../ui/index.ts";
+import { Button, Dialog, InlineNotice, TextField } from "../../ui/index.ts";
 import { download } from "../booth/deliver-files.ts";
 import { ReportLink } from "../booth/live/ReportLink.tsx";
 import styles from "./days.module.css";
@@ -20,8 +21,11 @@ export function DuoSettings(props: DuoSettingsProps) {
   return (
     <section className={styles.settings} aria-label="Settings">
       <Reminder {...props} />
-      <CopyButton text={linkTo("days", props.access)} label="Copy my own link" variant="quiet" />
-      <p>Your own link opens this on another phone. Don’t pass it on.</p>
+      <CarryOnByPhone
+        url={linkTo("days", props.access)}
+        label="Open my side on another phone"
+        variant="quiet"
+      />
       <End {...props} />
       <ReportLink inviteKey={`days:${props.access.id}`} />
     </section>

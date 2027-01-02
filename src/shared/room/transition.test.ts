@@ -148,6 +148,7 @@ describe("every room", () => {
       { type: "set-mood", mood: "cool" },
       { type: "set-countdown", seconds: 5 },
       { type: "set-frame", frame: "red-thread" },
+      { type: "set-film", film: "milk-tea" },
       { type: "admit", knockId: "k1" },
     ];
     for (const command of hostOnly) expect(s.do("guest", command)).toBe("not-allowed");
@@ -397,6 +398,7 @@ describe("decorating", () => {
       });
     const changes: [Seat, RoomCommand][] = [
       ["host", { type: "set-frame", frame: "cherry-crush" }],
+      ["host", { type: "set-film", film: "milk-tea" }],
       ["host", { type: "set-date", shown: false }],
       ["host", { type: "set-first-strip", shown: true }],
       ["guest", { type: "set-city", city: "lisbon" }],
@@ -412,6 +414,7 @@ describe("decorating", () => {
     }
     expect(s.state.look).toEqual({
       frame: "cherry-crush",
+      film: "milk-tea",
       showDate: false,
       firstStrip: true,
       cities: { host: null, guest: "lisbon" },

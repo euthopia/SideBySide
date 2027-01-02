@@ -2,6 +2,24 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.12.0 (2027-01-02)
+
+### Added
+
+- “Continue on my phone”. At a computer without a camera, scan a code and carry on with the same booth, heart or day, with your name and card already filled in.
+- The server side of choosing a film. Its screens follow in the next version.
+- The home page shows how it works: two rooms slide together, the booth counts down and flashes, and the strip comes out.
+
+### Changed
+
+- The home page says what this is in one sentence.
+- Camera problems explain themselves the same way everywhere, and never lose what you have filled in.
+- In Day by Day, the link to your own side is now a code for your other phone, kept well apart from the invitation for your partner.
+
+### Fixed
+
+- “Copied” turns back into the button it was after two seconds.
+
 ## 0.11.0 (2027-01-02)
 
 ### Added

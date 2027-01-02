@@ -1,6 +1,6 @@
 {
   "name": "side-by-side",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "description": "The photobooth for people who are apart.",
@@ -35,6 +35,7 @@
     "mediabunny": "1.66.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "uqr": "0.1.3",
     "valibot": "^1.6.0",
     "wouter": "^3.13.0"
   },

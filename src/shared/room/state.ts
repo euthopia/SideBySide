@@ -1,5 +1,6 @@
 import type {
   CountdownSeconds,
+  FilmId,
   FrameId,
   InviteCardId,
   Mood,
@@ -94,6 +95,7 @@ export interface Shot {
 
 export interface Look {
   readonly frame: FrameId;
+  readonly film: FilmId;
   readonly showDate: boolean;
   readonly firstStrip: boolean;
   /** City id per seat (see booth/cities.ts), or null when that person keeps it hidden. */

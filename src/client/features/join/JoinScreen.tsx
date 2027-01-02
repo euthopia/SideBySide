@@ -5,6 +5,7 @@ import { BlankTicket } from "../invite/InviteTicket.tsx";
 import { CameraCheck } from "./CameraCheck.tsx";
 import { ClosedInvitation } from "./ClosedInvitation.tsx";
 import { DeclinedInvitation } from "./DeclinedInvitation.tsx";
+import { nameInLink } from "./name-in-link.ts";
 import { OwnInvitation } from "./OwnInvitation.tsx";
 import { ReceivedInvitation } from "./ReceivedInvitation.tsx";
 import { TicketFigure } from "./TicketFigure.tsx";
@@ -14,7 +15,7 @@ import { useInvitation } from "./useInvitation.ts";
 export default function JoinScreen({ inviteKey }: { readonly inviteKey: string }) {
   const { invitation, close, retry } = useInvitation(inviteKey);
   const [step, setStep] = useState<"reading" | "camera" | "declined">("reading");
-  const [name, setName] = useState("");
+  const [name, setName] = useState(() => nameInLink(window.location.hash));
   const [isOwn] = useState(() => savedSeat.load()?.invite?.inviteKey === inviteKey);
 
   if (isOwn) return <OwnInvitation />;

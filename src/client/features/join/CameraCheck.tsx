@@ -7,6 +7,7 @@ import { Button, InlineNotice, Screen } from "../../ui/index.ts";
 import { type CameraState, useCamera } from "../booth/hooks/useCamera.ts";
 import { CameraProblem } from "./CameraProblem.tsx";
 import { HalfPreview } from "./HalfPreview.tsx";
+import { linkWithName } from "./name-in-link.ts";
 import type { OpenInvitation } from "./useInvitation.ts";
 
 interface CameraCheckProps {
@@ -40,7 +41,14 @@ export function CameraCheck({ invitation, name, onBack, onClosed }: CameraCheckP
     });
 
   if (state.status === "failed") {
-    return <CameraProblem fault={state.fault} onRetry={retry} onBack={onBack} />;
+    return (
+      <CameraProblem
+        fault={state.fault}
+        url={linkWithName(inviteKey, name)}
+        onRetry={retry}
+        onBack={onBack}
+      />
+    );
   }
 
   return (

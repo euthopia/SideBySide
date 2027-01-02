@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import {
   COUNTDOWN_SECONDS,
+  FILM_IDS,
   FRAME_IDS,
   MOODS,
   SHARE_MEDIA,
@@ -22,6 +23,7 @@ export const roomCommandSchema = v.variant("type", [
   v.object({ type: v.literal("set-mood"), mood: v.picklist(MOODS) }),
   v.object({ type: v.literal("start") }),
   v.object({ type: v.literal("set-frame"), frame: v.picklist(FRAME_IDS) }),
+  v.object({ type: v.literal("set-film"), film: v.picklist(FILM_IDS) }),
   v.object({ type: v.literal("set-date"), shown: v.boolean() }),
   v.object({ type: v.literal("set-first-strip"), shown: v.boolean() }),
 

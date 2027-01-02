@@ -30,6 +30,10 @@ export default function HomeScreen() {
           </div>
           <div className={styles.offer}>
             <ScreenTitle title="Two cities, one strip." className={styles.brandLine} />
+            <p className={styles.promise}>
+              Take four photos together, wherever you are.{" "}
+              <span>Two cameras, one countdown, nothing to download.</span>
+            </p>
             <TodayWith />
             <ReturnToBooth />
             <ReturnToHeart />

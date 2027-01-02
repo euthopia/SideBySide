@@ -1,4 +1,5 @@
 import type { RoomStep } from "@shared/ledger/protocol.ts";
+import { linkToSeat, savedSeat } from "../../../api/index.ts";
 import type { LiveSession, LiveSnapshot } from "../../../booth/contracts.ts";
 import { Screen } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
@@ -63,11 +64,12 @@ export function LiveStage(props: LiveStageProps) {
     );
   }
   if (camera.status === "failed" && seated?.room.phase !== "review") {
+    const ownSeat = savedSeat.load();
     return (
       <CameraHelp
         fault={camera.fault}
         onRetry={booth.camera.retry}
-        continueAt={seated?.seat === "host" ? "/invite" : "/code"}
+        continueAt={ownSeat ? linkToSeat(ownSeat) : "/code"}
         onLeave={onLeave}
       />
     );

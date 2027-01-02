@@ -1,7 +1,10 @@
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "./Button.tsx";
 import styles from "./CopyButton.module.css";
+
+/** Long enough to read, short enough that the button says what it does again. */
+const CONFIRMED_FOR_MS = 2_000;
 
 interface CopyButtonProps {
   readonly text: string;
@@ -12,6 +15,12 @@ interface CopyButtonProps {
 /** Copies text and says so. When the browser refuses, it shows the text ready to copy by hand. */
 export function CopyButton({ text, label, variant = "secondary" }: CopyButtonProps) {
   const [outcome, setOutcome] = useState<"copied" | "refused" | null>(null);
+
+  useEffect(() => {
+    if (outcome !== "copied") return;
+    const timer = setTimeout(() => setOutcome(null), CONFIRMED_FOR_MS);
+    return () => clearTimeout(timer);
+  }, [outcome]);
 
   const copy = async () => {
     try {

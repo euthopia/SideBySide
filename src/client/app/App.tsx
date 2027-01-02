@@ -13,6 +13,7 @@ const JoinScreen = lazy(() => import("../features/join/JoinScreen.tsx"));
 const CodeScreen = lazy(() => import("../features/join/CodeScreen.tsx"));
 const PrivacyScreen = lazy(() => import("../features/privacy/PrivacyScreen.tsx"));
 const ReportScreen = lazy(() => import("../features/report/ReportScreen.tsx"));
+const ContinueScreen = lazy(() => import("../features/continue/ContinueScreen.tsx"));
 const BoothRoute = lazy(loadBooth);
 const SoloBooth = lazy(loadSoloBooth);
 const StartHeartScreen = lazy(() => import("../features/heart/StartHeartScreen.tsx"));
@@ -37,6 +38,7 @@ export function App() {
           </Route>
           <Route path="/code" component={CodeScreen} />
           <Route path="/booth" component={BoothRoute} />
+          <Route path="/continue" component={ContinueScreen} />
           <Route path="/solo" component={SoloBooth} />
           <Route path="/heart" component={StartHeartScreen} />
           <Route path="/heart/:heartId">

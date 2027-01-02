@@ -177,7 +177,7 @@ describe("a camera that does not open", () => {
     vi.mocked(openCamera).mockRejectedValueOnce(new CameraError(fault));
     await checkCamera();
     await heading(title);
-    expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue on my phone" })).toBeTruthy();
 
     press("Try again");
     expect(await heading("Only you can see this")).toBeTruthy();

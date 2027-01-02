@@ -1,5 +1,11 @@
 import * as v from "valibot";
-import { INVITE_CARD_IDS, type InviteCardId, type Seat } from "../booth/vocabulary.ts";
+import {
+  FILM_IDS,
+  FRAME_IDS,
+  INVITE_CARD_IDS,
+  type InviteCardId,
+  type Seat,
+} from "../booth/vocabulary.ts";
 import { ROOM_STEPS } from "../ledger/protocol.ts";
 import { type Rejection, roomCommandSchema } from "./commands.ts";
 import type { RoomState } from "./state.ts";
@@ -24,6 +30,9 @@ export const nameSchema = v.pipe(
 export const createRoomSchema = v.object({
   hostName: nameSchema,
   card: v.picklist(INVITE_CARD_IDS),
+  /** A style the host picked before starting. Both can still change it together. */
+  frame: v.exactOptional(v.picklist(FRAME_IDS)),
+  film: v.exactOptional(v.picklist(FILM_IDS)),
 });
 export type CreateRoomRequest = v.InferOutput<typeof createRoomSchema>;
 

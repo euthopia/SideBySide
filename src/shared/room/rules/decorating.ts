@@ -27,6 +27,7 @@ export function changeLook(
   const look = { ...state.look, ...change };
   const isSame =
     look.frame === state.look.frame &&
+    look.film === state.look.film &&
     look.showDate === state.look.showDate &&
     look.firstStrip === state.look.firstStrip;
   return accept(isSame ? state : { ...reopen(state, "decorating"), look });

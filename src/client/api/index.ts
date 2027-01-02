@@ -9,4 +9,4 @@ export {
   type Report,
   replaceInvite,
 } from "./rooms.ts";
-export { type SavedSeat, savedSeat } from "./saved-seat.ts";
+export { linkToSeat, type SavedSeat, savedSeat, seatFromLink } from "./saved-seat.ts";

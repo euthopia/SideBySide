@@ -196,6 +196,7 @@ export function roomState(overrides: Partial<RoomState> = {}): RoomState {
     shot: null,
     look: {
       frame: "ivory-classic",
+      film: "original",
       showDate: true,
       firstStrip: false,
       cities: { host: null, guest: null },

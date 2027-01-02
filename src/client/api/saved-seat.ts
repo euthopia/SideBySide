@@ -25,11 +25,32 @@ const savedSeatSchema = v.object({
 });
 const storedSeatSchema = v.pipe(v.string(), v.parseJson(), savedSeatSchema);
 
+/**
+ * An address that brings a seat to another device. The seat goes after the #, which browsers never
+ * send to a server, so it can't end up in a log.
+ */
+export const linkToSeat = (seat: SavedSeat): string =>
+  `${window.location.origin}/continue#${encodeURIComponent(JSON.stringify(seat))}`;
+
+export const seatFromLink = (hash: string): SavedSeat | null => parseSeat(decode(hash.slice(1)));
+
+function decode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return "";
+  }
+}
+
+function parseSeat(text: string | null): SavedSeat | null {
+  const seat = v.safeParse(storedSeatSchema, text);
+  return seat.success && seat.output.expiresAt > Date.now() ? seat.output : null;
+}
+
 /** The seat this device holds, so a reload or reopened browser returns to the same room. */
 export const savedSeat = {
   load(): SavedSeat | null {
-    const seat = v.safeParse(storedSeatSchema, deviceStorage.read(STORAGE_KEY));
-    return seat.success && seat.output.expiresAt > Date.now() ? seat.output : null;
+    return parseSeat(deviceStorage.read(STORAGE_KEY));
   },
   save(seat: SavedSeat): void {
     deviceStorage.write(STORAGE_KEY, JSON.stringify(seat));

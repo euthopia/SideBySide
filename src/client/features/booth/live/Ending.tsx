@@ -72,7 +72,7 @@ function explain(because: LiveEnding, partnerName: string, onReopen: () => void)
     case "replaced":
       return {
         title: "The booth is open somewhere else",
-        text: "You opened it in another tab or window. Carry on there, or bring it back here.",
+        text: "You opened it on another device, or in another tab. Carry on there, or bring it back here.",
         next: <Button onClick={onReopen}>Use it here instead</Button>,
       };
   }

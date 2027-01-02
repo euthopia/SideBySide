@@ -24,6 +24,18 @@ export const FRAME_IDS = [
 ] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
 
+/** How the photos are developed. "original" is the booth's own gentle print, as it has always been. */
+export const FILM_IDS = [
+  "original",
+  "cherry-flash",
+  "milk-tea",
+  "seoul-diary",
+  "tokyo-2004",
+  "silver-kiss",
+  "picnic",
+] as const;
+export type FilmId = (typeof FILM_IDS)[number];
+
 export const INVITE_CARD_IDS = [
   "classic",
   "romantic",

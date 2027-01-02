@@ -11,6 +11,7 @@ const PAGES = [
   "/heart",
   "/days",
   "/desk",
+  "/continue",
   "/nowhere",
 ];
 const SIZES = [
@@ -43,6 +44,23 @@ for (const path of PAGES) {
     expect(problems).toEqual([]);
   });
 }
+
+test("the home page shows two rooms that meet, and plays again when asked", async ({ page }) => {
+  await page.goto("/");
+  const booth = page.getByRole("img", { name: /^A photobooth/ });
+  const gap = () =>
+    booth.evaluate((front) => {
+      const [left, right] = [...front.querySelectorAll("img")].map((half) =>
+        half.getBoundingClientRect(),
+      );
+      return Math.round(Math.abs((left?.top ?? 0) - (right?.top ?? 0)));
+    });
+  const again = page.getByRole("button", { name: "Play it again" });
+  expect(await gap()).toBeGreaterThan(10);
+  await expect.poll(gap, { timeout: 8_000 }).toBe(0);
+  await again.click();
+  expect(await gap()).toBeGreaterThan(10);
+});
 
 test("an unknown invitation reveals nothing", async ({ page }) => {
   await page.goto("/join/not-a-real-invitation");

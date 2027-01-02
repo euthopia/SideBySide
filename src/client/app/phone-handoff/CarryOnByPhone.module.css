@@ -1,0 +1,13 @@
+.code {
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: var(--radius-sheet);
+  background: #fff;
+  overflow: clip;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}

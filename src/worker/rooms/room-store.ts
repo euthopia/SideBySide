@@ -24,10 +24,14 @@ export interface RoomRecord {
   readonly countedSteps?: readonly RoomStep[];
 }
 
-/** A room opened before a release may not know every kind of sharing that release added. */
+/** A room opened before a release may not know everything that release added. */
 const upToDate = (record: RoomRecord): RoomRecord => ({
   ...record,
-  state: { ...record.state, sharing: { ...ALL_PRIVATE, ...record.state.sharing } },
+  state: {
+    ...record.state,
+    look: { ...record.state.look, film: record.state.look.film ?? "original" },
+    sharing: { ...ALL_PRIVATE, ...record.state.sharing },
+  },
 });
 
 /**

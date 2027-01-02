@@ -48,7 +48,7 @@ export class RoomObject extends DurableObject<Env> {
 
   /* ------------------------------------------------------------ Called by the Worker */
 
-  async create(roomId: string, { hostName, card }: CreateRoomRequest): Promise<CreateRoomResponse> {
+  async create(roomId: string, request: CreateRoomRequest): Promise<CreateRoomResponse> {
     const expiresAt = Date.now() + ROOM_LIFETIME_MS;
     const seatKey = randomToken(256);
     const hostKeyHash = await hashSecret(seatKey);
@@ -56,7 +56,7 @@ export class RoomObject extends DurableObject<Env> {
 
     this.#store.create({
       roomId,
-      state: createRoomState({ hostName, card, expiresAt }, transitionContext()),
+      state: createRoomState({ ...request, expiresAt }, transitionContext()),
       seatKeyHashes: { host: hostKeyHash, guest: null },
       applicant: null,
       refusedKeyHash: null,
