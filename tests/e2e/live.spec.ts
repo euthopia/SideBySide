@@ -103,3 +103,38 @@ test("the strip still finishes when the phones cannot connect directly", async (
   await approve(guest.page);
   expect((await saveStrip(host.page)).byteLength).toBeGreaterThan(50_000);
 });
+
+test("the two of them can keep a video of the strip", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const host = await openPhone(browser);
+  const guest = await openPhone(browser);
+  const { code } = await createInvitation(host.page, "Mia");
+  await knockWithCode(guest.page, code, "Jay");
+  await host.page.getByRole("button", { name: "Let in" }).click();
+  await takeFourShots(host.page, guest.page);
+  await host.page.getByRole("button", { name: "Choose a frame" }).click();
+  await approve(host.page);
+  await approve(guest.page);
+
+  await host.page.getByRole("button", { name: "Make a video" }).click();
+  const save = host.page.getByRole("button", { name: "Save video" });
+  await expect(save).toBeVisible({ timeout: 150_000 });
+  const film = await host.page
+    .locator("video[aria-label*='finished strip']")
+    .evaluate(async (video: HTMLVideoElement) => {
+      if (video.readyState < 1)
+        await new Promise((seen) => video.addEventListener("loadedmetadata", seen));
+      return { width: video.videoWidth, height: video.videoHeight, seconds: video.duration };
+    });
+  expect(film).toMatchObject({ width: 1080, height: 1920 });
+  expect(film.seconds).toBeCloseTo(8, 1);
+
+  const [download] = await Promise.all([host.page.waitForEvent("download"), save.click()]);
+  expect(download.suggestedFilename()).toBe("side-by-side.mp4");
+  const mp4 = await readFile(await download.path());
+  expect(mp4.subarray(4, 8).toString()).toBe("ftyp");
+  expect(mp4.byteLength).toBeLessThan(16_000_000);
+
+  await host.page.getByRole("button", { name: "Ask to share the video" }).click();
+  await expect(guest.page.getByText("Mia would like to share the video.")).toBeVisible();
+});

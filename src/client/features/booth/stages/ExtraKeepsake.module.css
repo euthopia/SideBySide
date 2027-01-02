@@ -1,21 +1,22 @@
-.gif {
+.extra {
   display: grid;
   grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
 
-.gif img {
+.extra img,
+.extra video {
   width: 100%;
   box-shadow: var(--shadow-print);
 }
 
-.gif > div {
+.extra > div {
   display: grid;
   gap: var(--space-3);
 }
 
-.gif h2 {
+.extra h2 {
   font-size: var(--text-title);
   font-style: italic;
 }

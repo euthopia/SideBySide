@@ -13,6 +13,7 @@ import { SoundToggle } from "../stages/BoothTools.tsx";
 import { GifKeepsake } from "../stages/GifKeepsake.tsx";
 import { KeepStage } from "../stages/KeepStage.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
+import { RevealKeepsake } from "../stages/RevealKeepsake.tsx";
 import { RevealPrint } from "../stages/RevealPrint.tsx";
 import { SaveChoices } from "../stages/SaveChoices.tsx";
 import styles from "./live.module.css";
@@ -53,7 +54,6 @@ export function LiveKeep({
   const reveal = useReveal(
     useCallback(() => (revealAt ?? 0) - session.serverNow(), [revealAt, session]),
   );
-  const canMakeGif = useIsOn("gif");
   const canDoDays = useIsOn("days");
   const keepsake = useKeepsake(prints, () => countStep("saved"));
   const canAsk = !ending && !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected);
@@ -70,6 +70,13 @@ export function LiveKeep({
       onShared={() => countStep("share_sheet_opened")}
     />
   );
+
+  /** A partner may ask about something this person never made, and still needs an answer. */
+  const unansweredQuestion = (medium: "gif" | "reveal"): ReactNode => {
+    const agreement = room.sharing[medium];
+    const isAsked = agreement.status === "requested" && agreement.by !== seat;
+    return isAsked && !prints[medium].blob && sharing(medium, []);
+  };
 
   return (
     <KeepStage
@@ -97,14 +104,18 @@ export function LiveKeep({
           <SaveChoices keepsake={keepsake} />
           {sharing("strip", keepsake.files)}
           {keepsake.attempt && <AnalyticsConsent />}
-          {canMakeGif && (
-            <GifKeepsake
-              gif={prints.gif}
-              onRequest={() => prints.request("gif")}
-              onSave={(files) => void keepsake.save(files)}
-              sharing={(files) => sharing("gif", files)}
-            />
-          )}
+          {unansweredQuestion("reveal")}
+          <RevealKeepsake
+            prints={prints}
+            onSave={(files) => void keepsake.save(files)}
+            sharing={(files) => sharing("reveal", files)}
+          />
+          {unansweredQuestion("gif")}
+          <GifKeepsake
+            prints={prints}
+            onSave={(files) => void keepsake.save(files)}
+            sharing={(files) => sharing("gif", files)}
+          />
           <div className={styles.afterwards}>
             <Button variant="quiet" onClick={reveal.replay}>
               Print it again

@@ -2,6 +2,16 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.11.0 (2027-01-02)
+
+### Added
+
+- A video of your strip. Two rooms drift together, the flash goes off, and the strip comes out, in eight upright seconds ready for Reels and TikTok. Your phone makes it and nothing is uploaded. Sharing it needs its own yes from both of you, and it shows the public address, never your booth.
+
+### Fixed
+
+- When one of you asks to share the GIF, the other now sees the question even if they haven’t made a GIF themselves.
+
 ## 0.10.0 (2027-01-02)
 
 ### Added

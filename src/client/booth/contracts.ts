@@ -150,4 +150,6 @@ export interface StripRenderer {
   sheet(content: StripContent): Promise<Blob>;
   /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */
   gif(content: StripContent): Promise<Blob>;
+  /** Eight silent seconds of two rooms becoming one strip, as an upright MP4. Loaded on demand. */
+  reveal(content: StripContent): Promise<Blob>;
 }

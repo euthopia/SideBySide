@@ -9,6 +9,7 @@ const LABELS: Readonly<Record<SwitchName, string>> = {
   hearts: "Finish My Heart",
   days: "Day by Day",
   gif: "GIFs",
+  reveal: "Strip videos",
   coach: "Pose coach",
   "touch-up": "Touch-up",
 };

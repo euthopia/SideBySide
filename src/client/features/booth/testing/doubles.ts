@@ -15,4 +15,5 @@ export const aStripRenderer = (): StripRenderer => ({
   card: () => Promise.resolve(new Blob(["card"], { type: "image/jpeg" })),
   sheet: () => Promise.resolve(new Blob(["sheet"], { type: "image/jpeg" })),
   gif: () => Promise.resolve(new Blob(["gif"], { type: "image/gif" })),
+  reveal: () => Promise.resolve(new Blob(["reveal"], { type: "video/mp4" })),
 });

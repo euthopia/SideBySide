@@ -2,7 +2,6 @@ import { useState } from "react";
 import { track } from "../../api/index.ts";
 import { AnalyticsConsent } from "../../app/analytics-consent/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
-import { useIsOn } from "../../switches/index.ts";
 import { Button, ScreenTitle } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../booth/hooks/useKeepsake.ts";
@@ -36,7 +35,6 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
     setSaved(true);
     track({ name: "saved", mode: "solo" });
   });
-  const canMakeGif = useIsOn("gif");
   const [, secondCopy] = keepsake.files;
 
   return (
@@ -64,16 +62,11 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
           />
           {saved && <FarAwayOffer />}
           {keepsake.attempt && <AnalyticsConsent />}
-          {canMakeGif && (
-            <GifKeepsake
-              gif={prints.gif}
-              onRequest={() => prints.request("gif")}
-              onSave={(files) => void keepsake.save(files)}
-              sharing={(files) => (
-                <ShareAfterAsking label="Share GIF" group={group} files={files} />
-              )}
-            />
-          )}
+          <GifKeepsake
+            prints={prints}
+            onSave={(files) => void keepsake.save(files)}
+            sharing={(files) => <ShareAfterAsking label="Share GIF" group={group} files={files} />}
+          />
           <div className={styles.afterwards}>
             <Button variant="quiet" onClick={reveal.replay}>
               Print it again

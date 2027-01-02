@@ -3,13 +3,14 @@ import type { StripContent, StripRenderer } from "../../../booth/contracts.ts";
 import { createStripRenderer } from "../../../strip/index.ts";
 import { type Rendered, useRendered } from "./useRendered.ts";
 
-type Extra = "sheet" | "gif";
+type Extra = "sheet" | "gif" | "reveal";
 
 export interface StripPrints {
   readonly strip: Rendered;
   readonly sheet: Rendered;
   readonly gif: Rendered;
-  /** Sheets and GIFs take a moment, so they are made only once somebody asks. */
+  readonly reveal: Rendered;
+  /** Everything but the strip takes a moment, so it is made only once somebody asks. */
   request(extra: Extra): void;
 }
 
@@ -19,6 +20,7 @@ export function useStripPrints(latest: StripContent | null): StripPrints {
   const [requested, setRequested] = useState<Readonly<Record<Extra, boolean>>>({
     sheet: false,
     gif: false,
+    reveal: false,
   });
   const content = useUnchanged(latest);
 
@@ -37,11 +39,17 @@ export function useStripPrints(latest: StripContent | null): StripPrints {
       [renderer, content, requested.gif],
     ),
   );
+  const reveal = useRendered(
+    useMemo(
+      () => (content && requested.reveal ? () => renderer.reveal(content) : null),
+      [renderer, content, requested.reveal],
+    ),
+  );
   const request = useCallback(
     (extra: Extra) => setRequested((current) => ({ ...current, [extra]: true })),
     [],
   );
-  return { strip, sheet, gif, request };
+  return { strip, sheet, gif, reveal, request };
 }
 
 /** Room updates arrive for many reasons. Only a real change to the strip should draw it again. */

@@ -227,6 +227,15 @@ describe("the finished strip", () => {
     ]);
   });
 
+  it("asks about a GIF or a video even if this person never made one", async () => {
+    for (const medium of ["gif", "reveal"] as const) {
+      const session = await keep({ [medium]: { status: "requested", by: "guest" } });
+      press("Yes");
+      expect(session.sent).toEqual([{ type: "answer-sharing", medium, approve: true }]);
+      cleanup();
+    }
+  });
+
   it("opens the share menu only after both agreed", async () => {
     const share = vi.fn(async () => undefined);
     Object.assign(navigator, { share, canShare: () => true });

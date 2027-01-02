@@ -25,6 +25,17 @@ export function createStripRenderer(): StripRenderer {
       const [{ encodeGif }, stills] = await Promise.all([import("./gif.ts"), gifStills(content)]);
       return encodeGif(stills);
     },
+    async reveal(content) {
+      const [{ filmReveal }, { PHOTO }, strip] = await Promise.all([
+        import("./reveal/film-reveal.ts"),
+        import("./reveal/paint.ts"),
+        printStrip(content),
+      ]);
+      const photos = await Promise.all(
+        content.rows.map((row, index) => developRow(row, PHOTO, index)),
+      );
+      return filmReveal({ photos, strip, content });
+    },
   };
 }
 

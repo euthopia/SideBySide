@@ -16,4 +16,6 @@ export const COLOURS = {
   flashRed: "#e2465a",
   butter: "#f0d9a4",
   butterDeep: "#dcb86e",
+  velvetShade: "#30040d",
+  velvetLight: "#6b0a1c",
 } as const;

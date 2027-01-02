@@ -56,3 +56,6 @@ function printFiles(format: PrintFormat, blob: Blob | null): File[] {
 
 export const gifFile = (blob: Blob): File =>
   new File([blob], "side-by-side.gif", { type: "image/gif" });
+
+export const revealFile = (blob: Blob): File =>
+  new File([blob], "side-by-side.mp4", { type: "video/mp4" });
