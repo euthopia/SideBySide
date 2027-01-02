@@ -11,61 +11,58 @@
   font-size: clamp(2.25rem, 9.5vw, 4.5rem);
 }
 
+/* Two to a row on a phone. However many there are, the last row is a full one. */
 .ways ul {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* One colour for each pace, and something that belongs to it. */
-/* biome-ignore-start lint/style/noDescendingSpecificity: each colour is set once, and states come after. */
+.ways li {
+  flex: 1 1 calc(50% - var(--space-3));
+  min-width: 0;
+}
+
 .way {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 8rem;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
-  align-items: end;
+  justify-content: space-between;
   height: 100%;
-  min-height: 11rem;
-  padding: var(--space-5) var(--space-4) var(--space-5) var(--space-5);
-  border-radius: 1.75rem;
-  background: var(--candy-pink);
+  min-height: 13rem;
+  padding: var(--space-4);
+  border-radius: 1.5rem;
+  background: var(--candy-sky);
   color: #211c1b;
   text-decoration: none;
   overflow: clip;
   transition: transform 380ms var(--bounce);
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: each colour is set once, and states come after. */
 li:nth-child(2) .way {
-  background: var(--candy-sky);
+  background: var(--candy-butter);
 }
 
 li:nth-child(3) .way {
-  background: var(--candy-butter);
-}
-
-li:nth-child(4) .way {
   background: var(--candy-mint);
 }
 
-li:nth-child(5) .way {
+li:nth-child(4) .way {
   background: var(--candy-pink);
 }
 
-li:nth-child(6) .way {
+li:nth-child(5) .way {
   background: var(--candy-butter);
-}
-
-.way > :first-child {
-  align-self: start;
 }
 
 .way h3 {
   color: #8d0420;
   font-family: var(--font-display);
-  font-size: clamp(1.625rem, 7vw, 2.75rem);
+  font-size: clamp(1.375rem, 6vw, 2.25rem);
   font-weight: 400;
   line-height: 1.05;
 }
@@ -78,14 +75,10 @@ li:nth-child(6) .way {
 }
 
 .picture {
-  margin-bottom: calc(var(--space-5) * -1);
+  align-self: flex-end;
+  width: 5.5rem;
   transition: transform 420ms var(--bounce);
   transform-origin: 50% 100%;
-}
-
-/* The two lie a little off the bottom edge, and props float. */
-li:not(:first-child) .picture {
-  margin-bottom: 0;
 }
 
 .way:active {
@@ -102,6 +95,14 @@ li:not(:first-child) .picture {
   }
 }
 
+/* Alone in its row it has the width to be short. */
+@media (max-width: 43.99rem) {
+  li:last-child:nth-child(odd) .way {
+    flex-direction: row;
+    min-height: 0;
+  }
+}
+
 /* biome-ignore-end lint/style/noDescendingSpecificity: see above. */
 
 @media (min-width: 44rem) {
@@ -111,71 +112,23 @@ li:not(:first-child) .picture {
   }
 
   .ways ul {
-    grid-template-columns: 1fr 1fr;
     gap: var(--space-4);
   }
 
-  .ways li:first-child,
-  .ways li:last-child:nth-child(even) {
-    grid-column: span 2;
+  .ways li {
+    flex-basis: calc(33% - var(--space-4));
   }
 
   .way {
-    grid-template-columns: minmax(0, 1fr) minmax(8rem, 40%);
-  }
-
-  .way {
-    min-height: 15rem;
-    padding: var(--space-6);
+    min-height: 17rem;
+    padding: var(--space-5);
   }
 
   .way p {
     font-size: var(--text-md);
   }
 
-  li:not(:first-child) .way {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  li:not(:first-child) .picture {
-    justify-self: end;
-    width: 9rem;
-  }
-}
-
-@media (min-width: 62rem) {
-  .ways ul {
-    grid-template-columns: 1.15fr 1fr;
-  }
-
-  .ways li:first-child {
-    grid-column: auto;
-    grid-row: span 2;
-  }
-
-  /* The quick way is the big one, with the two of them at full height. */
-  li:first-child .way {
-    grid-template-rows: auto 1fr;
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 32rem;
-  }
-
-  li:first-child .way h3 {
-    font-size: clamp(2.75rem, 4.6vw, 4.5rem);
-  }
-
-  li:first-child .picture {
-    align-self: end;
-    justify-self: center;
-    width: min(100%, 26rem);
-    margin-bottom: calc(var(--space-6) * -1);
-  }
-
-  li:not(:first-child) .way {
-    grid-template-columns: minmax(0, 1fr) minmax(7rem, 11rem);
-  }
-
-  li:not(:first-child) .picture {
-    width: auto;
+  .picture {
+    width: 8rem;
   }
 }

@@ -6,11 +6,9 @@
   padding: var(--space-7) var(--space-5);
 }
 
+/* Whoever presses "Invite someone" on a phone sees it next, at full size. */
 .ticket {
-  --ticket-width: min(16rem, 70vw);
-
-  justify-self: center;
-  transform: rotate(3deg);
+  display: none;
 }
 
 .words {
@@ -51,7 +49,10 @@
   .ticket {
     --ticket-width: min(20rem, 28vw);
 
+    display: block;
     grid-area: 1 / 1;
+    justify-self: center;
+    transform: rotate(3deg);
   }
 }
 

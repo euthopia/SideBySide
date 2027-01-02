@@ -46,9 +46,6 @@ export default function HomeScreen() {
                 Use one phone
               </ButtonLink>
             </div>
-            <ButtonLink to="/sample" variant="quiet">
-              Try a sample booth
-            </ButtonLink>
             <p className={styles.reassurance}>Free, no account, private by default</p>
           </div>
         </section>
@@ -59,6 +56,7 @@ export default function HomeScreen() {
       <footer className={styles.footer} data-theme="cherry">
         <p>Private by default. You decide together what gets shared.</p>
         <nav aria-label="More">
+          <Link href="/wardrobe">Pip and Fig’s wardrobe</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/report">Report a problem</Link>
         </nav>

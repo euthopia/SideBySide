@@ -5,7 +5,9 @@ test("one phone takes six photos, turns the film down and prints them two by thr
 }) => {
   test.slow();
   await page.goto("/sample");
-  await page.getByRole("button", { name: "4 photos on the print" }).click();
+  await page.getByRole("button", { name: "Booth settings" }).click();
+  await page.getByRole("radio", { name: "6", exact: true }).check({ force: true });
+  await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByText("1 of 6")).toBeVisible();
   await page.getByRole("radio", { name: "Auto" }).check({ force: true });
   await page.getByRole("button", { name: "Start auto" }).click();

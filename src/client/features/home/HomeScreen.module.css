@@ -158,7 +158,8 @@
 
 .footer nav {
   display: flex;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
 }
 
 .footer a {

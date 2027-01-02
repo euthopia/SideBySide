@@ -2,6 +2,14 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.33.0 (2027-01-02)
+
+### Changed
+
+- The home page is about a quarter shorter on a phone. It no longer offers the same thing twice, and the other ways to take a picture fit in one look.
+- The one-phone booth shows four tools instead of six. The guide and the number of photos moved to its settings.
+- A magazine cover starts with a title that suits the strip. “Four sides of me” comes up only when that is what somebody took.
+
 ## 0.32.0 (2027-01-02)
 
 ### Added

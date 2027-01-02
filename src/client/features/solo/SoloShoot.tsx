@@ -1,3 +1,4 @@
+import { SOLO_SHOTS } from "@shared/booth/vocabulary.ts";
 import { Pause, Users } from "lucide-react";
 import { PoseOutline } from "../../art/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
@@ -9,12 +10,13 @@ import { useShotCount } from "../booth/hooks/useShotCount.ts";
 import { useShotFeedback } from "../booth/hooks/useShotFeedback.ts";
 import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
+import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
 import { CoachTip } from "../booth/stages/CoachTip.tsx";
 import { Cue, ShotPosition } from "../booth/stages/Cue.tsx";
 import { Dock, Tool } from "../booth/stages/Dock.tsx";
 import { MoodField } from "../booth/stages/MoodField.tsx";
 import { PaceField } from "../booth/stages/PaceField.tsx";
-import { AnotherPose, GuideTool, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
+import { AnotherPose, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
 import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
@@ -134,9 +136,10 @@ export function SoloShoot({
 
 type SoloControlsProps = Pick<SoloShootProps, "snapshot" | "session" | "booth">;
 
-/** Settings for how the booth helps with a pose. Dares come without that help, and out of no mood. */
+/** What most people leave alone. Dares come without an outline, and out of no mood. */
 function SoloTools({ snapshot, session, booth }: SoloControlsProps) {
   const { preferences, changePreferences } = booth;
+  const hasPhotos = snapshot.photos.some((photo) => photo !== null);
   return (
     <BoothTools booth={booth} onSwitchCamera={booth.camera.switchFacing}>
       {!snapshot.dares && (
@@ -162,19 +165,25 @@ function SoloTools({ snapshot, session, booth }: SoloControlsProps) {
           onChange={session.setMood}
         />
       )}
+      {!hasPhotos && (
+        <ChoiceRow
+          legend="Photos on the strip"
+          options={SOLO_SHOTS.map((shots) => ({ value: shots, label: shots }))}
+          value={snapshot.photos.length === 6 ? 6 : 4}
+          onChange={session.setShots}
+        />
+      )}
     </BoothTools>
   );
 }
 
 function SoloDock({ snapshot, session, booth }: SoloControlsProps) {
-  const hasPhotos = snapshot.photos.some((photo) => photo !== null);
   return (
     <Dock>
       <AnotherPose
         kind={snapshot.dares ? "Dare" : "Pose"}
         onSkip={() => session.skipPrompt(soloCurrentSlot(snapshot))}
       />
-      {snapshot.dares?.company !== "one" && <GuideTool booth={booth} />}
       <TouchUpTool booth={booth} />
       {!snapshot.dares && (
         <Tool
@@ -183,14 +192,6 @@ function SoloDock({ snapshot, session, booth }: SoloControlsProps) {
           name="Group, more than one of us"
           on={snapshot.group}
           onClick={() => session.setGroup(!snapshot.group)}
-        />
-      )}
-      {!hasPhotos && (
-        <Tool
-          icon={snapshot.photos.length}
-          label="Photos"
-          name={`${snapshot.photos.length} photos on the print`}
-          onClick={() => session.setShots(snapshot.photos.length === 4 ? 6 : 4)}
         />
       )}
       <Timer seconds={snapshot.countdown} onChange={session.setCountdown} />

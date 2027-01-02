@@ -17,7 +17,7 @@ import {
 } from "../booth/hooks/useStripPrints.ts";
 import { CameraHelp } from "../booth/stages/CameraHelp.tsx";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
-import { FIRST_COVER } from "./CoverChoices.tsx";
+import { firstTitle } from "./CoverChoices.tsx";
 import { SoloCheck } from "./SoloCheck.tsx";
 import { SoloDecorate } from "./SoloDecorate.tsx";
 import { SoloKeep } from "./SoloKeep.tsx";
@@ -48,7 +48,7 @@ interface SoloRoomProps {
 export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
   const isSample = sampleCamera !== undefined;
   const snapshot = useObservable(session);
-  const { phase, mood } = snapshot;
+  const { phase, mood, group } = snapshot;
   const shots = snapshot.photos.length;
   const stripIsShown = phase === "decorating" || phase === "finished";
 
@@ -58,10 +58,15 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
   });
   const camera = booth.camera.state;
   useSessionCamera(session, camera);
-  const [chosen, setChosen] = useState<Partial<CoverChoice>>(FIRST_COVER);
+  const [chosen, setChosen] = useState<Partial<CoverChoice>>({});
   const cover = useMemo<CoverChoice>(
-    () => ({ ...FIRST_COVER, ...chosen, words: coverWords(mood, shots) }),
-    [chosen, mood, shots],
+    () => ({
+      title: firstTitle({ mood, group }),
+      front: 0,
+      ...chosen,
+      words: coverWords(mood, shots),
+    }),
+    [chosen, mood, group, shots],
   );
   const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null, {
     cover,

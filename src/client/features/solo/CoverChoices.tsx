@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { SoloSnapshot } from "../../booth/contracts.ts";
 import { SelectField, TextField } from "../../ui/index.ts";
 import type { CoverChoice } from "../booth/hooks/useStripPrints.ts";
 import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
@@ -17,7 +18,11 @@ const TITLES: readonly string[] = [
 const OWN = "own";
 const LONGEST_TITLE = 24;
 
-export const FIRST_COVER = { title: "Four sides of me", front: 0 } as const;
+/** A title that fits before anybody has chosen one. */
+export function firstTitle({ mood, group }: Pick<SoloSnapshot, "mood" | "group">): string {
+  if (group) return "Weekend edition";
+  return mood === "four-sides" ? "Four sides of me" : "Main character";
+}
 
 interface CoverChoicesProps {
   readonly cover: CoverChoice;
