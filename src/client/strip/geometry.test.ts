@@ -1,7 +1,7 @@
 import { FRAME_IDS } from "@shared/booth/vocabulary.ts";
 import { describe, expect, it } from "vitest";
 import { layoutOn, squareOn } from "./frames/index.ts";
-import { centreCrop, STRIP_SIZE, splitAtSeam } from "./geometry.ts";
+import { centreCrop, rowsOf, STRIP_SIZE, splitAtSeam } from "./geometry.ts";
 
 describe("print layout", () => {
   it.each(FRAME_IDS)("fills a 1:3 strip on %s, with 4:3 photos clear of the footer", (frame) => {
@@ -57,6 +57,14 @@ describe("portrait photos", () => {
     expect((last?.y ?? 0) + (last?.height ?? 0)).toBeCloseTo(footer.y);
     expect(height / width).toBeGreaterThan(1.4);
     expect(height / width).toBeLessThan(1.6);
+  });
+
+  it("leave no hole when there are three", () => {
+    const layout = layoutOn("red-thread", 3, "portrait");
+    const last = layout.photos.at(-1);
+    expect((last?.x ?? 0) + (last?.width ?? 0) / 2).toBeCloseTo(layout.width / 2);
+    expect(rowsOf(layout)).toHaveLength(2);
+    expect(rowsOf(layoutOn("red-thread", 4))).toHaveLength(4);
   });
 
   it("fill the card that a GIF is made of", () => {

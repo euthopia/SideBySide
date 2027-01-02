@@ -1,21 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
+import { drawnPicture } from "./pictures.ts";
 
 /** A picture as a phone would have it, drawn by the browser. */
 async function aPicture(page: Page, width: number, height: number, name: string) {
-  const data = await page.evaluate(
-    ([w, h]) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = w ?? 1;
-      canvas.height = h ?? 1;
-      const pen = canvas.getContext("2d");
-      if (pen) {
-        pen.fillStyle = "#7799cc";
-        pen.fillRect(0, 0, canvas.width, canvas.height);
-      }
-      return canvas.toDataURL("image/jpeg").split(",")[1] ?? "";
-    },
-    [width, height],
-  );
+  const data = await drawnPicture(page, width, height);
   return { name, mimeType: "image/jpeg", buffer: Buffer.from(data, "base64") };
 }
 

@@ -2,6 +2,19 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.36.0 (2027-01-03)
+
+### Added
+
+- A trip can be portrait, on the strip, the postcard and the GIF.
+- Photos you already have can be stops on a trip.
+- One stop can be taken again without losing its place or its name.
+- Travel poses for the first photo of a trip, for anyone who can’t think of one.
+
+### Changed
+
+- Three portraits on a print stand two and one, with the last in the middle.
+
 ## 0.35.0 (2027-01-03)
 
 ### Added

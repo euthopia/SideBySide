@@ -1,3 +1,4 @@
+import type { PhotoShape } from "@shared/booth/vocabulary.ts";
 import type { PostcardContent } from "../booth/contracts.ts";
 import { createCanvas, isolated, type Pen, release } from "./canvas.ts";
 import { fitParts, linkLine, wordmarkLine } from "./caption.ts";
@@ -6,14 +7,17 @@ import { drawLines, loadLettering, measureText } from "./lettering.ts";
 import { COLOURS } from "./palette.ts";
 import { developRow } from "./photos.ts";
 
-const PHOTO = { width: 600, height: 450, border: 14 } as const;
+/** Each photo starts a step below the last, before that one has ended, on the other side. */
+const PHOTO = {
+  landscape: { width: 600, height: 450, step: 340 },
+  portrait: { width: 450, height: 600, step: 400 },
+} as const satisfies Record<PhotoShape, object>;
+type Place = (typeof PHOTO)[PhotoShape];
+const BORDER = 14;
 /** Dots for every unit here. */
 const SHARPNESS = 2.5;
-const SHARP_PHOTO = { width: PHOTO.width * SHARPNESS, height: PHOTO.height * SHARPNESS } as const;
 const SIDE = 64;
 const TOP = 250;
-/** Each one starts before the last has ended, on the other side. */
-const STEP = 340;
 const FOOTER = 190;
 const EDGE = { width: 24, stripe: 46 } as const;
 /** Like photos dropped on a table, and the same every time. */
@@ -21,12 +25,14 @@ const TILTS = [-2.2, 1.8, -1.4, 2.4] as const;
 
 /** One pose in several places, down a card with an airmail edge. */
 export async function printPostcard(content: PostcardContent): Promise<HTMLCanvasElement> {
-  const { rows, names } = content;
-  const height = TOP + Math.max(rows.length - 1, 0) * STEP + PHOTO.height + FOOTER;
+  const { rows, names, shape = "landscape" } = content;
+  const place = PHOTO[shape];
+  const size = { width: place.width * SHARPNESS, height: place.height * SHARPNESS };
+  const height = TOP + Math.max(rows.length - 1, 0) * place.step + place.height + FOOTER;
   const { canvas, pen } = createCanvas(PRINT_WIDTH * SHARPNESS, height * SHARPNESS);
   pen.scale(SHARPNESS, SHARPNESS);
   const [photos] = await Promise.all([
-    Promise.all(rows.map((row, index) => developRow(row, SHARP_PHOTO, index, content))),
+    Promise.all(rows.map((row, index) => developRow(row, size, index, content))),
     loadLettering(),
   ]);
   pen.fillStyle = COLOURS.ivory;
@@ -35,16 +41,18 @@ export async function printPostcard(content: PostcardContent): Promise<HTMLCanva
   paintTitle(pen);
   for (const [index, photo] of photos.entries()) {
     const isLeft = index % 2 === 0;
-    const y = TOP + index * STEP;
-    paintPhoto(pen, photo, {
-      x: isLeft ? SIDE : PRINT_WIDTH - SIDE - PHOTO.width,
+    const y = TOP + index * place.step;
+    paintPhoto(pen, photo, place, {
+      x: isLeft ? SIDE : PRINT_WIDTH - SIDE - place.width,
       y,
       tilt: TILTS[index % TILTS.length] ?? 0,
     });
-    paintName(pen, names[index] ?? "", {
-      // The middle of the empty side, clear of the photos above and below it.
-      x: isLeft ? PRINT_WIDTH - (PRINT_WIDTH - SIDE - PHOTO.width) / 2 - 12 : 220,
-      y: y + PHOTO.height / 2,
+    // The middle of the empty side, clear of the photos above and below it.
+    const empty = PRINT_WIDTH - SIDE - place.width;
+    const middle = empty / 2 + 12;
+    paintName(pen, names[index] ?? "", empty - 116, {
+      x: isLeft ? PRINT_WIDTH - middle : middle,
+      y: y + place.height / 2,
     });
   }
   drawLines(pen, [wordmarkLine(72, COLOURS.ink, COLOURS.cherry), linkLine(COLOURS.inkSoft, 50)], {
@@ -90,8 +98,12 @@ interface Landing {
   readonly tilt: number;
 }
 
-function paintPhoto(pen: Pen, photo: HTMLCanvasElement, { x, y, tilt }: Landing): void {
-  const { width, height, border } = PHOTO;
+function paintPhoto(
+  pen: Pen,
+  photo: HTMLCanvasElement,
+  { width, height }: Place,
+  { x, y, tilt }: Landing,
+): void {
   isolated(pen, () => {
     pen.translate(x + width / 2, y + height / 2);
     pen.rotate((tilt * Math.PI) / 180);
@@ -102,17 +114,22 @@ function paintPhoto(pen: Pen, photo: HTMLCanvasElement, { x, y, tilt }: Landing)
       pen.shadowOffsetY = 10 * SHARPNESS;
       pen.fillStyle = COLOURS.paper;
       pen.fillRect(
-        -width / 2 - border,
-        -height / 2 - border,
-        width + 2 * border,
-        height + 2 * border,
+        -width / 2 - BORDER,
+        -height / 2 - BORDER,
+        width + 2 * BORDER,
+        height + 2 * BORDER,
       );
     });
     pen.drawImage(photo, -width / 2, -height / 2, width, height);
   });
 }
 
-function paintName(pen: Pen, name: string, { x, y }: { x: number; y: number }): void {
+function paintName(
+  pen: Pen,
+  name: string,
+  widest: number,
+  { x, y }: { x: number; y: number },
+): void {
   if (!name) return;
   // A long name goes over two lines before it gets small.
   const words = name.split(" ");
@@ -122,7 +139,7 @@ function paintName(pen: Pen, name: string, { x, y }: { x: number; y: number }): 
       ? [words.slice(0, half).join(" "), words.slice(half).join(" ")]
       : [name];
   const lines = parts.flatMap((part) =>
-    fitParts([part], 68, 300, (text, size) => measureText(pen, text, "pop", size)),
+    fitParts([part], 68, widest, (text, size) => measureText(pen, text, "pop", size)),
   );
   const size = Math.min(...lines.map((line) => line.size));
   drawLines(

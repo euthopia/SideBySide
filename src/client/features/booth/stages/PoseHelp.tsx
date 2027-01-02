@@ -1,5 +1,16 @@
-import { COUNTDOWN_SECONDS, type CountdownSeconds } from "@shared/booth/vocabulary.ts";
-import { PersonStanding, RefreshCw, ScanFace, SmilePlus } from "lucide-react";
+import {
+  COUNTDOWN_SECONDS,
+  type CountdownSeconds,
+  type PhotoShape,
+} from "@shared/booth/vocabulary.ts";
+import {
+  PersonStanding,
+  RectangleHorizontal,
+  RectangleVertical,
+  RefreshCw,
+  ScanFace,
+  SmilePlus,
+} from "lucide-react";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import type { TouchUp } from "../hooks/useBoothPreferences.ts";
 import { Tool } from "./Dock.tsx";
@@ -91,6 +102,25 @@ export function CoachTool({ booth: { preferences, offers, changePreferences } }:
       name="Coach me"
       on={preferences.coach}
       onClick={() => changePreferences({ coach: !preferences.coach })}
+    />
+  );
+}
+
+interface ShapeToolProps {
+  readonly shape: PhotoShape;
+  readonly onChange: (shape: PhotoShape) => void;
+}
+
+/** Turns the photos, and with them the strip. */
+export function ShapeTool({ shape, onChange }: ShapeToolProps) {
+  const isPortrait = shape === "portrait";
+  const Icon = isPortrait ? RectangleVertical : RectangleHorizontal;
+  return (
+    <Tool
+      icon={<Icon {...ICON} />}
+      label={isPortrait ? "Portrait" : "Landscape"}
+      name={isPortrait ? "Portrait photos" : "Landscape photos"}
+      onClick={() => onChange(isPortrait ? "landscape" : "portrait")}
     />
   );
 }

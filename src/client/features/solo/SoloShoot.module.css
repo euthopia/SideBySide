@@ -1,11 +1,3 @@
-/* Where a phone’s own camera keeps them: beside the shutter. */
-.shutter {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: center;
-}
-
 .missed {
   font-size: var(--text-sm);
   text-align: center;

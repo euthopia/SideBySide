@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { PoseOutline } from "../../art/index.ts";
 import {
@@ -18,7 +18,8 @@ const ORDINALS = ["first", "second", "third", "last"] as const;
 interface TripPagesProps {
   readonly trip: Trip;
   readonly book: TripBook;
-  readonly onShoot: () => void;
+  /** With a stop, to take that one again. */
+  readonly onShoot: (again?: Stop) => void;
   readonly onPrint: () => void;
   readonly onLeave: () => void;
 }
@@ -26,7 +27,7 @@ interface TripPagesProps {
 /** The trip so far: the photos flicking past, and a line for each place. */
 export function TripPages({ trip, book, onShoot, onPrint, onLeave }: TripPagesProps) {
   const { stops, isKept } = trip;
-  const [removing, setRemoving] = useState<Stop | null>(null);
+  const [changing, setChanging] = useState<Stop | null>(null);
   const isFull = stops.length >= STOPS_PER_TRIP;
   const next = ORDINALS[stops.length];
   return (
@@ -35,7 +36,7 @@ export function TripPages({ trip, book, onShoot, onPrint, onLeave }: TripPagesPr
       back={onLeave}
       figure={
         stops.length > 0 ? (
-          <Flipbook photos={stops.map(({ photo }) => photo)} />
+          <Flipbook stops={stops} />
         ) : (
           <div className={styles.empty}>
             <PoseOutline promptId="show-the-view" className={styles.outline} />
@@ -44,7 +45,7 @@ export function TripPages({ trip, book, onShoot, onPrint, onLeave }: TripPagesPr
       }
       actions={
         <>
-          {!isFull && <Button onClick={onShoot}>Take the {next} photo</Button>}
+          {!isFull && <Button onClick={() => onShoot()}>Take the {next} photo</Button>}
           {stops.length > 0 && (
             <Button variant={isFull ? "primary" : "secondary"} onClick={onPrint}>
               {isFull ? "Print it" : "Print what you have"}
@@ -55,7 +56,7 @@ export function TripPages({ trip, book, onShoot, onPrint, onLeave }: TripPagesPr
     >
       <p>
         {stops.length === 0
-          ? "Strike a pose where you are. At the next place, that photo lies over the camera so you can stand in the same spot. Four places make a strip."
+          ? "Strike a pose where you are. At the next place, that photo lies over the camera so you can stand in the same spot. Four places make a strip, and photos you already have count too."
           : isFull
             ? "That’s four places. You stay still and the world changes."
             : "Come back to this page at the next place. It remembers where you stood."}
@@ -69,14 +70,18 @@ export function TripPages({ trip, book, onShoot, onPrint, onLeave }: TripPagesPr
         <ol className={styles.stops}>
           {stops.map((stop, index) => (
             <li key={stop.id}>
-              <div className={styles.thumb}>
-                <RowPhoto row={{ kind: "full", photo: stop.photo }} alt={`Photo ${index + 1}`} />
+              <div className={styles.thumb} data-shape={stop.shape}>
+                <RowPhoto
+                  row={{ kind: "full", photo: stop.photo }}
+                  alt={`Photo ${index + 1}`}
+                  shape={stop.shape}
+                />
               </div>
               <PlaceField stop={stop} number={index + 1} book={book} />
               <IconButton
-                label={`Remove photo ${index + 1}`}
-                icon={<Trash2 size={20} strokeWidth={1.5} aria-hidden />}
-                onClick={() => setRemoving(stop)}
+                label={`Change photo ${index + 1}`}
+                icon={<Pencil size={20} strokeWidth={1.5} aria-hidden />}
+                onClick={() => setChanging(stop)}
               />
             </li>
           ))}
@@ -86,26 +91,28 @@ export function TripPages({ trip, book, onShoot, onPrint, onLeave }: TripPagesPr
         Kept in this browser and never uploaded. Clearing its data removes them.
       </p>
       <Dialog
-        open={removing !== null}
-        title="Remove this photo?"
-        onClose={() => setRemoving(null)}
+        open={changing !== null}
+        title="Change this photo?"
+        onClose={() => setChanging(null)}
         actions={
           <>
+            <Button onClick={() => changing && onShoot(changing)}>Take it again</Button>
             <Button
+              variant="secondary"
               onClick={() => {
-                if (removing) void book.remove(removing.id);
-                setRemoving(null);
+                if (changing) void book.remove(changing.id);
+                setChanging(null);
               }}
             >
               Remove it
             </Button>
-            <Button variant="secondary" onClick={() => setRemoving(null)}>
+            <Button variant="quiet" onClick={() => setChanging(null)}>
               Keep it
             </Button>
           </>
         }
       >
-        <p>It is only in this browser, so it can’t be brought back.</p>
+        <p>It is only in this browser, so once it’s removed it can’t be brought back.</p>
       </Dialog>
     </Screen>
   );

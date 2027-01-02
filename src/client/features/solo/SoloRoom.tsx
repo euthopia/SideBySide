@@ -9,13 +9,14 @@ import { type BoothEquipment, useBoothEquipment } from "../booth/hooks/useBoothE
 import type { OpenCamera } from "../booth/hooks/useCamera.ts";
 import { useConfirmLeaving } from "../booth/hooks/useConfirmLeaving.ts";
 import { useMilestone } from "../booth/hooks/useMilestone.ts";
+import { useOwnPhotos } from "../booth/hooks/useOwnPhotos.ts";
 import { useSessionCamera } from "../booth/hooks/useSessionCamera.ts";
 import {
   type CoverChoice,
   type StripPrints,
   useStripPrints,
 } from "../booth/hooks/useStripPrints.ts";
-import { AddPhotos } from "../booth/stages/AddPhotos.tsx";
+import { AddPhotosInstead } from "../booth/stages/AddPhotos.tsx";
 import { CameraHelp } from "../booth/stages/CameraHelp.tsx";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
 import { firstTitle } from "./CoverChoices.tsx";
@@ -25,7 +26,6 @@ import { SoloKeep } from "./SoloKeep.tsx";
 import { SoloReview } from "./SoloReview.tsx";
 import { SoloShoot } from "./SoloShoot.tsx";
 import { coverWords, slotsLeft, soloStripContent } from "./solo-view.ts";
-import { useOwnPhotos } from "./useOwnPhotos.ts";
 
 /** Why somebody is in this booth, when it is not just for themselves. */
 export interface Occasion {
@@ -127,6 +127,17 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
   );
 }
 
+/** As many as there is room for. */
+async function putInStrip(
+  session: SoloSession,
+  files: readonly File[],
+  slot?: number,
+): Promise<string | null> {
+  const most = slot === undefined ? slotsLeft(session.get()) : 1;
+  await session.addPhotos(files.slice(0, most), slot);
+  return files.length > most ? `There was room for ${most}, so we used the first ${most}.` : null;
+}
+
 const newPictureId = () => `solo ${crypto.randomUUID()}`;
 
 /** The same for as long as a finished strip has the same photos in it, whatever else is edited. */
@@ -161,7 +172,10 @@ function SoloStage({
   occasion,
   onLeave,
 }: SoloStageProps) {
-  const ownPhotos = useOwnPhotos(session, snapshot.photos);
+  const ownPhotos = useOwnPhotos({
+    putIn: (files, slot) => putInStrip(session, files, slot),
+    held: () => session.get().photos,
+  });
   const shared = { snapshot, session, booth, ownPhotos, onLeave };
   const camera = booth.camera.state;
   const pictureId = usePictureId(snapshot);
@@ -179,18 +193,7 @@ function SoloStage({
           onRetry={booth.camera.retry}
           continueAt={occasion?.continueAt ?? soloPath(snapshot.look)}
           onLeave={onLeave}
-          instead={
-            <>
-              <AddPhotos
-                label="Use photos I already have"
-                look="words"
-                busy={ownPhotos.busy}
-                several={slotsLeft(snapshot) > 1}
-                onAdd={ownPhotos.add}
-              />
-              {ownPhotos.notice && <p role="alert">{ownPhotos.notice}</p>}
-            </>
-          }
+          instead={<AddPhotosInstead ownPhotos={ownPhotos} several={slotsLeft(snapshot) > 1} />}
         />
       ) : (
         <SoloShoot {...shared} fitsOutline={isSample ? "width" : "height"} />

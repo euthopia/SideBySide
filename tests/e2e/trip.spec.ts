@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { drawnPicture } from "./pictures.ts";
 
 async function takePhoto(page: Page, button: string): Promise<void> {
   await page.getByRole("button", { name: button }).click();
@@ -38,6 +39,39 @@ test("one pose in two places survives closing the page, and makes a postcard", a
   await expect(page.getByRole("button", { name: "Take the first photo" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Take the first photo" })).toBeVisible();
+});
+
+test("a portrait trip mixes photos somebody has with new ones, and any can be taken again", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/trip");
+  await page.getByRole("button", { name: "Take the first photo" }).click();
+  await expect(page.getByText("Strike a pose you’ll remember")).toBeVisible();
+  await page.getByRole("button", { name: "Another pose" }).click();
+  await expect(page.getByText("Arms wide, take it all in")).toBeVisible();
+  const tall = {
+    name: "penang.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(await drawnPicture(page, 900, 1200), "base64"),
+  };
+  await page.getByTestId("own-photos").setInputFiles(tall);
+  await page.getByRole("button", { name: "Keep this one" }).click();
+  await takePhoto(page, "Take the second photo");
+  await page.getByLabel("Place 2").fill("Ipoh");
+  await page.getByLabel("Place 2").blur();
+
+  await page.getByRole("button", { name: "Change photo 2" }).click();
+  await takePhoto(page, "Take it again");
+  await expect(page.getByLabel("Place 2")).toHaveValue("Ipoh");
+  await expect(page.getByRole("button", { name: "Take the third photo" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Print what you have" }).click();
+  await page.getByRole("button", { name: "Print the strip" }).click();
+  await page.getByRole("radio", { name: "Postcard" }).check({ force: true });
+  await expect(page.getByRole("button", { name: "Save postcard" })).toBeEnabled({
+    timeout: 15_000,
+  });
 });
 
 test("a wardrobe link brings Pip and Fig’s looks to another browser", async ({ browser, page }) => {

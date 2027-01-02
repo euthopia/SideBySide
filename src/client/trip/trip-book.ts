@@ -1,3 +1,4 @@
+import type { PhotoShape } from "@shared/booth/vocabulary.ts";
 import { DeviceTable } from "../api/device-table.ts";
 import { type Observable, Store } from "../booth/observable.ts";
 
@@ -8,6 +9,7 @@ export interface Stop {
   /** What the person calls it. It is never looked up. */
   readonly place: string;
   readonly photo: Blob;
+  readonly shape: PhotoShape;
 }
 
 export interface Trip {
@@ -25,6 +27,8 @@ interface Row {
   readonly id: number;
   readonly place: string;
   readonly bytes: ArrayBuffer;
+  /** Missing from trips begun before there was a choice, which are landscape. */
+  readonly shape?: PhotoShape;
 }
 
 const TABLE = "stops";
@@ -36,7 +40,9 @@ const openTable = (): DeviceTable =>
   });
 
 export interface TripBook extends Observable<Trip | null> {
-  add(photo: Blob): Promise<void>;
+  add(photo: Blob, shape: PhotoShape): Promise<void>;
+  /** Another photo of the same place. */
+  replace(id: number, photo: Blob): Promise<void>;
   name(id: number, place: string): Promise<void>;
   remove(id: number): Promise<void>;
   /** Forgets every photo, for the next trip. */
@@ -54,37 +60,41 @@ export function openTripBook(): TripBook {
   const reading = table
     .run<Row[]>("readonly", (rows) => rows.getAll())
     .then((rows) => {
-      const saved = (rows ?? []).map(({ id, place, bytes }) => ({
+      const saved = (rows ?? []).map(({ id, place, bytes, shape = "landscape" }) => ({
         id,
         place,
+        shape,
         photo: new Blob([bytes], { type: "image/jpeg" }),
       }));
       show(saved, rows !== null);
     });
 
-  async function keep({ id, place, photo }: Stop): Promise<void> {
-    const row: Row = { id, place, bytes: await photo.arrayBuffer() };
+  async function keep({ id, place, photo, shape }: Stop): Promise<void> {
+    const row: Row = { id, place, shape, bytes: await photo.arrayBuffer() };
     const saved = await table.run("readwrite", (rows) => rows.put(row));
     if (saved === null) show(stops(), false);
+  }
+
+  async function change(id: number, next: Partial<Stop>): Promise<void> {
+    const stop = stops().find((each) => each.id === id);
+    if (!stop) return;
+    const changed = { ...stop, ...next };
+    show(stops().map((each) => (each.id === id ? changed : each)));
+    await keep(changed);
   }
 
   return {
     get: store.get,
     subscribe: store.subscribe,
-    async add(photo) {
+    async add(photo, shape) {
       await reading;
       if (stops().length >= STOPS_PER_TRIP) return;
-      const stop: Stop = { id: (stops().at(-1)?.id ?? 0) + 1, place: "", photo };
+      const stop: Stop = { id: (stops().at(-1)?.id ?? 0) + 1, place: "", photo, shape };
       show([...stops(), stop]);
       await keep(stop);
     },
-    async name(id, place) {
-      const stop = stops().find((each) => each.id === id);
-      if (!stop || stop.place === place) return;
-      const named = { ...stop, place: place.slice(0, LONGEST_PLACE) };
-      show(stops().map((each) => (each.id === id ? named : each)));
-      await keep(named);
-    },
+    name: (id, place) => change(id, { place: place.slice(0, LONGEST_PLACE) }),
+    replace: (id, photo) => change(id, { photo }),
     async remove(id) {
       show(stops().filter((each) => each.id !== id));
       await table.run("readwrite", (rows) => rows.delete(id));

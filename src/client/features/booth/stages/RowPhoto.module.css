@@ -6,6 +6,10 @@
   background: var(--blush);
 }
 
+.photo[data-shape="portrait"] {
+  --photo-aspect: 3 / 4;
+}
+
 .still {
   flex: 1;
   min-width: 0;

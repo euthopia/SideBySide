@@ -10,6 +10,10 @@
   transform: rotate(-1.5deg);
 }
 
+.flipbook[data-shape="portrait"] {
+  width: min(66%, 20rem);
+}
+
 /* Every page lies on the last, and only one of them can be seen. */
 .flipbook {
   display: grid;
@@ -53,6 +57,11 @@
 
 .thumb {
   align-self: center;
+}
+
+.thumb[data-shape="portrait"] {
+  justify-self: center;
+  width: 3.75rem;
 }
 
 .soft,

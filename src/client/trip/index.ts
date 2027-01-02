@@ -1,3 +1,4 @@
+export { TRAVEL_POSES } from "./poses.ts";
 export {
   LONGEST_PLACE,
   openTripBook,

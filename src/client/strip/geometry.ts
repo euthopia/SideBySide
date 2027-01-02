@@ -76,7 +76,10 @@ export function pairsLayout(
     width: PRINT_WIDTH,
     height: footerTop + footer,
     photos: Array.from({ length: photoCount }, (_, index) => ({
-      x: margin + (index % 2) * (width + gap),
+      // One left over stands in the middle of its row.
+      x: isLeftOver(index, photoCount)
+        ? (PRINT_WIDTH - width) / 2
+        : margin + (index % 2) * (width + gap),
       y: top + Math.floor(index / 2) * (height + gap),
       width,
       height,
@@ -88,10 +91,13 @@ export function pairsLayout(
   };
 }
 
+const isLeftOver = (index: number, count: number): boolean =>
+  count % 2 === 1 && index === count - 1;
+
 /** One box round each row of photos, for decoration that runs beside or between rows. */
 export function rowsOf({ photos, width, margin }: PrintLayout): Rect[] {
   return photos
-    .filter(({ x }) => x === photos[0]?.x)
+    .filter(({ y }, index) => y !== photos[index - 1]?.y)
     .map(({ y, height }) => ({ x: margin, y, width: width - 2 * margin, height }));
 }
 

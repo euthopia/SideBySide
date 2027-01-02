@@ -3,3 +3,10 @@
   height: var(--control-height);
   background: var(--paper-raised);
 }
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}

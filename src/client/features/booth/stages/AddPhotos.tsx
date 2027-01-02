@@ -1,6 +1,7 @@
 import { Images } from "lucide-react";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { Button, IconButton } from "../../../ui/index.ts";
+import type { OwnPhotos } from "../hooks/useOwnPhotos.ts";
 import styles from "./AddPhotos.module.css";
 
 interface AddPhotosProps {
@@ -48,5 +49,47 @@ export function AddPhotos({ label, look, busy, several = false, onAdd }: AddPhot
         }}
       />
     </>
+  );
+}
+
+interface AddPhotosInsteadProps {
+  readonly ownPhotos: OwnPhotos;
+  readonly several?: boolean;
+}
+
+/** What can still be done when the camera stays shut. */
+export function AddPhotosInstead({ ownPhotos, several = false }: AddPhotosInsteadProps) {
+  const { busy, notice, add } = ownPhotos;
+  return (
+    <>
+      <AddPhotos
+        label={several ? "Use photos I already have" : "Use a photo I already have"}
+        look="words"
+        busy={busy}
+        several={several}
+        onAdd={add}
+      />
+      {notice && <p role="alert">{notice}</p>}
+    </>
+  );
+}
+
+interface BesideShutterProps extends AddPhotosInsteadProps {
+  readonly children: ReactNode;
+}
+
+/** Where a phone’s own camera keeps them: beside the shutter. */
+export function BesideShutter({ ownPhotos, several = false, children }: BesideShutterProps) {
+  return (
+    <div className={styles.row}>
+      <AddPhotos
+        label={several ? "Add my own photos" : "Add my own photo"}
+        look="icon"
+        busy={ownPhotos.busy}
+        several={several}
+        onAdd={ownPhotos.add}
+      />
+      {children}
+    </div>
   );
 }

@@ -42,20 +42,22 @@ interface TripPrintProps {
 export function TripPrint({ stops, onLeave, onStartAnother }: TripPrintProps) {
   const [style, setStyle] = useState<Style>(() => chosenStyle.get() ?? FIRST_STYLE);
   const [isPrinted, setPrinted] = useState(false);
+  const shape = stops[0]?.shape ?? "landscape";
   const content = useMemo<StripContent>(
     () => ({
       ...style,
+      shape,
       rows: stops.map(({ photo }) => ({ kind: "full", photo })),
       date: formatPrintDate(new Date()),
       places: placesOn(stops),
       distance: null,
       firstStrip: false,
     }),
-    [style, stops],
+    [style, stops, shape],
   );
   const names = useMemo(() => stops.map(({ place }) => place), [stops]);
   const prints = useStripPrints(content, { names, isDraft: !isPrinted });
-  const ratio = printRatio(style.frame, stops.length);
+  const ratio = printRatio(style.frame, stops.length, shape);
 
   if (isPrinted) {
     return (
@@ -127,7 +129,10 @@ function TripKeep({ stops, prints, ratio, onEdit, onLeave, onStartAnother }: Tri
   const reveal = useReveal(rightAway);
   const { preferences } = useBoothPreferences();
   const { print } = useBoothFeedback(preferences.sound);
-  const formats = useFormats({ shapes: stops.length === STOPS_PER_TRIP, postcard: true });
+  const formats = useFormats({
+    shapes: stops.length === STOPS_PER_TRIP && stops[0]?.shape === "landscape",
+    postcard: true,
+  });
   const keepsake = useKeepsake(prints, () => track({ name: "saved", mode: "solo" }));
   // The same trip is one picture, however many times it is printed along the way.
   const newLook = useNewLook(`trip ${stops[0]?.photo.size}`, !reveal.printing);

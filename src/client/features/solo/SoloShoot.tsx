@@ -1,14 +1,15 @@
 import { type PhotoShape, SHAPE_ASPECT, SOLO_SHOTS } from "@shared/booth/vocabulary.ts";
-import { Pause, RectangleHorizontal, RectangleVertical, Users } from "lucide-react";
+import { Pause, Users } from "lucide-react";
 import { PoseOutline } from "../../art/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { Button, ScreenTitle } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import type { BoothPreferences } from "../booth/hooks/useBoothPreferences.ts";
+import type { OwnPhotos } from "../booth/hooks/useOwnPhotos.ts";
 import { usePoseCoach } from "../booth/hooks/usePoseCoach.ts";
 import { useShotCount } from "../booth/hooks/useShotCount.ts";
 import { useShotFeedback } from "../booth/hooks/useShotFeedback.ts";
-import { AddPhotos } from "../booth/stages/AddPhotos.tsx";
+import { BesideShutter } from "../booth/stages/AddPhotos.tsx";
 import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
 import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
@@ -17,7 +18,7 @@ import { Cue, ShotPosition } from "../booth/stages/Cue.tsx";
 import { Dock, Tool } from "../booth/stages/Dock.tsx";
 import { MoodField } from "../booth/stages/MoodField.tsx";
 import { PaceField } from "../booth/stages/PaceField.tsx";
-import { AnotherPose, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
+import { AnotherPose, ShapeTool, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
 import { SlideShutter } from "../booth/stages/SlideShutter.tsx";
@@ -38,7 +39,6 @@ import {
   soloCurrentSlot,
   soloSlotPhotos,
 } from "./solo-view.ts";
-import type { OwnPhotos } from "./useOwnPhotos.ts";
 
 interface SoloShootProps {
   readonly snapshot: SoloSnapshot;
@@ -224,25 +224,6 @@ function SoloDock({ snapshot, session, booth }: SoloControlsProps) {
 
 const hasPhotos = ({ photos }: SoloSnapshot): boolean => photos.some((photo) => photo !== null);
 
-interface ShapeToolProps {
-  readonly shape: PhotoShape;
-  readonly onChange: (shape: PhotoShape) => void;
-}
-
-/** Turns the photos, and with them the strip. */
-function ShapeTool({ shape, onChange }: ShapeToolProps) {
-  const isPortrait = shape === "portrait";
-  const Icon = isPortrait ? RectangleVertical : RectangleHorizontal;
-  return (
-    <Tool
-      icon={<Icon size={20} strokeWidth={1.5} aria-hidden />}
-      label={isPortrait ? "Portrait" : "Landscape"}
-      name={isPortrait ? "Portrait photos" : "Landscape photos"}
-      onClick={() => onChange(isPortrait ? "landscape" : "portrait")}
-    />
-  );
-}
-
 interface OutlineProps {
   readonly promptId: string;
   readonly fits: OutlineFit;
@@ -281,18 +262,11 @@ function StartSolo({ snapshot, session, booth, ownPhotos, canStart }: StartSoloP
   return (
     <>
       <PaceField pace={pace} onChange={(next) => booth.changePreferences({ pace: next })} />
-      <div className={styles.shutter}>
-        <AddPhotos
-          label="Add my own photos"
-          look="icon"
-          busy={ownPhotos.busy}
-          several={slotsLeft(snapshot) > 1}
-          onAdd={ownPhotos.add}
-        />
+      <BesideShutter ownPhotos={ownPhotos} several={slotsLeft(snapshot) > 1}>
         <SlideShutter disabled={!canStart || ownPhotos.busy} onShoot={() => session.start(pace)}>
           {pace === "auto" ? "Slide to start" : "Slide to shoot"}
         </SlideShutter>
-      </div>
+      </BesideShutter>
       {problem ? (
         <p role="status" className={styles.missed}>
           {problem}

@@ -1,10 +1,10 @@
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
+import type { OwnPhotos } from "../booth/hooks/useOwnPhotos.ts";
 import { AddPhotos } from "../booth/stages/AddPhotos.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
 import { type RetakeComparison, ReviewStage } from "../booth/stages/ReviewStage.tsx";
 import { soloSlotPhotos, wholePhoto } from "./solo-view.ts";
-import type { OwnPhotos } from "./useOwnPhotos.ts";
 
 interface SoloReviewProps {
   readonly snapshot: SoloSnapshot;
