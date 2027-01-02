@@ -8,6 +8,8 @@ export type CameraState =
   | { readonly status: "ready"; readonly camera: Camera }
   | { readonly status: "failed"; readonly fault: CameraFault };
 
+export type OpenCamera = typeof openCamera;
+
 export interface CameraControl {
   readonly state: CameraState;
   readonly facing: Facing;
@@ -19,7 +21,7 @@ export interface CameraControl {
  * Holds the one open camera. The previous one is stopped before the next is opened, because most
  * phones refuse to run both.
  */
-export function useCamera(wanted: boolean): CameraControl {
+export function useCamera(wanted: boolean, open: OpenCamera = openCamera): CameraControl {
   const [facing, setFacing] = useState<Facing>("front");
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<CameraState>({ status: wanted ? "opening" : "off" });
@@ -34,7 +36,7 @@ export function useCamera(wanted: boolean): CameraControl {
     let camera: Camera | null = null;
     setState({ status: "opening" });
 
-    openCamera({ facing }).then(
+    open({ facing }).then(
       (opened) => {
         if (closed) return opened.stop();
         camera = opened;
@@ -57,7 +59,7 @@ export function useCamera(wanted: boolean): CameraControl {
       closed = true;
       camera?.stop();
     };
-  }, [wanted, facing, attempt]);
+  }, [wanted, facing, attempt, open]);
 
   const switchFacing = useCallback(
     () => setFacing((current) => (current === "front" ? "rear" : "front")),

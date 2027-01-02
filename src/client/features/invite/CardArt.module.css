@@ -24,11 +24,6 @@
   stroke-width: 2.5;
 }
 
-.handle {
-  fill: none;
-  stroke-width: 9;
-}
-
 .frame {
   fill: none;
   stroke: var(--oatmeal);

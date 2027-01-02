@@ -3,7 +3,7 @@ import { canTouchUp } from "../../../camera/index.ts";
 import { useIsOn } from "../../../switches/index.ts";
 import { type BoothFeedback, useBoothFeedback } from "./useBoothFeedback.ts";
 import { type BoothPreferences, useBoothPreferences } from "./useBoothPreferences.ts";
-import { type CameraControl, useCamera } from "./useCamera.ts";
+import { type CameraControl, type OpenCamera, useCamera } from "./useCamera.ts";
 import { useTouchUp } from "./useTouchUp.ts";
 import { useWakeLock } from "./useWakeLock.ts";
 
@@ -17,7 +17,16 @@ export interface BoothEquipment {
   changePreferences(change: Partial<BoothPreferences>): void;
 }
 
-export function useBoothEquipment(options: { readonly cameraWanted: boolean }): BoothEquipment {
+interface BoothEquipmentOptions {
+  readonly cameraWanted: boolean;
+  /** Something other than this device's camera, for trying the booth without one. */
+  readonly openCamera?: OpenCamera | undefined;
+}
+
+export function useBoothEquipment({
+  cameraWanted,
+  openCamera,
+}: BoothEquipmentOptions): BoothEquipment {
   const { preferences: chosen, change } = useBoothPreferences();
   const coach = useIsOn("coach");
   const touchUp = useIsOn("touch-up") && canTouchUp();
@@ -30,7 +39,7 @@ export function useBoothEquipment(options: { readonly cameraWanted: boolean }): 
     }),
     [chosen, coach, touchUp],
   );
-  const control = useCamera(options.cameraWanted);
+  const control = useCamera(cameraWanted, openCamera);
   const turnOffTouchUp = useCallback(() => change({ touchUp: "off" }), [change]);
   const state = useTouchUp(control.state, preferences.touchUp, turnOffTouchUp);
   const camera = useMemo(() => ({ ...control, state }), [control, state]);

@@ -1,0 +1,27 @@
+.next {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.next strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.next:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.doll {
+  width: 3.5rem;
+}

@@ -2,6 +2,27 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.20.0 (2027-01-02)
+
+### Added
+
+- A sample booth. Go through the countdown, retakes, papers and printer with sample photos, without a camera.
+- Studio shows the whole strip, as it will print, or the square or a single photo. Hold a button to see it without the film, shuffle the look, and keep favourites.
+- Day by Day shows what comes next for Pip and Fig, and the two of them stand in for you until your halves are in.
+- Pip and Fig are on two of the invitation cards.
+
+### Changed
+
+- The invitation shows your film and paper in one line, with a way to change them.
+- The home page shows one thing waiting for you, not three.
+- Arrows beside the films, for anyone with a mouse.
+
+### Fixed
+
+- Your film and paper are kept when a camera won’t open, after a refresh, and when you carry on with another phone.
+- A shared look’s name and address follow every change you make to it.
+- Back leads to the page you came from, not always to the home page.
+
 ## 0.19.0 (2027-01-02)
 
 ### Added

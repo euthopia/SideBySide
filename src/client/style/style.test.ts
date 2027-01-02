@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { chosenStyle, linkToStyle, styleFrom } from "./chosen-style.ts";
+import { chosenStyle, linkToStyle, soloPath, styleFrom, styleInSearch } from "./chosen-style.ts";
+import { favouriteStyles } from "./favourite-styles.ts";
 
 afterEach(() => localStorage.clear());
 
@@ -22,5 +23,21 @@ describe("a style", () => {
     expect(chosenStyle.get()).toEqual(style);
     localStorage.setItem("side-by-side.style", '{"film":"gone"}');
     expect(chosenStyle.get()).toBeNull();
+  });
+
+  it("goes along to another phone in the one-phone booth's address", () => {
+    const { search } = new URL(soloPath(style), "https://example.test");
+    expect(styleInSearch(search)).toEqual(style);
+    expect(styleInSearch("?film=gone&paper=red-thread")).toBeNull();
+    expect(soloPath(null)).toBe("/solo");
+  });
+
+  it("can be kept as a favourite, and let go again", () => {
+    const other = { film: "picnic", frame: "stardust" } as const;
+    favouriteStyles.toggle(style);
+    favouriteStyles.toggle(other);
+    expect(favouriteStyles.get()).toEqual([other, style]);
+    favouriteStyles.toggle(style);
+    expect(favouriteStyles.get()).toEqual([other]);
   });
 });

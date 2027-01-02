@@ -13,6 +13,7 @@ const PAGES = [
   "/desk",
   "/continue",
   "/studio",
+  "/sample",
   "/wardrobe",
   "/style/milk-tea/ivory-classic",
   "/nowhere",
@@ -79,6 +80,20 @@ test("two rooms meet on the home page, and pulling them apart prints another str
   await expect(strip).toContainText("Cherry Flash");
   await strip.click();
   await expect(page).toHaveURL(/\/studio$/);
+});
+
+test("back leads to where somebody came from, or home when they came from nowhere", async ({
+  page,
+}) => {
+  await page.goto("/days");
+  await page.getByRole("link", { name: "Have a code?" }).click();
+  await page.getByLabel("Code from your host").fill("MINT");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page).toHaveURL(/\/days$/);
+
+  await page.goto("/code");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page).toHaveURL("/");
 });
 
 test("an unknown invitation reveals nothing", async ({ page }) => {

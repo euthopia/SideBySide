@@ -3,7 +3,9 @@ import { useLocation } from "wouter";
 import { track } from "../../api/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { useObservable } from "../../booth/observable.ts";
+import { soloPath } from "../../style/index.ts";
 import { type BoothEquipment, useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
+import type { OpenCamera } from "../booth/hooks/useCamera.ts";
 import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
 import { useMilestone } from "../booth/hooks/useMilestone.ts";
 import { useSessionCamera } from "../booth/hooks/useSessionCamera.ts";
@@ -17,21 +19,37 @@ import { SoloShoot } from "./SoloShoot.tsx";
 import { soloStripContent } from "./solo-view.ts";
 
 /** One person runs the whole booth. Photos stay in this page's memory. */
-export function SoloRoom({ session }: { readonly session: SoloSession }) {
+interface SoloRoomProps {
+  readonly session: SoloSession;
+  /** Given for the sample booth: its own camera, and nothing that happens there is counted. */
+  readonly sampleCamera?: OpenCamera;
+}
+
+export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
+  const isSample = sampleCamera !== undefined;
   const snapshot = useObservable(session);
   const { phase } = snapshot;
   const stripIsShown = phase === "decorating" || phase === "finished";
 
-  const booth = useBoothEquipment({ cameraWanted: !stripIsShown });
+  const booth = useBoothEquipment({
+    cameraWanted: !stripIsShown,
+    openCamera: sampleCamera,
+  });
   const camera = booth.camera.state;
   useSessionCamera(session, camera);
   const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null);
 
   const hasPhotos = snapshot.photos.some((photo) => photo !== null);
-  useConfirmUnload(hasPhotos);
-  useMilestone(camera.status === "ready", () => track({ name: "solo_camera_ready", mode: "solo" }));
-  useMilestone(camera.status === "failed", () => track({ name: "camera_failed", mode: "solo" }));
-  useMilestone(phase === "finished", () => track({ name: "solo_finished", mode: "solo" }));
+  useConfirmUnload(hasPhotos && !isSample);
+  useMilestone(!isSample && camera.status === "ready", () =>
+    track({ name: "solo_camera_ready", mode: "solo" }),
+  );
+  useMilestone(!isSample && camera.status === "failed", () =>
+    track({ name: "camera_failed", mode: "solo" }),
+  );
+  useMilestone(!isSample && phase === "finished", () =>
+    track({ name: "solo_finished", mode: "solo" }),
+  );
 
   const [leaving, setLeaving] = useState(false);
   const [, navigate] = useLocation();
@@ -43,7 +61,8 @@ export function SoloRoom({ session }: { readonly session: SoloSession }) {
         session={session}
         booth={booth}
         prints={prints}
-        onLeave={() => (hasPhotos ? setLeaving(true) : navigate("/"))}
+        isSample={isSample}
+        onLeave={() => (hasPhotos && !isSample ? setLeaving(true) : navigate("/"))}
       />
       <LeaveDialog open={leaving} onStay={() => setLeaving(false)} onLeave={() => navigate("/")}>
         Your photos are only on this page. Anything you haven’t saved will be lost.
@@ -59,10 +78,11 @@ interface SoloStageProps {
   readonly session: SoloSession;
   readonly booth: BoothEquipment;
   readonly prints: StripPrints;
+  readonly isSample: boolean;
   readonly onLeave: () => void;
 }
 
-function SoloStage({ snapshot, session, booth, prints, onLeave }: SoloStageProps) {
+function SoloStage({ snapshot, session, booth, prints, isSample, onLeave }: SoloStageProps) {
   const shared = { snapshot, session, booth, onLeave };
   const camera = booth.camera.state;
   const [pictureId, setPictureId] = useState(newPictureId);
@@ -78,7 +98,7 @@ function SoloStage({ snapshot, session, booth, prints, onLeave }: SoloStageProps
         <CameraHelp
           fault={camera.fault}
           onRetry={booth.camera.retry}
-          continueAt="/solo"
+          continueAt={soloPath(snapshot.look)}
           onLeave={onLeave}
         />
       ) : (
@@ -90,7 +110,12 @@ function SoloStage({ snapshot, session, booth, prints, onLeave }: SoloStageProps
       return <SoloDecorate snapshot={snapshot} session={session} strip={prints.strip} />;
     case "finished":
       return (
-        <SoloKeep {...shared} prints={prints} pictureId={pictureId} onMakeAnother={makeAnother} />
+        <SoloKeep
+          {...shared}
+          prints={prints}
+          pictureId={isSample ? null : pictureId}
+          onMakeAnother={makeAnother}
+        />
       );
   }
 }

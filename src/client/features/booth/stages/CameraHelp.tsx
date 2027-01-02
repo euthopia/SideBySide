@@ -29,9 +29,14 @@ export function CameraHelp({ fault, onRetry, continueAt, onLeave }: CameraHelpPr
         Try again
       </Button>
       {canHandOver && !phoneFirst && <CarryOnByPhone url={url} variant="secondary" />}
-      <ButtonLink to="/style/cherry-flash/red-thread" variant="quiet">
-        Look at the films and papers
-      </ButtonLink>
+      <div className={styles.meanwhile}>
+        <ButtonLink to="/sample" variant="quiet">
+          Try a sample booth
+        </ButtonLink>
+        <ButtonLink to="/studio" variant="quiet">
+          Look at the films and papers
+        </ButtonLink>
+      </div>
       <Button variant="quiet" onClick={onLeave}>
         Leave
       </Button>

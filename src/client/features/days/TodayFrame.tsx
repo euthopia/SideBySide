@@ -1,10 +1,11 @@
-import { seamPoseOf } from "@shared/booth/prompts.ts";
+import { promptText } from "@shared/booth/prompts.ts";
 import type { Day } from "@shared/days/calendar.ts";
 import { poseOf } from "@shared/days/daily-pose.ts";
 import type { DuoSeat } from "@shared/days/protocol.ts";
 import { type ReactNode, useEffect, useState } from "react";
-import { Envelope, SeamPoseGuide } from "../../art/index.ts";
+import { Envelope } from "../../art/index.ts";
 import { type Duo, readHalf } from "../../days/index.ts";
+import { type Character, Mascot } from "../../mascots/index.ts";
 import type { Access } from "../../sealed/index.ts";
 import { StillHalf } from "../booth/halves/StillHalf.tsx";
 import { RowPhoto } from "../booth/stages/RowPhoto.tsx";
@@ -12,6 +13,7 @@ import { HalfMessage, JoinedView, NameTag } from "../booth/stages/Viewfinder.tsx
 import type { Progress } from "./DuoHome.tsx";
 import styles from "./days.module.css";
 import { useDayPhotos } from "./useDayPhotos.ts";
+import { formatDay } from "./words.ts";
 
 interface TodayFrameProps {
   readonly duo: Duo;
@@ -46,23 +48,25 @@ export function TodayFrame({
       />
     );
   }
-  const pose = seamPoseOf(poseOf(today));
   const name = duo.partnerName ?? "Them";
+  const otherSide = seat === "left" ? "right" : "left";
   const theirs = (
     <>
       {progress === "theirs" ? (
-        <Envelope className={styles.envelope} />
+        <Envelope className={`${styles.envelope} ${styles.waiting}`} />
       ) : (
-        <HalfMessage>{null}</HalfMessage>
+        <Stand who={STANDS_ON[otherSide]}>
+          {progress === "mine" ? `Keeping a place for ${name}` : null}
+        </Stand>
       )}
-      <NameTag side={seat === "left" ? "right" : "left"}>{name}</NameTag>
+      <NameTag side={otherSide}>{name}</NameTag>
     </>
   );
   const mine = isMineIn ? (
     <OwnHalfToday access={duo.access} seat={seat} today={today} />
   ) : (
     <>
-      <HalfMessage>{null}</HalfMessage>
+      <Stand who={STANDS_ON[seat]} />
       <NameTag side={seat}>You</NameTag>
     </>
   );
@@ -73,10 +77,24 @@ export function TodayFrame({
         right={seat === "left" ? theirs : mine}
         guide={false}
       >
-        {pose && progress === "nobody" && (
-          <SeamPoseGuide pose={pose} side="both" className={styles.poseOver} />
+        {progress === "nobody" && (
+          <p className={styles.poseText} aria-hidden="true">
+            {promptText(poseOf(today))}
+          </p>
         )}
       </JoinedView>
+    </div>
+  );
+}
+
+/** Pip waits on the left and Fig on the right, until the real two are there. */
+const STANDS_ON: Readonly<Record<DuoSeat, Character>> = { left: "pip", right: "fig" };
+
+function Stand({ who, children }: { readonly who: Character; readonly children?: ReactNode }) {
+  return (
+    <div className={styles.stand}>
+      {children && <p>{children}</p>}
+      <Mascot who={who} />
     </div>
   );
 }
@@ -97,6 +115,7 @@ function TodaysPicture(
       {both ? (
         <>
           <RowPhoto row={{ kind: "split", left: both.left, right: both.right }} alt="" />
+          <span className={styles.date}>{formatDay(today)}</span>
           {justOpened && (
             <span className={styles.opening} data-side={seat === "left" ? "right" : "left"}>
               <Envelope className={styles.envelope} flapClassName={styles.flap} />

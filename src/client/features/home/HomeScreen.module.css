@@ -65,6 +65,16 @@
   display: none;
 }
 
+/* The most pressing thing only. An open booth closes soonest. */
+.returns > :not(:first-child) {
+  display: none;
+}
+
+.reassurance {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
 .actions {
   display: grid;
   gap: var(--space-2);
@@ -105,6 +115,11 @@
   font-size: clamp(2.5rem, 11vw, 4.75rem);
   line-height: 0.95;
   letter-spacing: -0.025em;
+}
+
+/* Keeps the scroll bar honest until the rest of the page is here. */
+.below {
+  min-height: 150rem;
 }
 
 /* About as tall as the studio, so little below it moves when it arrives. */

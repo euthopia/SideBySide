@@ -5,11 +5,12 @@ import { Wordmark } from "../art/index.ts";
 import { IconButton } from "./IconButton.tsx";
 import styles from "./Screen.module.css";
 import { ScreenTitle } from "./ScreenTitle.tsx";
+import { goBack } from "./way-back.ts";
 
 interface ScreenProps {
   /** The h1. It also names the browser tab and takes focus when it changes. */
   readonly title?: string;
-  /** A path to return to, or what to do instead. */
+  /** Where back leads for someone who opened this page directly, or what to do instead. */
   readonly back?: string | (() => void);
   /** Sits at the top right, across from the back button. */
   readonly aside?: ReactNode;
@@ -55,12 +56,12 @@ export function Screen({ title, back, aside, bar, figure, actions, children }: S
 
 function BackButton({ back }: { readonly back: string | (() => void) }) {
   const [, navigate] = useLocation();
-  const goBack = typeof back === "string" ? () => navigate(back) : back;
+  const leave = typeof back === "string" ? () => goBack(() => navigate(back)) : back;
   return (
     <IconButton
       label="Back"
       icon={<ArrowLeft size={24} strokeWidth={1.5} aria-hidden />}
-      onClick={goBack}
+      onClick={leave}
     />
   );
 }

@@ -4,14 +4,12 @@ import { Link } from "wouter";
 import { PlacesBar } from "../../app/PlacesBar.tsx";
 import { ButtonLink, ScreenTitle } from "../../ui/index.ts";
 import styles from "./HomeScreen.module.css";
-import { HowItWorks } from "./HowItWorks.tsx";
 import { ReturnToBooth } from "./ReturnToBooth.tsx";
 import { ReturnToHeart } from "./ReturnToHeart.tsx";
 import { TodayWith } from "./TodayWith.tsx";
 import { TwoRooms } from "./TwoRooms.tsx";
-import { Ways } from "./Ways.tsx";
 
-const Studio = lazy(() => import("../studio/Studio.tsx"));
+const BelowTheFold = lazy(() => import("./BelowTheFold.tsx"));
 
 export default function HomeScreen() {
   return (
@@ -29,8 +27,8 @@ export default function HomeScreen() {
               <span>Two cameras, one countdown, nothing to download.</span>
             </p>
             <div className={styles.returns}>
-              <TodayWith />
               <ReturnToBooth />
+              <TodayWith />
               <ReturnToHeart />
             </div>
             <div className={styles.actions}>
@@ -41,18 +39,12 @@ export default function HomeScreen() {
                 Use one phone
               </ButtonLink>
             </div>
+            <p className={styles.reassurance}>Free, no account, private by default</p>
           </div>
         </section>
-        <Ways />
-        <section className={styles.studio} data-theme="booth" aria-labelledby="papers-title">
-          <h2 id="papers-title">Pick your film and paper</h2>
-          <div className={styles.bench}>
-            <Suspense>
-              <Studio />
-            </Suspense>
-          </div>
-        </section>
-        <HowItWorks />
+        <Suspense fallback={<div className={styles.below} />}>
+          <BelowTheFold />
+        </Suspense>
       </main>
       <footer className={styles.footer}>
         <p>Private by default. You decide together what gets shared.</p>

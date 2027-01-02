@@ -12,6 +12,37 @@
   font-weight: 500;
 }
 
+.reel {
+  position: relative;
+  min-width: 0;
+}
+
+/* For a mouse, which can't swipe. */
+.arrow {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 1.375rem);
+  display: none;
+  border-radius: var(--radius-pill);
+  background: #fffbf4;
+  color: #211c1b;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
+}
+
+.arrow[data-side="Earlier"] {
+  left: -0.5rem;
+}
+
+.arrow[data-side="More"] {
+  right: -0.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arrow {
+    display: grid;
+  }
+}
+
 /* A length of film, sprocket holes and all. */
 .negatives {
   --hole: radial-gradient(circle, rgb(255 246 234 / 0.85) 2.5px, transparent 3px);

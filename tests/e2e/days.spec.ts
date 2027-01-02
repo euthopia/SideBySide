@@ -71,7 +71,7 @@ test("two people do four days and a strip prints", async ({ browser }) => {
   expect(strip.suggestedFilename()).toBe("side-by-side.jpg");
 
   await theo.page.getByRole("button", { name: "Leave the booth" }).click();
-  await expect(theo.page.getByText("4 more days together and this prints.")).toBeVisible();
+  await expect(theo.page.getByText("0 of 4 memories collected.")).toBeVisible();
   await theo.page
     .getByRole("button", { name: /^\d+ \w+: / })
     .first()

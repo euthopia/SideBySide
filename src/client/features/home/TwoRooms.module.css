@@ -131,6 +131,12 @@
 }
 
 /* The same two people, four moments: each frame sits a little closer than the one before. */
+/* Seen in a mirror, they have changed places. */
+.shot[data-shot="second"],
+.shot[data-shot="fourth"] {
+  transform: scaleX(-1);
+}
+
 .shot[data-shot="second"] img {
   scale: 1.25;
 }

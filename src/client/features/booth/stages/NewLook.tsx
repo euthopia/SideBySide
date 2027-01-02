@@ -4,10 +4,10 @@ import { ButtonLink } from "../../../ui/index.ts";
 import styles from "./NewLook.module.css";
 
 /** Counts a picture towards the wardrobe once it is finished, and keeps hold of what it earned. */
-export function useNewLook(pictureId: string, isFinished: boolean): LookId | null {
+export function useNewLook(pictureId: string | null, isFinished: boolean): LookId | null {
   const [look, setLook] = useState<LookId | null>(null);
   useEffect(() => {
-    if (!isFinished) return;
+    if (!isFinished || pictureId === null) return;
     const [earned] = wardrobe.countPicture(pictureId);
     if (earned) setLook(earned);
   }, [pictureId, isFinished]);

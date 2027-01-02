@@ -4,6 +4,7 @@ import { DAYS_PER_STRIP, type StripProgress as Progress } from "../../days/index
 import type { Access } from "../../sealed/index.ts";
 import { Button } from "../../ui/index.ts";
 import { RowPhoto } from "../booth/stages/RowPhoto.tsx";
+import { NextLook } from "./NextLook.tsx";
 import styles from "./StripProgress.module.css";
 import { useDayPhotos } from "./useDayPhotos.ts";
 
@@ -21,7 +22,6 @@ export function StripProgress({ access, seat, progress, seen, onOpen }: StripPro
   const { strips, towardsNext, latest, current } = progress;
   const isNew = latest !== null && strips > seen;
   const filled = isNew && latest ? latest : current;
-  const left = DAYS_PER_STRIP - towardsNext;
   return (
     <section className={styles.progress} aria-label="Your next strip">
       <ol className={styles.film} aria-hidden="true">
@@ -41,9 +41,12 @@ export function StripProgress({ access, seat, progress, seen, onOpen }: StripPro
         </>
       ) : (
         <>
+          <h2>{strips === 0 ? "Your first strip together" : "Your next strip together"}</h2>
           <p>
-            {left === 1 ? "One more day" : `${left} more days`} together and this prints. They don’t
-            have to be in a row.
+            <strong>
+              {towardsNext} of {DAYS_PER_STRIP}
+            </strong>{" "}
+            memories collected. Take a photo whenever you both have time.
           </p>
           {latest && (
             <Button variant="quiet" onClick={() => onOpen(latest)}>
@@ -52,6 +55,7 @@ export function StripProgress({ access, seat, progress, seen, onOpen }: StripPro
           )}
         </>
       )}
+      <NextLook />
     </section>
   );
 }

@@ -19,3 +19,9 @@
 .title:focus {
   outline: none;
 }
+
+.meanwhile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}

@@ -13,7 +13,7 @@ export function SendStyle({ style, variant = "secondary" }: SendStyleProps) {
   const url = linkToStyle(style);
   const text = `Shot with Side by Side. ${styleName(style)}. Try it with your own photos:`;
   if (typeof navigator.share !== "function") {
-    return <CopyButton text={url} label="Copy style link" variant={variant} />;
+    return <CopyButton text={url} label="Copy a link to this look" variant={variant} />;
   }
   return (
     <Button
@@ -22,7 +22,7 @@ export function SendStyle({ style, variant = "secondary" }: SendStyleProps) {
       // Closing the menu is not a failure.
       onClick={() => void navigator.share({ text, url }).catch(() => undefined)}
     >
-      Share style
+      Share this look
     </Button>
   );
 }

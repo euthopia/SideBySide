@@ -14,6 +14,7 @@ import { NewLook, useNewLook } from "../booth/stages/NewLook.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
+import { YourTurn } from "../sample/YourTurn.tsx";
 import { StickerTable } from "../stickers/StickerTable.tsx";
 import { SendStyle } from "../studio/SendStyle.tsx";
 import { FarAwayOffer } from "./FarAwayOffer.tsx";
@@ -24,8 +25,8 @@ interface SoloKeepProps {
   readonly session: SoloSession;
   readonly prints: StripPrints;
   readonly booth: BoothEquipment;
-  /** The same for this strip however often it is edited, and new for the next. */
-  readonly pictureId: string;
+  /** The same for this strip however often it is edited, and new for the next. Null for a sample. */
+  readonly pictureId: string | null;
   readonly onMakeAnother: () => void;
   readonly onLeave: () => void;
 }
@@ -43,10 +44,11 @@ export function SoloKeep({
 }: SoloKeepProps) {
   const { group } = snapshot;
   const reveal = useReveal(rightAway);
+  const isSample = pictureId === null;
   const [saved, setSaved] = useState(false);
   const keepsake = useKeepsake(prints, () => {
     setSaved(true);
-    track({ name: "saved", mode: "solo" });
+    if (!isSample) track({ name: "saved", mode: "solo" });
   });
 
   const newLook = useNewLook(pictureId, !reveal.printing);
@@ -85,8 +87,8 @@ export function SoloKeep({
           <SaveChoices keepsake={keepsake} />
           {newLook && <NewLook look={newLook} />}
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
-          {saved && <FarAwayOffer />}
-          {keepsake.attempt && <AnalyticsConsent />}
+          {isSample ? <YourTurn /> : saved && <FarAwayOffer />}
+          {keepsake.attempt && !isSample && <AnalyticsConsent />}
           <Extras>
             <AddStickers keepsake={keepsake} onStart={setStickering} />
             <GifKeepsake

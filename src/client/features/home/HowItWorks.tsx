@@ -1,3 +1,4 @@
+import { ButtonLink } from "../../ui/index.ts";
 import { InviteTicket } from "../invite/InviteTicket.tsx";
 import styles from "./HowItWorks.module.css";
 
@@ -31,6 +32,11 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
+        <div className={styles.sample}>
+          <ButtonLink to="/sample" variant="secondary">
+            Try it with sample photos
+          </ButtonLink>
+        </div>
       </div>
       <div className={styles.ticket}>
         <InviteTicket card="long-distance" from="Mia" />

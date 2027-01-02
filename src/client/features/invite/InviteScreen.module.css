@@ -1,0 +1,22 @@
+.look {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: var(--paper-raised);
+}
+
+.look a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}

@@ -4,9 +4,11 @@ import { PipAndFig } from "../../mascots/index.ts";
 import { ScreenTitle } from "../../ui/index.ts";
 import Studio from "./Studio.tsx";
 import styles from "./StudioScreen.module.css";
+import { useChosenStyle } from "./useChosenStyle.ts";
 
 /** Every film on every paper, as a place of its own. */
 export default function StudioScreen() {
+  const [style, choose] = useChosenStyle();
   return (
     <div className={styles.page}>
       <PlacesBar />
@@ -18,7 +20,7 @@ export default function StudioScreen() {
             The wardrobe
           </Link>
         </div>
-        <Studio />
+        <Studio style={style} onChange={choose} />
       </main>
     </div>
   );

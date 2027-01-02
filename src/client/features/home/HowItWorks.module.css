@@ -55,3 +55,7 @@
     grid-area: 1 / 1;
   }
 }
+
+.sample {
+  justify-self: start;
+}

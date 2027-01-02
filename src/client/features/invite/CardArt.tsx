@@ -1,5 +1,6 @@
 import type { InviteCardId } from "@shared/booth/vocabulary.ts";
 import type { ReactNode } from "react";
+import { type LookId, mascotPicture } from "../../mascots/index.ts";
 import styles from "./CardArt.module.css";
 
 /**
@@ -9,9 +10,9 @@ import styles from "./CardArt.module.css";
 const ART: Readonly<Record<InviteCardId, () => ReactNode>> = {
   classic: TwoFriendsLeaningIn,
   romantic: HeartMissingHalf,
-  friendship: TwoCups,
+  friendship: PipAndFigTogether,
   "long-distance": DayAndNightWindows,
-  playful: FaceInTwoMoods,
+  playful: PipAndFigInCostume,
 };
 
 export function CardArt({ card }: { readonly card: InviteCardId }) {
@@ -75,23 +76,21 @@ function HeartMissingHalf() {
   );
 }
 
-function TwoCups() {
+function PipAndFigTogether() {
+  return <Pair left="var(--blush)" right="var(--oatmeal)" look="studio" />;
+}
+
+function PipAndFigInCostume() {
+  return <Pair left="#fbe7b2" right="var(--blush-deep)" look="honey" />;
+}
+
+/** Each of them in their own half, leaning on the seam. */
+function Pair({ look, ...grounds }: { left: string; right: string; look: LookId }) {
   return (
     <>
-      <Halves left="var(--blush)" right="var(--rosewood)" />
-      <g transform="rotate(9 84 104)">
-        <path className={styles.handle} stroke="var(--cherry)" d="M50 86H38a14 14 0 0 0 0 36h14" />
-        <path fill="var(--cherry)" d="M48 66h68v62a14 14 0 0 1-14 14H62a14 14 0 0 1-14-14z" />
-        <path fill="var(--cocoa)" d="M48 66h68v10H48z" />
-      </g>
-      <g transform="rotate(-9 156 104)">
-        <path className={styles.handle} stroke="var(--paper)" d="M190 86h12a14 14 0 0 1 0 36h-14" />
-        <path fill="var(--paper)" d="M124 66h68v62a14 14 0 0 1-14 14h-40a14 14 0 0 1-14-14z" />
-        <path fill="var(--cocoa)" d="M124 66h68v10h-68z" />
-      </g>
-      <g className={styles.line}>
-        <path d="M104 40l-6-12M136 40l6-12" />
-      </g>
+      <Halves {...grounds} />
+      <image href={mascotPicture(`pip-${look}`)} x="4" y="28" width="132" height="154" />
+      <image href={mascotPicture(`fig-${look}`)} x="104" y="28" width="132" height="154" />
     </>
   );
 }
@@ -108,21 +107,6 @@ function DayAndNightWindows() {
       <path fill="var(--cocoa)" d="M120 114h26v-16h22v24h20v-12h28v38h-96z" />
       <path fill="var(--oatmeal)" d="M152 106h5v6h-5zM128 124h5v6h-5zM198 120h5v6h-5z" />
       <path className={styles.frame} d="M24 28h192v120H24zM24 88h192M72 28v120M168 28v120" />
-    </>
-  );
-}
-
-function FaceInTwoMoods() {
-  return (
-    <>
-      <Halves left="var(--oatmeal)" right="var(--blush-deep)" />
-      <path fill="var(--paper)" d="M120 24a66 66 0 0 0 0 132z" />
-      <path fill="var(--blush)" d="M120 24a66 66 0 0 1 0 132z" />
-      <circle cx="92" cy="80" r="6" fill="var(--ink)" />
-      <path fill="var(--cherry)" d="M120 120h20v10a10 10 0 0 1-20 0z" />
-      <g className={styles.line}>
-        <path d="M90 104q10 16 30 16h28M138 74l14 7-14 7" />
-      </g>
     </>
   );
 }

@@ -98,6 +98,8 @@ function progressText(pictures: number, next: LookId | undefined): string {
   return `Finish ${missing === 1 ? "one more picture" : `${missing} more pictures`}, with anyone or on your own, for the ${LOOKS[next].name.toLowerCase()}.`;
 }
 
+const picturesText = (count: number): string => (count === 1 ? "1 picture" : `${count} pictures`);
+
 interface LookProps {
   readonly id: LookId;
   readonly who: Character;
@@ -112,7 +114,7 @@ function Look({ id, who, isEarned, isWorn }: LookProps) {
       type="button"
       className={styles.look}
       aria-pressed={isWorn}
-      aria-label={isEarned ? name : `${name}, after ${after} pictures`}
+      aria-label={isEarned ? name : `${name}, after ${picturesText(after)}`}
       disabled={!isEarned}
       onClick={() => wardrobe.wear(who, id)}
     >
@@ -121,7 +123,7 @@ function Look({ id, who, isEarned, isWorn }: LookProps) {
       {!isEarned && (
         <span className={styles.after}>
           <Lock size={12} strokeWidth={2} aria-hidden />
-          {after} pictures
+          {picturesText(after)}
         </span>
       )}
     </button>
