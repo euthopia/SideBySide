@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.16em;
-  font-family: var(--font-display);
+  font-family: var(--font-mark);
   font-style: italic;
   font-weight: 500;
   line-height: 1;

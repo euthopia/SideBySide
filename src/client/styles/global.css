@@ -14,6 +14,8 @@ html {
   font-size: 100%;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+  /* The display face has one weight and its own slant. A browser must not fake another. */
+  font-synthesis: none;
 }
 
 body,
@@ -23,9 +25,10 @@ body,
 
 h1,
 h2 {
+  color: var(--heading);
   font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 1.05;
+  font-weight: 400;
+  line-height: 1.1;
   text-wrap: balance;
 }
 

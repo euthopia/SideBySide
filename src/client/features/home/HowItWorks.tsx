@@ -39,7 +39,7 @@ export function HowItWorks() {
         </div>
       </div>
       <div className={styles.ticket}>
-        <InviteTicket card="long-distance" from="Mia" />
+        <InviteTicket card="friendship" from="Mia" />
       </div>
     </section>
   );

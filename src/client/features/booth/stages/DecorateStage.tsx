@@ -40,7 +40,7 @@ export function DecorateStage({
         <ScreenTitle title={title} className={styles.title} />
       </header>
       <main className={styles.main}>
-        <div className={styles.table} data-theme="booth">
+        <div className={styles.table} data-theme="cherry">
           <div className={styles.strip} aria-busy={strip.status === "drawing"}>
             {strip.url ? (
               <img

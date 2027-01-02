@@ -17,6 +17,9 @@ importers:
       '@fontsource/reenie-beanie':
         specifier: ^6.0.0
         version: 6.0.0
+      '@fontsource/shrikhand':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@mediapipe/pose':
         specifier: ^0.5.1675469404
         version: 0.5.1675469404
@@ -408,6 +411,9 @@ packages:
 
   '@fontsource/reenie-beanie@6.0.0':
     resolution: {integrity: sha512-eADRhjCEZ4UI1sTY8eozC1c05xuWy6uB0SnfsRlGemP2eLmYb3BAnXfMTkda284SIRiBMjKn/bxkBpqpQcF+dA==}
+
+  '@fontsource/shrikhand@6.0.0':
+    resolution: {integrity: sha512-5BuFjwi33hZCh9kJxGJ+22IWsdvIy8iRJf5Cs1Sjqm6+yeHvY47foFUqPD/M2UIGWk/tQ0/z+hOE6Nmkxdq/nA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1631,6 +1637,8 @@ snapshots:
   '@fontsource/cormorant-garamond@6.0.3': {}
 
   '@fontsource/reenie-beanie@6.0.0': {}
+
+  '@fontsource/shrikhand@6.0.0': {}
 
   '@img/colour@1.1.0': {}
 

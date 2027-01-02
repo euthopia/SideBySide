@@ -18,35 +18,37 @@ export function TwoRooms() {
   const place = { "--apart": apart } as CSSProperties;
 
   return (
-    <div className={styles.rooms} data-held={held || undefined} style={place}>
-      <div
-        className={styles.halves}
-        role="img"
-        aria-label="Two people in different rooms. Each holds up half a heart, and the halves meet where their pictures join."
-        {...handlers}
-      >
-        <div className={styles.half}>
-          <img
-            src={look.left}
-            width={708}
-            height={1062}
-            alt=""
-            fetchPriority="high"
-            draggable={false}
-          />
+    <>
+      <div className={styles.rooms} data-held={held || undefined} style={place}>
+        <div
+          className={styles.halves}
+          role="img"
+          aria-label="Two people in different rooms. Each holds up half a heart, and the halves meet where their pictures join."
+          {...handlers}
+        >
+          <div className={styles.half}>
+            <img
+              src={look.left}
+              width={708}
+              height={1062}
+              alt=""
+              fetchPriority="high"
+              draggable={false}
+            />
+          </div>
+          <div className={styles.half}>
+            <img
+              src={look.right}
+              width={708}
+              height={1062}
+              alt=""
+              fetchPriority="high"
+              draggable={false}
+            />
+          </div>
         </div>
-        <div className={styles.half}>
-          <img
-            src={look.right}
-            width={708}
-            height={1062}
-            alt=""
-            fetchPriority="high"
-            draggable={false}
-          />
-        </div>
+        {prints > 0 && <div key={`flash ${prints}`} className={styles.flash} aria-hidden />}
       </div>
-      {prints > 0 && <div key={`flash ${prints}`} className={styles.flash} aria-hidden />}
       {prints > 0 && (
         <div className={styles.slot}>
           <Link
@@ -69,6 +71,6 @@ export function TwoRooms() {
           </Link>
         </div>
       )}
-    </div>
+    </>
   );
 }

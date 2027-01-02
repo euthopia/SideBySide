@@ -118,9 +118,8 @@ button.frame {
 
 .invite {
   padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-sheet);
-  background: var(--paper-raised);
-  box-shadow: 0 0 0 1px var(--hairline);
+  border-radius: 1.75rem;
+  background: var(--candy-pink);
 }
 
 .undeveloped {

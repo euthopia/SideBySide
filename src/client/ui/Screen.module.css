@@ -86,7 +86,6 @@
 .title {
   font-size: clamp(2.125rem, 9vw, 2.75rem);
   line-height: 1;
-  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 

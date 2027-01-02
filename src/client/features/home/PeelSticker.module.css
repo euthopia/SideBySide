@@ -1,0 +1,38 @@
+.sticker {
+  position: absolute;
+  z-index: 3;
+  cursor: grab;
+  touch-action: none;
+  transform: translate(var(--dx), var(--dy));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sticker img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 3px rgb(60 0 12 / 0.35));
+  pointer-events: none;
+  rotate: var(--tilt, 0deg);
+  transition:
+    scale 320ms var(--bounce),
+    rotate 320ms var(--bounce),
+    filter 320ms var(--ease);
+}
+
+.sticker:hover img {
+  rotate: calc(var(--tilt, 0deg) + 8deg);
+  scale: 1.08;
+}
+
+/* Off the page, and closer to you. */
+.sticker[data-held] {
+  z-index: 4;
+  cursor: grabbing;
+}
+
+.sticker[data-held] img {
+  rotate: calc(var(--tilt, 0deg) - 10deg);
+  filter: drop-shadow(0 18px 14px rgb(60 0 12 / 0.4));
+  scale: 1.25;
+}

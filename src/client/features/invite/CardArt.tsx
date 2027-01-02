@@ -8,9 +8,9 @@ import styles from "./CardArt.module.css";
  * meet at the seam in the middle, x = 120.
  */
 const ART: Readonly<Record<InviteCardId, () => ReactNode>> = {
-  classic: TwoFriendsLeaningIn,
+  classic: PipAndFigTogether,
   romantic: HeartMissingHalf,
-  friendship: PipAndFigTogether,
+  friendship: PipAndFigInTheRain,
   "long-distance": DayAndNightWindows,
   playful: PipAndFigInCostume,
 };
@@ -34,38 +34,6 @@ function Halves({ left, right }: { readonly left: string; readonly right: string
   );
 }
 
-function TwoFriendsLeaningIn() {
-  return (
-    <>
-      <Halves left="var(--oatmeal)" right="var(--blush-deep)" />
-      <path fill="var(--paper)" d="M8 180c2-36 24-54 54-54 32 0 52 18 58 54z" />
-      <path fill="var(--cherry)" d="M120 180c4-36 26-52 56-52 32 0 52 18 56 52z" />
-      <path
-        fill="var(--ink)"
-        d="M78 40c30-2 42 20 42 42 0 30 0 52-4 64H42c-4-18-2-34-2-54 0-28 12-50 38-52z"
-      />
-      <path
-        fill="var(--cocoa)"
-        d="M166 36c26 0 42 18 42 46 0 12-2 20-6 28h-78c-3-8-4-16-4-26 0-28 18-48 46-48z"
-      />
-      <circle cx="82" cy="92" r="32" fill="var(--blush)" />
-      <circle cx="162" cy="92" r="33" fill="var(--oatmeal)" />
-      <path
-        fill="var(--ink)"
-        d="M50 90c4-22 16-32 34-32 16 0 28 12 30 30-22 0-40-6-48-16-2 8-8 14-16 18z"
-      />
-      <path
-        fill="var(--cocoa)"
-        d="M128 92c2-26 16-36 34-36 20 0 32 14 34 34-14-2-24-8-30-16-8 10-22 16-38 18z"
-      />
-      <g className={styles.line}>
-        <path d="M66 96q5-5 10 0M90 96q5-5 10 0M76 107q8 8 16 0" />
-        <path d="M145 97q5-5 10 0M170 97q5-5 10 0M154 108q8 8 16 0" />
-      </g>
-    </>
-  );
-}
-
 function HeartMissingHalf() {
   return (
     <>
@@ -78,6 +46,10 @@ function HeartMissingHalf() {
 
 function PipAndFigTogether() {
   return <Pair left="var(--blush)" right="var(--oatmeal)" look="studio" />;
+}
+
+function PipAndFigInTheRain() {
+  return <Pair left="#c3e0fa" right="var(--blush)" look="roam" />;
 }
 
 function PipAndFigInCostume() {

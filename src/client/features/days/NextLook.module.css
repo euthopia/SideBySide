@@ -5,8 +5,8 @@
   align-items: center;
   margin-top: var(--space-1);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--hairline);
-  color: var(--ink-soft);
+  border-top: 2px dotted var(--accent);
+  color: var(--ink);
   font-size: var(--text-sm);
   text-decoration: none;
 }

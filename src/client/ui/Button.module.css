@@ -5,8 +5,8 @@
   gap: var(--space-2);
   min-height: var(--control-height);
   padding: 0 var(--space-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
   background: none;
   color: inherit;
   font-weight: 500;
@@ -16,6 +16,7 @@
   transition:
     background-color var(--fast) var(--ease),
     border-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease),
     transform var(--fast) var(--ease);
 }
 
@@ -24,28 +25,39 @@
   opacity: 0.55;
 }
 
-.button:active:not(:disabled) {
-  transform: scale(0.98);
+/* A button on a machine: it stands off the panel, and goes in when it is pressed. */
+.primary,
+.secondary {
+  box-shadow: 0 4px 0 var(--lip);
+  transform: translateY(-2px);
 }
 
 .primary {
+  --lip: var(--cherry-pressed);
+
   background: var(--cherry);
   color: var(--on-cherry);
 }
 
 .primary:hover:not(:disabled),
-.primary:active:not(:disabled) {
-  background: var(--cherry-pressed);
+.secondary:hover:not(:disabled) {
+  box-shadow: 0 6px 0 var(--lip);
+  transform: translateY(-4px);
 }
 
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--lip);
+  transform: translateY(2px);
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: the shared press above is meant to win. */
 .secondary {
-  border-color: var(--hairline);
+  --lip: color-mix(in srgb, var(--ink) 16%, var(--paper));
+
+  border-color: var(--lip);
   background: var(--paper-raised);
   color: var(--ink);
-}
-
-.secondary:hover:not(:disabled) {
-  border-color: var(--ink-soft);
 }
 
 .quiet {

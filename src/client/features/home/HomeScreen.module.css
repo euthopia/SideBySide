@@ -1,49 +1,73 @@
 .home {
   --tabs: calc(3.75rem + env(safe-area-inset-bottom));
+  --side: max(var(--space-5), env(safe-area-inset-right));
 
   position: relative;
   padding-bottom: var(--tabs);
   overflow-x: clip;
 }
 
-/* One screen, with the two of them filling whatever the words leave. */
+/* The front of the booth. One big print on it, and the words underneath. */
 .opening {
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--tabs));
+  padding-top: calc(3.5rem + env(safe-area-inset-top));
   background: var(--paper);
 }
 
-.rooms {
+.print {
   position: relative;
-  flex: 1 1 15rem;
-  min-height: 15rem;
+  flex: 1 1 14rem;
+  min-height: 13rem;
+  margin: var(--space-2) clamp(1.75rem, 9vw, 2.75rem) var(--space-5);
+  border: 0.625rem solid #fffdf8;
+  border-bottom-width: 1.75rem;
+  background: #fffdf8;
+  box-shadow: 0 20px 36px -14px rgb(60 0 12 / 0.7);
+  container-type: inline-size;
+  transform: rotate(-2.5deg);
 }
 
-/* The picture sinks into the room instead of ending at a line. */
-.rooms::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 42%;
-  background: linear-gradient(transparent, var(--paper));
-  content: "";
-  pointer-events: none;
+.bow {
+  --tilt: -18deg;
+
+  top: -9%;
+  left: -9%;
+  width: 24%;
+}
+
+.cherries {
+  --tilt: 12deg;
+
+  top: -11%;
+  right: -5%;
+  width: 20%;
+}
+
+.heart {
+  --tilt: -8deg;
+
+  bottom: -15%;
+  left: -6%;
+  width: 24%;
+}
+
+.camera {
+  display: none;
 }
 
 .offer {
   position: relative;
   display: grid;
   gap: var(--space-3);
-  margin-top: -3.5rem;
-  padding: 0 max(var(--space-5), env(safe-area-inset-right)) var(--space-4)
-    max(var(--space-5), env(safe-area-inset-left));
+  padding: 0 var(--side) var(--space-5);
 }
 
 .brandLine {
-  font-size: clamp(3.25rem, min(16.5vw, 11.5svh), 5.75rem);
-  line-height: 0.86;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.625rem, min(13.4vw, 9svh), 5rem);
+  line-height: 0.98;
 }
 
 .brandLine:focus {
@@ -51,14 +75,13 @@
 }
 
 .promise {
-  max-width: 30rem;
+  max-width: 28rem;
   color: var(--ink-soft);
   line-height: 1.4;
 }
 
 .returns {
   display: grid;
-  gap: var(--space-2);
 }
 
 .returns:empty {
@@ -77,13 +100,16 @@
 
 .actions {
   display: grid;
-  gap: var(--space-2);
-  padding-top: var(--space-1);
+  gap: var(--space-3);
+  padding-top: var(--space-2);
 }
 
-.actions > * {
-  padding-inline: var(--space-3);
-  white-space: nowrap;
+/* On the wall itself, the second way in is an outline. */
+.actions > :nth-child(2) {
+  --lip: #7d0419;
+
+  border-color: var(--ink);
+  background: var(--paper);
 }
 
 /* Where height is scarce, the first sentence has to do. */
@@ -91,49 +117,22 @@
   .promise span {
     display: none;
   }
-}
 
-/* Over a photo the second way in is an outline, so cherry is the only thing that is filled. */
-.actions > :nth-child(2) {
-  border-color: color-mix(in srgb, var(--ink) 55%, transparent);
-  background: rgb(19 16 16 / 0.35);
-}
-
-.studio {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-7) max(var(--space-4), env(safe-area-inset-right)) var(--space-7)
-    max(var(--space-4), env(safe-area-inset-left));
-  background: var(--paper);
-}
-
-.studio h2 {
-  width: 100%;
-  max-width: 80rem;
-  margin-inline: auto;
-  padding-inline: var(--space-1);
-  font-size: clamp(2.5rem, 11vw, 4.75rem);
-  line-height: 0.95;
-  letter-spacing: -0.025em;
+  .offer {
+    gap: var(--space-2);
+  }
 }
 
 /* Keeps the scroll bar honest until the rest of the page is here. */
 .below {
-  min-height: 150rem;
-}
-
-/* About as tall as the studio, so little below it moves when it arrives. */
-.bench {
-  min-width: 0;
-  min-height: 50rem;
+  min-height: 180rem;
 }
 
 .footer {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-6) max(var(--space-5), env(safe-area-inset-right)) var(--space-6)
-    max(var(--space-5), env(safe-area-inset-left));
-  border-top: 1px solid var(--hairline);
+  padding: var(--space-6) var(--side);
+  background: var(--paper);
   color: var(--ink-soft);
   font-size: var(--text-sm);
 }
@@ -149,74 +148,108 @@
   min-height: var(--target-min);
 }
 
-/* From a tablet up, the words stand in the quiet corner of the photograph itself. */
 @media (min-width: 44rem) {
   .home {
     --tabs: 0px;
+    --side: clamp(var(--space-5), 5vw, 6rem);
   }
 
   .opening {
-    display: grid;
-    min-height: 100svh;
-    align-items: end;
+    min-height: min(100svh, 75rem);
+    padding-top: 4.5rem;
   }
 
-  .rooms,
-  .offer {
-    grid-area: 1 / 1;
+  .print {
+    border-width: 1rem;
+    border-bottom-width: 3rem;
   }
 
-  .rooms {
-    height: 100%;
+  .cherries {
+    top: -4%;
+    width: 15%;
   }
 
-  .rooms::after {
-    height: 75%;
-    background: linear-gradient(transparent, rgb(13 10 10 / 0.88));
+  .bow {
+    width: 18%;
   }
 
-  .offer {
-    z-index: 2;
-    gap: var(--space-4);
-    width: 100%;
-    margin: 0;
-    padding: 0 clamp(var(--space-5), 4vw, var(--space-8)) clamp(var(--space-6), 7svh, 5rem);
-    pointer-events: none;
+  .heart {
+    bottom: -9%;
+    width: 18%;
   }
 
-  .offer > * {
-    max-width: min(36rem, 42vw);
-    pointer-events: auto;
-  }
+  .camera {
+    --tilt: 10deg;
 
-  .brandLine {
-    font-size: clamp(4.5rem, min(7.6vw, 14svh), 8.5rem);
-  }
-
-  .promise {
-    color: var(--ink);
+    top: 54%;
+    left: -12%;
+    display: block;
+    width: 19%;
   }
 
   .actions {
-    width: 22rem;
-  }
-
-  .studio {
-    gap: var(--space-6);
-    padding-block: 7rem;
-    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
+    width: min(100%, 24rem);
   }
 
   .footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-inline: clamp(var(--space-5), 4vw, var(--space-8));
   }
 }
 
-@media (min-width: 56rem) {
-  .bench {
-    min-height: 38rem;
+/* Words on one side and the print on the other, once there is room for both. */
+@media (min-width: 62rem), (orientation: landscape) and (min-width: 44rem) {
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: clamp(var(--space-6), 5vw, 6rem);
+    align-items: center;
+    padding-inline: var(--side);
+  }
+
+  .print {
+    grid-area: 1 / 2;
+    width: min(100%, (100svh - 12rem) * 1.12);
+    min-height: 0;
+    aspect-ratio: 1.08;
+    margin: 0 auto;
+    transform: rotate(3deg);
+  }
+
+  .offer {
+    grid-area: 1 / 1;
+    gap: var(--space-4);
+    padding: 0;
+  }
+
+  .brandLine {
+    font-size: clamp(3rem, min(6.9vw, 15svh), 7.5rem);
+  }
+
+  .promise {
+    font-size: var(--text-lg);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+  .opening {
+    align-items: start;
+    padding-top: 4rem;
+  }
+
+  .actions {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .actions > * {
+    padding-inline: var(--space-3);
+    white-space: nowrap;
+  }
+
+  .promise,
+  .reassurance {
+    font-size: var(--text-sm);
   }
 }

@@ -1,127 +1,168 @@
 .ways {
   display: grid;
   gap: var(--space-5);
-  max-width: 80rem;
+  max-width: 90rem;
   margin-inline: auto;
-  padding: var(--space-7) max(var(--space-5), env(safe-area-inset-right)) var(--space-7)
-    max(var(--space-5), env(safe-area-inset-left));
+  padding: var(--space-7) var(--space-4);
 }
 
 .ways h2 {
-  font-size: clamp(2.5rem, 11vw, 4.75rem);
-  line-height: 0.95;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  padding-inline: var(--space-2);
+  font-size: clamp(2.25rem, 9.5vw, 4.5rem);
 }
 
 .ways ul {
   display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Torn along the seam, like tickets on one roll. */
-.ways li {
-  border-top: 2px dotted var(--blush-deep);
-}
-
-.ways li:last-child {
-  border-bottom: 2px dotted var(--blush-deep);
-}
-
+/* One colour for each pace, and something that belongs to it. */
+/* biome-ignore-start lint/style/noDescendingSpecificity: each colour is set once, and states come after. */
 .way {
+  position: relative;
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  column-gap: var(--space-4);
-  align-items: center;
-  padding-block: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  gap: var(--space-3);
+  align-items: end;
+  height: 100%;
+  min-height: 11rem;
+  padding: var(--space-5) var(--space-4) var(--space-5) var(--space-5);
+  border-radius: 1.75rem;
+  background: var(--candy-pink);
+  color: #211c1b;
   text-decoration: none;
-}
-
-.picture {
-  grid-row: span 2;
-  border-radius: var(--radius-photo);
   overflow: clip;
-  transition: transform var(--medium) var(--ease);
+  transition: transform 380ms var(--bounce);
 }
 
-.picture svg {
-  width: 100%;
-  height: auto;
+li:nth-child(2) .way {
+  background: var(--candy-sky);
 }
 
-/* The words on a pose card, at the size of a thumbnail. */
-.picture > div {
-  font-size: 0.9375rem;
+li:nth-child(3) .way {
+  background: var(--candy-butter);
 }
 
-.picture > div > span {
-  padding: var(--space-1);
+.way > :first-child {
+  align-self: start;
 }
 
 .way h3 {
-  align-self: end;
+  color: #8d0420;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 7.5vw, 3.25rem);
-  font-weight: 500;
-  line-height: 1;
+  font-size: clamp(1.625rem, 7vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.05;
 }
 
 .way p {
-  align-self: start;
-  padding-top: var(--space-1);
-  color: var(--ink-soft);
+  max-width: 24rem;
+  padding-top: var(--space-2);
   font-size: var(--text-sm);
   text-wrap: pretty;
 }
 
-.go {
-  display: none;
+.picture {
+  margin-bottom: calc(var(--space-5) * -1);
+  transition: transform 420ms var(--bounce);
+  transform-origin: 50% 100%;
 }
 
-.way:active .picture {
-  transform: scale(0.97);
+/* The two lie a little off the bottom edge, and props float. */
+li:not(:first-child) .picture {
+  margin-bottom: 0;
 }
+
+.way:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .way:hover {
+    transform: translateY(-0.375rem) rotate(-0.6deg);
+  }
+
+  .way:hover .picture {
+    transform: scale(1.1) rotate(4deg);
+  }
+}
+
+/* biome-ignore-end lint/style/noDescendingSpecificity: see above. */
 
 @media (min-width: 44rem) {
   .ways {
-    gap: var(--space-7);
-    padding: 7rem clamp(var(--space-5), 4vw, var(--space-8));
+    gap: var(--space-6);
+    padding: 6rem clamp(var(--space-5), 5vw, 6rem);
+  }
+
+  .ways ul {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .ways li:first-child {
+    grid-column: span 2;
   }
 
   .way {
-    grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 20rem) auto;
-    grid-template-rows: auto;
-    column-gap: clamp(var(--space-5), 3vw, var(--space-7));
-    padding-block: var(--space-5);
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 40%);
   }
 
-  .picture {
-    grid-row: auto;
-  }
-
-  .way h3,
-  .way p {
-    align-self: center;
-    padding: 0;
+  .way {
+    min-height: 15rem;
+    padding: var(--space-6);
   }
 
   .way p {
     font-size: var(--text-md);
   }
 
-  .go {
-    display: block;
-    transition: transform var(--medium) var(--ease);
+  li:not(:first-child) .way {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .way:hover .go {
-    transform: translateX(var(--space-2));
+  li:not(:first-child) .picture {
+    justify-self: end;
+    width: 9rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .ways ul {
+    grid-template-columns: 1.15fr 1fr;
   }
 
-  .way:hover .picture {
-    transform: rotate(-3deg) scale(1.04);
+  .ways li:first-child {
+    grid-column: auto;
+    grid-row: span 2;
+  }
+
+  /* The quick way is the big one, with the two of them at full height. */
+  li:first-child .way {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 32rem;
+  }
+
+  li:first-child .way h3 {
+    font-size: clamp(2.75rem, 4.6vw, 4.5rem);
+  }
+
+  li:first-child .picture {
+    align-self: end;
+    justify-self: center;
+    width: min(100%, 26rem);
+    margin-bottom: calc(var(--space-6) * -1);
+  }
+
+  li:not(:first-child) .way {
+    grid-template-columns: minmax(0, 1fr) minmax(7rem, 11rem);
+  }
+
+  li:not(:first-child) .picture {
+    width: auto;
   }
 }

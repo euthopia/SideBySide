@@ -90,7 +90,6 @@
 .title {
   font-size: clamp(2.25rem, 9vw, 3.5rem);
   line-height: 1;
-  letter-spacing: -0.02em;
 }
 
 .title:focus {

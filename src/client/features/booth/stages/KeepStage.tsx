@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { PipAndFig } from "../../../mascots/index.ts";
+import { celebrate } from "../../../stickers/index.ts";
 import { Button, IconButton, ScreenTitle } from "../../../ui/index.ts";
 import type { Keepsake } from "../hooks/useKeepsake.ts";
 import styles from "./KeepStage.module.css";
@@ -16,6 +17,7 @@ interface KeepStageProps {
 
 /** The good news, with the two who came to see it. */
 export function Ready() {
+  useEffect(celebrate, []);
   return (
     <div className={styles.ready}>
       <ScreenTitle title="Your strip is ready" className={styles.title} />
@@ -51,7 +53,7 @@ export function AddStickers({ keepsake: { picture }, onStart }: AddStickersProps
 /** The finished strip in the dark, and a sheet of paper with what to do next. */
 export function KeepStage({ print, children, tools, onLeave }: KeepStageProps) {
   return (
-    <div className={styles.keep} data-theme="booth">
+    <div className={styles.keep} data-theme="cherry">
       <header className={styles.bar}>
         <IconButton
           label="Leave the booth"

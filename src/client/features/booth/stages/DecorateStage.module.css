@@ -36,7 +36,7 @@
   margin-inline: auto;
 }
 
-/* The dark tabletop it lies on. */
+/* The tabletop it lies on. */
 .table {
   position: relative;
   flex: 1 0 auto;

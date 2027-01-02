@@ -1,6 +1,6 @@
 /*
- * Quiet paper, cherry ink. Every colour, size and duration in the product comes from here. Cherry is for
- * the one thing to press and the stage a print stands on, so the photos stay the brightest thing.
+ * A cherry-lacquered booth on the street, with ivory paper inside. Every colour, size and duration in
+ * the product comes from here.
  */
 :root,
 [data-theme="paper"] {
@@ -12,6 +12,7 @@
   --cherry-pressed: #85041e;
   /* Cherry as a line or a word, where it has to be seen without a fill behind it. */
   --accent: var(--cherry);
+  --heading: var(--cherry);
   --ink: #211c1b;
   --ink-soft: #6b605b;
   --on-cherry: #fffbf4;
@@ -22,20 +23,21 @@
 }
 
 /*
- * Inside the booth: a dark room with no colour of its own, so the picture is the brightest thing in it.
+ * Inside the booth: the dark behind the curtain. Deep wine, so the picture is the brightest thing in it.
  * The same names keep the same jobs, so nothing that uses them needs to know where it is. Cherry stays on
  * whatever gets pressed. Lines and words in it are lit up, or the dark would swallow them.
  */
 [data-theme="booth"] {
-  --paper: #131010;
-  --paper-raised: #221c1c;
-  --blush: #2e2626;
-  --blush-deep: #4a3d3c;
-  --cherry: #ab0627;
-  --cherry-pressed: #c70b31;
-  --accent: #f4657d;
-  --ink: #f8f2ea;
-  --ink-soft: #b5a9a3;
+  --paper: #1a070b;
+  --paper-raised: #32121a;
+  --blush: #421a23;
+  --blush-deep: #6a2c38;
+  --cherry: #c80f33;
+  --cherry-pressed: #8d0420;
+  --accent: #ff7d92;
+  --heading: var(--ink);
+  --ink: #fff3e2;
+  --ink-soft: #d0aeb0;
   --on-cherry: #fffbf4;
   --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
   --positive: #a9d8b6;
@@ -43,7 +45,32 @@
   color: var(--ink);
 }
 
+/* The booth from outside. Ivory is what gets pressed here, because cherry is the wall. */
+[data-theme="cherry"] {
+  --paper: #ab0627;
+  --paper-raised: #c31436;
+  --blush: #c31436;
+  --blush-deep: #d94a63;
+  --cherry: #fff3dc;
+  --cherry-pressed: #e9c690;
+  --accent: #ffd35c;
+  --heading: var(--ink);
+  --ink: #fff3dc;
+  --ink-soft: #ffd4cf;
+  --on-cherry: #ab0627;
+  --hairline: color-mix(in srgb, var(--ink) 28%, transparent);
+  --positive: #c9f0d2;
+
+  color: var(--ink);
+}
+
 :root {
+  /* Sweets on the counter: the grounds of the home page's sections. */
+  --candy-pink: #ffc9d2;
+  --candy-butter: #ffdc7c;
+  --candy-sky: #c3e0fa;
+  --candy-mint: #cdeccb;
+
   /* The booth itself: painted panels and a velvet curtain. Always these, in either theme. */
   --paper-print: #fffdf8;
   --panel: #a10725;
@@ -62,7 +89,9 @@
   --oatmeal: #ead9c4;
   --rosewood: #b9695c;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Shrikhand", Georgia, serif;
+  /* The name of the booth, as it is printed on every strip. */
+  --font-mark: "Cormorant Garamond", Georgia, serif;
   /* Only for a few words that somebody could have written on a print. */
   --font-hand: "Reenie Beanie", "Bradley Hand", cursive;
   --font-body: "DM Sans Variable", system-ui, sans-serif;
@@ -71,7 +100,7 @@
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
-  --text-title: 2rem;
+  --text-title: 1.75rem;
   --text-hero: clamp(3rem, 14vw, 5.5rem);
 
   --space-1: 0.25rem;
@@ -94,6 +123,8 @@
   --radius-photo: 0.1875rem;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Goes a little too far and comes back. Only for things that are picked up, dropped or pressed. */
+  --bounce: cubic-bezier(0.34, 1.7, 0.5, 1);
   --fast: 140ms;
   --medium: 320ms;
   --reveal: 4s;

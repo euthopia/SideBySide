@@ -62,8 +62,11 @@ test("two rooms meet on the home page, and pulling them apart prints another str
   const rooms = page.getByRole("img", { name: /^Two people in different rooms/ });
   const gap = () =>
     rooms.evaluate((front) => {
-      const [left, right] = [...front.children].map((half) => half.getBoundingClientRect());
-      return Math.round((right?.left ?? 0) - (left?.right ?? 0));
+      // The print hangs at an angle, so this asks how far each half has moved from its place.
+      const [left = 0, right = 0] = [...front.children].map(
+        (half) => new DOMMatrix(getComputedStyle(half).transform).e,
+      );
+      return Math.round(right - left);
     });
   const strip = page.getByRole("link", { name: "Try the films and papers" });
   await expect.poll(gap, { timeout: 8_000 }).toBe(0);

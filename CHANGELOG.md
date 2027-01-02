@@ -2,6 +2,17 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.21.0 (2027-01-02)
+
+### Changed
+
+- The app is cherry red again, and a lot more playful. The home page is the front of a booth with one big print on it, covered in stickers you can peel off and move.
+- Ten real strips hang on a line. Take one down and it opens in Studio.
+- Big, bouncy lettering for titles, and buttons that stand up and go in when you press them.
+- Every pace of taking pictures has its own colour, on the home page and in Day by Day.
+- A handful of stickers flies up when your strip is ready.
+- Pip and Fig are on three invitation cards, and parade in what they can earn.
+
 ## 0.20.0 (2027-01-02)
 
 ### Added

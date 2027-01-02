@@ -1,6 +1,6 @@
 import "@fontsource-variable/dm-sans/wght.css";
-import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/500-italic.css";
+import "@fontsource/shrikhand/latin-400.css";
 import "./styles/global.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

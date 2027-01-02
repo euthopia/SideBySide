@@ -16,14 +16,14 @@
 }
 
 .numeral {
-  color: var(--accent);
+  color: var(--candy-butter);
   font-family: var(--font-display);
   font-size: clamp(7.5rem, calc((100dvh - 75vw - 20rem) * 1.15), 17rem);
   font-style: italic;
   font-variant-numeric: lining-nums;
   font-weight: 500;
   line-height: 0.8;
-  animation: land 260ms var(--ease);
+  animation: land 380ms var(--bounce);
 }
 
 .position {
@@ -33,7 +33,7 @@
 @keyframes land {
   from {
     opacity: 0;
-    transform: scale(1.12);
+    transform: scale(0.6) rotate(-12deg);
   }
 }
 

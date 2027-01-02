@@ -22,8 +22,8 @@ const PLACES = [
 ] as const;
 
 interface PlacesBarProps {
-  /** Over a photo, the bar has no ground of its own. */
-  readonly over?: "page" | "photo";
+  /** On the cherry front of the booth, the bar has no ground of its own. */
+  readonly over?: "page" | "cherry";
 }
 
 /**
@@ -39,7 +39,7 @@ export function PlacesBar({ over = "page" }: PlacesBarProps) {
       <header
         className={styles.top}
         data-over={over}
-        data-theme={over === "photo" ? "booth" : undefined}
+        data-theme={over === "cherry" ? "cherry" : undefined}
       >
         <Link href="/" className={styles.name} aria-label="Side by Side, go to the start">
           <Wordmark />
@@ -48,12 +48,7 @@ export function PlacesBar({ over = "page" }: PlacesBarProps) {
           Have a code?
         </Link>
       </header>
-      <nav
-        className={styles.places}
-        data-over={over}
-        data-theme={over === "photo" ? "booth" : undefined}
-        aria-label="Main"
-      >
+      <nav className={styles.places} data-over={over} aria-label="Main">
         {places.map(({ to, name, icon: Icon, holds }) => (
           <Link key={to} href={to} aria-current={holds(path) ? "page" : undefined}>
             <Icon size={22} strokeWidth={1.5} aria-hidden />
