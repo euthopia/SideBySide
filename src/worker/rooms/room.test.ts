@@ -35,7 +35,7 @@ afterEach(() => vi.useRealTimers());
 describe("coming in", () => {
   it("seats both people once the host admits the knock", async () => {
     const { host, guest } = await seatCouple();
-    expect(guest.messages[0]).toEqual({ type: "knocking" });
+    expect(guest.messages[0]).toEqual({ type: "knocking", hostHere: true });
     for (const phone of [host, guest]) {
       await phone.sees(
         ({ people }) =>
@@ -85,7 +85,7 @@ describe("coming in", () => {
     const state = await host.sees(({ knock }) => knock !== null);
     host.do({ type: "turn-away", knockId: state.knock?.id ?? "" });
     await guest.isClosedWith(CLOSE_CODES.turnedAway);
-    expect(guest.messages).toEqual([{ type: "knocking" }]);
+    expect(guest.messages).toEqual([{ type: "knocking", hostHere: true }]);
     await host.sees(({ knock }) => knock === null);
     const again = await Phone.join(credentials);
     await again.isClosedWith(CLOSE_CODES.turnedAway);
@@ -156,6 +156,22 @@ describe("connections", () => {
     expect(new Uint8Array(host.previews[0] ?? new ArrayBuffer())).toEqual(jpegOf(7));
     expect(guest.previews).toHaveLength(0);
     expect(host.messages.some(({ type }) => type === "signal")).toBe(false);
+  });
+
+  it("tells someone at the door whether the host is here, and when the host closes the booth", async () => {
+    const room = await createRoom();
+    const guest = await Phone.join(await knockForKey(room.inviteKey));
+    expect(await guest.hears("knocking")).toEqual({ type: "knocking", hostHere: false });
+    const host = await Phone.join(room);
+    const latest = () => guest.messages.at(-1);
+    await vi.waitFor(() => expect(latest()).toEqual({ type: "knocking", hostHere: true }));
+    const again = await Phone.join(room);
+    await again.hears("room");
+    again.hangUp();
+    await vi.waitFor(() => expect(latest()).toEqual({ type: "knocking", hostHere: false }));
+    expect(host.closeCode).toBe(CLOSE_CODES.replaced);
+    (await Phone.join(room)).do({ type: "leave" });
+    await guest.isClosedWith(CLOSE_CODES.partnerLeft);
   });
 
   it("relays nothing from someone still at the door", async () => {

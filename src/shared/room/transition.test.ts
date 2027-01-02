@@ -617,3 +617,80 @@ describe("sharing", () => {
     });
   });
 });
+
+describe("what the other one is told", () => {
+  const revision = (s: Session) => s.state.compositionRevision;
+  const approveAs = (s: Session, seat: Seat) =>
+    s.do(seat, { type: "approve-composition", compositionRevision: revision(s) });
+
+  it("says who paused, and nothing once it goes on", () => {
+    const s = session().toShooting().capture();
+    s.do("guest", { type: "pause" });
+    expect(s.state).toMatchObject({ notice: "paused", lastMove: { by: "guest", what: "paused" } });
+    s.readyAgain();
+    expect(s.state.lastMove).toBeNull();
+  });
+
+  it("says who wants a photo again, until it is taken", () => {
+    const s = session().toReview();
+    s.do("guest", { type: "retake", slot: 1 });
+    expect(s.state).toMatchObject({ shot: { slot: 1 }, lastMove: { by: "guest", what: "retake" } });
+    s.capture();
+    expect(s.state.lastMove).toBeNull();
+  });
+
+  it("says who kept the earlier one", () => {
+    const s = session().toReview();
+    s.retakeSlot(1);
+    const takeId = s.challengerId(1);
+    s.do("host", { type: "judge-retake", slot: 1, takeId, accept: false });
+    expect(s.state.lastMove).toEqual({ by: "host", what: "kept-earlier" });
+  });
+
+  it("says who went back to the photos, and who opened a finished strip again", () => {
+    const s = session().toDecorating();
+    s.do("guest", { type: "back-to-review" });
+    expect(s.state.lastMove).toEqual({ by: "guest", what: "back-to-photos" });
+    s.do("guest", { type: "continue-to-decorate" });
+    expect(s.state.lastMove).toBeNull();
+    s.approve();
+    expect(s.state.lastMove).toBeNull();
+    s.do("host", { type: "edit-again" });
+    expect(s.state.lastMove).toEqual({ by: "host", what: "reopened" });
+  });
+
+  it("says who changed a strip the other had approved, until they approve again", () => {
+    const s = session().toDecorating();
+    s.do("host", { type: "set-frame", frame: "red-thread" });
+    expect(s.state.lastMove).toBeNull();
+    approveAs(s, "guest");
+    s.do("host", { type: "set-frame", frame: "cherry-crush" });
+    s.do("host", { type: "set-date", shown: false });
+    approveAs(s, "host");
+    expect(s.state.lastMove).toEqual({ by: "host", what: "changed" });
+    approveAs(s, "guest");
+    expect(s.state).toMatchObject({ phase: "finished", lastMove: null });
+  });
+
+  it("knows who is still looking at the photo just taken", () => {
+    const s = session().toShooting("step").capture();
+    const looking = () => [s.state.people.host?.looking, s.state.people.guest?.looking];
+    expect(looking()).toEqual([true, true]);
+    expect(s.do("host", { type: "done-looking" })).toBe("ok");
+    expect(looking()).toEqual([false, true]);
+    const before = s.state;
+    s.do("host", { type: "done-looking" });
+    expect(s.state).toBe(before);
+    s.do("guest", { type: "set-ready", ready: true });
+    expect(looking()).toEqual([false, false]);
+  });
+
+  it("reads rooms stored before any of this", () => {
+    const s = session().toDecorating();
+    const { lastMove: _, ...stored } = s.state;
+    s.state = stored;
+    expect(s.do("host", { type: "set-frame", frame: "red-thread" })).toBe("ok");
+    s.approve();
+    expect(s.state.phase).toBe("finished");
+  });
+});

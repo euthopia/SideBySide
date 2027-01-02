@@ -255,8 +255,9 @@ export class RoomObject extends DurableObject<Env> {
   async #obey(socket: WebSocket, seat: Seat, command: RoomCommand): Promise<void> {
     if (command.type === "leave") {
       return this.#end((standing) => {
-        if (standing.at !== "seated") return "expired";
-        return standing.seat === seat ? "done" : "partnerLeft";
+        if (standing.at === "door") return "expired";
+        const isOwn = standing.at === "seated" && standing.seat === seat;
+        return isOwn ? "done" : "partnerLeft";
       });
     }
     const reason = await this.#session.dispatch({ seat, command });

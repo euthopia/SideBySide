@@ -43,6 +43,8 @@ export interface RoomState {
   readonly sharing: Readonly<Record<ShareMedium, ShareAgreement>>;
   /** Why the session last stepped back, for a plain explanation on screen. */
   readonly notice: RoomNotice | null;
+  /** Left out by rooms opened before there was one. */
+  readonly lastMove?: RoomMove | null;
 }
 
 export type RoomPhase =
@@ -63,6 +65,8 @@ export interface Participant {
   readonly name: string;
   readonly connected: boolean;
   readonly ready: boolean;
+  /** Has yet to put away the photo just taken. Left out by rooms opened before this was known. */
+  readonly looking?: boolean;
 }
 
 export interface Knock {
@@ -119,3 +123,18 @@ export type ShareAgreement =
   | { readonly status: "declined"; readonly by: Seat };
 
 export type RoomNotice = "paused" | "partner-dropped" | "capture-failed";
+
+/** Something one person did that the other one sees happen on their own screen, and who it was. */
+export interface RoomMove {
+  readonly by: Seat;
+  readonly what:
+    | "paused"
+    /** Asked to take a photo again. `shot` says which. */
+    | "retake"
+    | "kept-earlier"
+    | "back-to-photos"
+    /** Changed a strip the other one had already approved. */
+    | "changed"
+    /** Opened a finished strip again. */
+    | "reopened";
+}

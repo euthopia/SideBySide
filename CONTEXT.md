@@ -21,6 +21,7 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Style                | A film and a frame together. It can be shared, because it says nothing about anyone.                                                |
 | Composition revision | Number naming one exact look and set of takes. Approval is always for a revision.                                                   |
 | Strip / sheet        | One finished print, and two matching copies side by side. Four landscapes stand in one column. Six, or portraits, go two to a row.  |
+| Move                 | Something one person did that the other sees happen, such as pausing or asking for a photo again. The room says who it was.         |
 | Reveal               | The printer moment, shown to both people at the same server time.                                                                   |
 | Mark                 | Where the coach asks someone to put their head, and a hand if the pose needs one.                                                   |
 | Shape                | Whether the photos of a strip are landscape or portrait. Settled before the first one, and only on one phone.                       |

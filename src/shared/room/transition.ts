@@ -19,7 +19,14 @@ import {
   editAgain,
   setCity,
 } from "./rules/decorating.ts";
-import { setCountdown, setMood, setReady, skipPrompt, start } from "./rules/framing.ts";
+import {
+  doneLooking,
+  setCountdown,
+  setMood,
+  setReady,
+  skipPrompt,
+  start,
+} from "./rules/framing.ts";
 import { continueToDecorate, judgeRetake, retake } from "./rules/review.ts";
 import { answerSharing, keepPrivate, requestSharing } from "./rules/sharing.ts";
 import {
@@ -82,32 +89,36 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
   "set-frame": {
     hostOnly: true,
     phases: ["decorating"],
-    apply: (state, { frame }) => changeLook(state, { frame }),
+    apply: (state, { frame }, seat) => changeLook(state, seat, { frame }),
   },
   "set-film": {
     hostOnly: true,
     phases: ["decorating"],
-    apply: (state, { film }) => changeLook(state, { film }),
+    apply: (state, { film }, seat) => changeLook(state, seat, { film }),
   },
   "set-strength": {
     hostOnly: true,
     phases: ["decorating"],
-    apply: (state, { strength }) => changeLook(state, { strength }),
+    apply: (state, { strength }, seat) => changeLook(state, seat, { strength }),
   },
   "set-date": {
     hostOnly: true,
     phases: ["decorating"],
-    apply: (state, { shown }) => changeLook(state, { showDate: shown }),
+    apply: (state, { shown }, seat) => changeLook(state, seat, { showDate: shown }),
   },
   "set-first-strip": {
     hostOnly: true,
     phases: ["decorating"],
-    apply: (state, { shown }) => changeLook(state, { firstStrip: shown }),
+    apply: (state, { shown }, seat) => changeLook(state, seat, { firstStrip: shown }),
   },
 
   "set-ready": {
     phases: ["framing"],
     apply: (state, { ready }, seat, context) => setReady(state, seat, ready, context),
+  },
+  "done-looking": {
+    phases: ["framing"],
+    apply: (state, _command, seat) => doneLooking(state, seat),
   },
   "skip-prompt": {
     phases: ["framing", "shooting", "review"],
@@ -118,7 +129,7 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
   },
   pause: {
     phases: ["shooting"],
-    apply: (state, _command, _seat, context) => pause(state, context),
+    apply: (state, _command, seat, context) => pause(state, seat, context),
   },
   "report-capture": {
     apply: (state, command, seat, context) => reportCapture(state, seat, command, context),
@@ -129,7 +140,7 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
 
   retake: {
     phases: ["framing", "review"],
-    apply: (state, { slot }, _seat, context) => retake(state, slot, context),
+    apply: (state, { slot }, seat, context) => retake(state, seat, slot, context),
   },
   "judge-retake": {
     phases: ["framing", "review"],
@@ -141,14 +152,20 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
     phases: ["decorating"],
     apply: (state, { city }, seat) => setCity(state, seat, city),
   },
-  "back-to-review": { phases: ["decorating"], apply: (state) => backToReview(state) },
+  "back-to-review": {
+    phases: ["decorating"],
+    apply: (state, _command, seat) => backToReview(state, seat),
+  },
   "approve-composition": {
     phases: ["decorating"],
     apply: (state, { compositionRevision }, seat, context) =>
       approveComposition(state, seat, compositionRevision, context),
   },
 
-  "edit-again": { phases: ["finished"], apply: (state) => editAgain(state) },
+  "edit-again": {
+    phases: ["finished"],
+    apply: (state, _command, seat) => editAgain(state, seat),
+  },
   "request-sharing": {
     phases: ["finished"],
     apply: (state, { medium }, seat) => requestSharing(state, seat, medium),
@@ -198,6 +215,7 @@ export function createRoomState(
     revealAt: null,
     sharing: ALL_PRIVATE,
     notice: null,
+    lastMove: null,
   };
 }
 

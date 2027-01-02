@@ -1,5 +1,6 @@
 import { SEATS, type Seat } from "@shared/booth/vocabulary.ts";
 import type { Rejection } from "@shared/room/commands.ts";
+import type { RoomState } from "@shared/room/state.ts";
 import {
   nextDeadline,
   type RoomEvent,
@@ -66,7 +67,7 @@ export class RoomSession {
     this.#replace(this.#connections.withKnock(applicant.knockId));
     this.#connections.assign(socket, { at: "knocking", knockId: applicant.knockId });
     this.#patch({ applicant: { ...applicant, absentSince: null } });
-    this.#connections.send(socket, { type: "knocking" });
+    this.#connections.send(socket, { type: "knocking", hostHere: isHostHere(record.state) });
   }
 
   async #takeSeat(socket: WebSocket, seat: Seat): Promise<void> {
@@ -169,6 +170,9 @@ export class RoomSession {
     const result = change();
     const after = this.#store.record?.state;
     if (after && after !== before) this.#connections.broadcast(after);
+    if (before && after && isHostHere(before) !== isHostHere(after)) {
+      this.#connections.tellDoor(isHostHere(after));
+    }
     await this.scheduleAlarm();
     return result;
   }
@@ -187,6 +191,8 @@ export class RoomSession {
     if (record) this.#store.save({ ...record, ...change });
   }
 }
+
+const isHostHere = ({ people }: RoomState): boolean => people.host?.connected ?? false;
 
 export const transitionContext = (): TransitionContext => ({
   now: Date.now(),

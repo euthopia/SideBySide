@@ -15,10 +15,16 @@ export function setReady(
   const person = state.people[seat];
   if (!person) return reject("wrong-phase");
   if (person.ready === ready) return accept(state);
-  const next = withPerson(state, seat, { ...person, ready });
+  const next = withPerson(state, seat, { ...person, ready, looking: false });
   const hasBegun = state.slots.some((slot) => slot.kept);
   const started = hasBegun ? start(next, context) : reject("not-ready");
   return started.ok ? started : accept(next);
+}
+
+export function doneLooking(state: RoomState, seat: Seat): TransitionResult {
+  const person = state.people[seat];
+  if (!person) return reject("wrong-phase");
+  return accept(person.looking ? withPerson(state, seat, { ...person, looking: false }) : state);
 }
 
 export const setCountdown = (state: RoomState, countdown: CountdownSeconds): TransitionResult =>

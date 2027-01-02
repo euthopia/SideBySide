@@ -35,6 +35,11 @@ export const roomCommandSchema = v.variant("type", [
 
   // Framing and shooting
   v.object({ type: v.literal("set-ready"), ready: v.boolean() }),
+  /**
+   * This person has looked at the photo just taken. Only for a room that says they are `looking`,
+   * because one from before this command closes the connection of whoever sends it.
+   */
+  v.object({ type: v.literal("done-looking") }),
   v.object({ type: v.literal("skip-prompt"), slot: slotIndex }),
   v.object({ type: v.literal("acknowledge-shot"), shotId: id }),
   v.object({ type: v.literal("pause") }),

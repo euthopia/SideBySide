@@ -6,8 +6,8 @@ import {
   type Seat,
 } from "../../booth/vocabulary.ts";
 import { accept, reject, type TransitionContext, type TransitionResult } from "../events.ts";
-import type { RoomNotice, RoomPhase, RoomState, Shot, Take } from "../state.ts";
-import { withoutReadiness, withSeat } from "./people.ts";
+import type { RoomMove, RoomNotice, RoomPhase, RoomState, Shot, Take } from "../state.ts";
+import { withEveryoneLooking, withoutReadiness, withSeat } from "./people.ts";
 import { withSlot } from "./slots.ts";
 
 export const ACKNOWLEDGE_TIMEOUT_MS = 6_000;
@@ -28,6 +28,7 @@ export const openShot = (
   ...state,
   phase: "shooting",
   notice: null,
+  lastMove: null,
   shot: { id: newId(), slot, follows, openedAt: now, acknowledged: [], fireAt: null, captured: [] },
 });
 
@@ -36,12 +37,17 @@ const betweenShots = (state: RoomState): RoomPhase =>
   state.slots.every((slot) => slot.kept) ? "review" : "framing";
 
 /** Steps back to where the shot was started from. Photos already kept are untouched. */
-export const discardShot = (state: RoomState, notice: RoomNotice): RoomState => ({
+export const discardShot = (
+  state: RoomState,
+  notice: RoomNotice,
+  lastMove: RoomMove | null = null,
+): RoomState => ({
   ...state,
   phase: betweenShots(state),
   people: withoutReadiness(state.people),
   shot: null,
   notice,
+  lastMove,
 });
 
 export function acknowledgeShot(
@@ -61,10 +67,10 @@ export function acknowledgeShot(
 }
 
 /** Once the shutter has fired, a late pause must not throw away a photo one phone already has. */
-export function pause(state: RoomState, { now }: TransitionContext): TransitionResult {
+export function pause(state: RoomState, seat: Seat, { now }: TransitionContext): TransitionResult {
   const { shot } = state;
   if (!shot || !isBeforeShutter(shot, now)) return reject("stale");
-  return accept(discardShot(state, "paused"));
+  return accept(discardShot(state, "paused", { by: seat, what: "paused" }));
 }
 
 export function reportCapture(
@@ -93,7 +99,10 @@ function completeShot(state: RoomState, shot: Shot, context: TransitionContext):
   const filled = withSlot(state, shot.slot, { kept: take });
   const nextEmpty = filled.slots.findIndex((slot) => !slot.kept);
   const goesOn = nextEmpty !== -1 && (state.pace === "auto" || state.secret);
-  return goesOn ? openShot(filled, nextEmpty, context, !state.secret) : stopFor(filled);
+  // Review shows them all, and a Secret Pose none.
+  const isLookedAt = nextEmpty !== -1 && !state.secret;
+  const shown = isLookedAt ? { ...filled, people: withEveryoneLooking(filled.people) } : filled;
+  return goesOn ? openShot(shown, nextEmpty, context, !state.secret) : stopFor(shown);
 }
 
 /** Nobody is taken to be ready for the next photo before they have seen this one. */
@@ -102,6 +111,7 @@ const stopFor = (state: RoomState): RoomState => ({
   phase: betweenShots(state),
   people: withoutReadiness(state.people),
   shot: null,
+  lastMove: null,
 });
 
 export function expireShot(state: RoomState): TransitionResult {

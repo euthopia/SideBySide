@@ -7,13 +7,14 @@ import { withSlot } from "./slots.ts";
 
 export function retake(
   state: RoomState,
+  seat: Seat,
   index: number,
   context: TransitionContext,
 ): TransitionResult {
   const slot = state.slots[index];
   if (!slot?.kept || slot.challenger || !bothConnected(state)) return reject("not-ready");
   if (slot.retakesUsed >= RETAKES_PER_SLOT) return reject("no-retakes-left");
-  return accept(openShot(state, index, context));
+  return accept({ ...openShot(state, index, context), lastMove: { by: seat, what: "retake" } });
 }
 
 /** A photo is replaced only when both prefer the new one. One "keep the old one" settles it. */
@@ -25,7 +26,10 @@ export function judgeRetake(
   const slot = state.slots[verdict.slot];
   if (!slot?.challenger || slot.challenger.id !== verdict.takeId) return reject("stale");
   const settled = { challenger: null, challengerVotes: [] };
-  if (!verdict.accept) return accept(withSlot(state, verdict.slot, settled));
+  if (!verdict.accept) {
+    const kept = withSlot(state, verdict.slot, settled);
+    return accept({ ...kept, lastMove: { by: seat, what: "kept-earlier" } });
+  }
 
   const challengerVotes = withSeat(slot.challengerVotes, seat);
   if (challengerVotes === slot.challengerVotes) return accept(state);
@@ -41,5 +45,6 @@ export function judgeRetake(
 
 export function continueToDecorate(state: RoomState): TransitionResult {
   const isSettled = state.slots.every((slot) => slot.kept && !slot.challenger);
-  return isSettled ? accept({ ...state, phase: "decorating" }) : reject("not-ready");
+  if (!isSettled) return reject("not-ready");
+  return accept({ ...state, phase: "decorating", notice: null, lastMove: null });
 }

@@ -61,6 +61,13 @@ export class Connections {
     }
   }
 
+  /** Whoever is waiting should know whether anyone could answer. */
+  tellDoor(hostHere: boolean): void {
+    for (const { socket, standing } of this.all()) {
+      if (standing.at === "knocking") this.send(socket, { type: "knocking", hostHere });
+    }
+  }
+
   send(socket: WebSocket, message: ServerMessage): void {
     if (socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify(message));

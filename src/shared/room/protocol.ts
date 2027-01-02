@@ -144,8 +144,11 @@ export type ClientMessage = v.InferOutput<typeof clientMessageSchema>;
 export type ServerMessage =
   /** You hold a seat. Followed by every later state. */
   | { readonly type: "room"; readonly seat: Seat; readonly state: RoomState }
-  /** You are still outside. The only thing a knocking guest ever receives before admission. */
-  | { readonly type: "knocking" }
+  /**
+   * You are still outside. The only thing a knocking guest ever receives before admission, and sent
+   * again when the host comes or goes. Servers before this one don't say whether the host is here.
+   */
+  | { readonly type: "knocking"; readonly hostHere?: boolean }
   | { readonly type: "signal"; readonly data: unknown }
   | { readonly type: "clock"; readonly sentAt: number; readonly serverTime: number }
   | { readonly type: "rejected"; readonly command: string; readonly reason: Rejection };

@@ -25,5 +25,11 @@ export const withoutReadiness = (people: People): People => ({
   guest: unready(people.guest),
 });
 
+/** Everybody is shown the photo just taken, each for as long as they like. */
+export const withEveryoneLooking = ({ host, guest }: People): People => ({
+  host: host && { ...host, looking: true },
+  guest: guest && { ...guest, looking: true },
+});
+
 export const withSeat = (seats: readonly Seat[], seat: Seat): readonly Seat[] =>
   seats.includes(seat) ? seats : [...seats, seat];
