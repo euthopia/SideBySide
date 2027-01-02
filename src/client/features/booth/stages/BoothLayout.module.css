@@ -3,6 +3,15 @@
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--paper);
+  /* A photo that is flicked away leaves the screen, and the page must not follow it. */
+  overflow-x: clip;
+}
+
+/* Everything that shows a photo in here takes its shape from this. */
+.booth[data-shape="portrait"] {
+  --photo-aspect: 3 / 4;
+  /* A tall picture leaves the words above it only what they need, so this has to be all of it. */
+  --around: 26.5rem;
 }
 
 .bar {
@@ -45,8 +54,8 @@
 
 /* Edge to edge on a phone, and never so tall that the buttons leave the screen. */
 .picture {
-  width: min(100%, calc((100dvh - 23rem) * 4 / 3));
-  min-width: min(100%, 20rem);
+  width: min(100%, calc((100dvh - var(--around, 23rem)) * var(--photo-aspect, 4 / 3)));
+  min-width: min(100%, 15rem * var(--photo-aspect, 4 / 3));
 }
 
 /* Tall enough for the fullest set of controls, so the picture stays put as they change. */
@@ -82,7 +91,7 @@
   }
 
   .picture {
-    min-width: min(100%, 17.5rem);
+    min-width: min(100%, 13.125rem * var(--photo-aspect, 4 / 3));
   }
 }
 
@@ -100,7 +109,7 @@
       2 *
       var(--edge),
       (100dvh - 2 * var(--headroom)) *
-      4 / 3
+      var(--photo-aspect, 4 / 3)
     );
 
     grid-template:
@@ -110,7 +119,7 @@
       / var(--picture-width) var(--column);
     justify-content: center;
     column-gap: var(--gap);
-    padding-block: calc((100dvh - var(--picture-width) * 3 / 4) / 2);
+    padding-block: calc((100dvh - var(--picture-width) / (var(--photo-aspect, 4 / 3))) / 2);
   }
 
   .bar {
@@ -148,6 +157,10 @@
 }
 
 @media (orientation: landscape) and (min-width: 35rem) and (max-height: 30rem) {
+  .cue h1 {
+    font-size: 1.75rem;
+  }
+
   .controls {
     gap: var(--space-2);
   }

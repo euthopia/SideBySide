@@ -19,6 +19,12 @@ describe("centreCrop", () => {
     });
   });
 
+  it("keeps more of the top when that is where a face would be", () => {
+    const target = { aspect: 1, height: 600, from: "upper" } as const;
+    expect(centreCrop({ width: 900, height: 1700 }, target).source).toMatchObject({ x: 0, y: 200 });
+    expect(centreCrop({ width: 1700, height: 900 }, target).source).toMatchObject({ x: 400, y: 0 });
+  });
+
   it("never upscales a small camera", () => {
     expect(centreCrop({ width: 640, height: 480 }, { aspect: HALF_ASPECT, height: 1080 })).toEqual({
       source: { x: 160, y: 0, width: 320, height: 480 },

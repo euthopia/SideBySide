@@ -107,7 +107,7 @@ describe("a strip", () => {
     session.retake(0);
     clock.mockReturnValue(startedAt + 60_000);
     await wait(LEAD_AND_COUNTDOWN);
-    expect(session.get()).toMatchObject({ captureFailed: true, retakesUsed: [0, 0, 0, 0] });
+    expect(session.get()).toMatchObject({ captureFailed: true });
     clock.mockRestore();
   });
 
@@ -192,21 +192,130 @@ describe("a retake", () => {
     expect(session.get().challenger).toBeNull();
   });
 
-  it("is limited to three per slot, and a paused one is not counted", async () => {
+  it("can be had as often as somebody likes, and a paused one changes nothing", async () => {
     session.retake(0);
     session.pause();
-    expect(session.get()).toMatchObject({ phase: "review", retakesUsed: [0, 0, 0, 0] });
-
-    for (let used = 0; used < 3; used++) {
+    expect(session.get()).toMatchObject({ phase: "review", challenger: null });
+    for (let attempt = 0; attempt < 6; attempt++) {
       session.retake(0);
       await oneShot();
       session.judgeRetake(false);
     }
-    session.retake(0);
-    expect(session.get()).toMatchObject({ phase: "review", retakesUsed: [3, 0, 0, 0] });
     expect(session.get().photos[0]).toBe(taken[0]);
-    session.retake(1);
+    session.retake(0);
     expect(session.get().phase).toBe("shooting");
+  });
+
+  it("is still possible once the strip is finished", () => {
+    session.continueToDecorate();
+    session.finish();
+    session.backToReview();
+    session.retake(3);
+    expect(session.get()).toMatchObject({ phase: "shooting", shot: { slot: 3 } });
+  });
+});
+
+describe("somebody’s own photos", () => {
+  const closed = vi.fn();
+  /** A picture file, as far as this environment can tell: its text says how large it is. */
+  const picture = (width: number, height: number) => new Blob([`${width}x${height}`]);
+
+  beforeEach(() => {
+    closed.mockClear();
+    vi.stubGlobal("createImageBitmap", async (file: Blob) => {
+      const [width, height] = (await file.text()).split("x").map(Number);
+      if (!width || !height) throw new Error("Not a picture");
+      return { width, height, close: closed };
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function toBlob(
+      this: HTMLCanvasElement,
+      done,
+    ) {
+      done(new Blob([`cut ${this.width}x${this.height}`]));
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("go where there is no photo yet, and the camera does the rest", async () => {
+    session.start("step");
+    await oneShot();
+    session.keep();
+    await session.addPhotos([picture(4000, 3000), picture(3000, 4000)]);
+    const { photos, check, shape } = session.get();
+    expect(photos[0]).toBe(taken[0]);
+    expect(await photos[1]?.text()).toBe("cut 2560x1920");
+    expect(photos[3]).toBeNull();
+    expect({ check, shape }).toEqual({ check: { slot: 2, until: null }, shape: "landscape" });
+    session.keep();
+    session.start("step");
+    await oneShot();
+    expect(session.get().phase).toBe("review");
+  });
+
+  it("turn an empty strip the way they are all turned", async () => {
+    await session.addPhotos([1, 2, 3, 4].map(() => picture(3000, 4000)));
+    expect(session.get()).toMatchObject({ phase: "review", shape: "portrait" });
+    expect(await session.get().photos[3]?.text()).toBe("cut 1440x1920");
+  });
+
+  it("follow the shape somebody chose, whichever way up they are", async () => {
+    session.setShape("portrait");
+    await session.addPhotos([picture(4000, 3000)]);
+    expect(session.get().shape).toBe("portrait");
+    expect(await session.get().photos[0]?.text()).toBe("cut 1440x1920");
+  });
+
+  it("are open one at a time, because a phone can’t hold several", async () => {
+    let open = 0;
+    let most = 0;
+    vi.stubGlobal("createImageBitmap", async () => {
+      open += 1;
+      most = Math.max(most, open);
+      return { width: 8000, height: 6000, close: () => (open -= 1) };
+    });
+    await session.addPhotos([1, 2, 3, 4].map(() => picture(8000, 6000)));
+    expect({ open, most }).toEqual({ open: 0, most: 1 });
+  });
+
+  it("can take the place of one photo, once somebody has compared them", async () => {
+    await shootStrip();
+    await session.addPhotos([picture(4000, 3000)], 1);
+    expect(session.get()).toMatchObject({ challenger: { slot: 1 } });
+    session.judgeRetake(true);
+    expect(await session.get().photos[1]?.text()).toBe("cut 2560x1920");
+  });
+
+  it("change nothing when one can’t be opened", async () => {
+    const files = [picture(3000, 4000), new Blob(["a letter"])];
+    await expect(session.addPhotos(files)).rejects.toThrow();
+    expect(session.get()).toMatchObject({ shape: "landscape", photos: [null, null, null, null] });
+    expect(closed).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the shape of the photos", () => {
+  it("is what the camera is asked for", async () => {
+    session.setShape("portrait");
+    session.start("step");
+    await oneShot();
+    expect(capture).toHaveBeenCalledWith(expect.objectContaining({ aspect: 3 / 4 }));
+  });
+
+  it("can’t change once a photo is taken, and stays for the next strip", async () => {
+    session.setShape("portrait");
+    session.start("step");
+    await oneShot();
+    session.keep();
+    session.setShape("landscape");
+    expect(session.get().shape).toBe("portrait");
+    session.startOver();
+    expect(session.get().shape).toBe("portrait");
   });
 });
 

@@ -1,5 +1,8 @@
 /* A contact sheet: a length of film with its sprocket holes, a number under every frame. */
 .row {
+  /* Portraits lie between dark edges here, so the row stays as high as it is. */
+  --photo-aspect: 4 / 3;
+  --thumb-fit: contain;
   --hole: radial-gradient(closest-side, #f1e6d6 88%, transparent) 0 0 / 0.75rem 0.3125rem repeat-x;
 
   display: grid;

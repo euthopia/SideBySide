@@ -18,7 +18,7 @@ async function startDays(page: Page, name: string): Promise<string> {
 
 async function addHalf(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Take my half" }).click();
-  await page.getByRole("button", { name: "Take my half" }).click();
+  await page.getByRole("button", { name: "Slide to take my half" }).click();
   await page.getByRole("button", { name: /^Add it/ }).click({ timeout: 15_000 });
 }
 

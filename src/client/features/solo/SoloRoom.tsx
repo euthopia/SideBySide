@@ -15,6 +15,7 @@ import {
   type StripPrints,
   useStripPrints,
 } from "../booth/hooks/useStripPrints.ts";
+import { AddPhotos } from "../booth/stages/AddPhotos.tsx";
 import { CameraHelp } from "../booth/stages/CameraHelp.tsx";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
 import { firstTitle } from "./CoverChoices.tsx";
@@ -23,7 +24,8 @@ import { SoloDecorate } from "./SoloDecorate.tsx";
 import { SoloKeep } from "./SoloKeep.tsx";
 import { SoloReview } from "./SoloReview.tsx";
 import { SoloShoot } from "./SoloShoot.tsx";
-import { coverWords, soloStripContent } from "./solo-view.ts";
+import { coverWords, slotsLeft, soloStripContent } from "./solo-view.ts";
+import { useOwnPhotos } from "./useOwnPhotos.ts";
 
 /** Why somebody is in this booth, when it is not just for themselves. */
 export interface Occasion {
@@ -32,7 +34,7 @@ export interface Occasion {
   readonly onLeave: () => void;
   /**
    * Comes after they have been offered their own copy. The id stays the same however often the strip is
-   * edited, and the strip is null until it is drawn.
+   * edited, until a photo in it changes, and the strip is null until it is drawn.
    */
   readonly afterwards: (pictureId: string, strip: Blob | null) => ReactNode;
 }
@@ -127,6 +129,15 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
 
 const newPictureId = () => `solo ${crypto.randomUUID()}`;
 
+/** The same for as long as a finished strip has the same photos in it, whatever else is edited. */
+function usePictureId({ phase, photos }: SoloSnapshot): string {
+  const [picture, setPicture] = useState(() => ({ id: newPictureId(), photos }));
+  if (phase === "finished" && picture.photos !== photos) {
+    setPicture({ id: newPictureId(), photos });
+  }
+  return picture.id;
+}
+
 interface SoloStageProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
@@ -150,13 +161,10 @@ function SoloStage({
   occasion,
   onLeave,
 }: SoloStageProps) {
-  const shared = { snapshot, session, booth, onLeave };
+  const ownPhotos = useOwnPhotos(session, snapshot.photos);
+  const shared = { snapshot, session, booth, ownPhotos, onLeave };
   const camera = booth.camera.state;
-  const [pictureId, setPictureId] = useState(newPictureId);
-  const makeAnother = () => {
-    session.startOver();
-    setPictureId(newPictureId());
-  };
+  const pictureId = usePictureId(snapshot);
 
   // A retake in the middle of the strip is settled before the next photo.
   if (snapshot.challenger) return <SoloReview {...shared} />;
@@ -171,6 +179,18 @@ function SoloStage({
           onRetry={booth.camera.retry}
           continueAt={occasion?.continueAt ?? soloPath(snapshot.look)}
           onLeave={onLeave}
+          instead={
+            <>
+              <AddPhotos
+                label="Use photos I already have"
+                look="words"
+                busy={ownPhotos.busy}
+                several={slotsLeft(snapshot) > 1}
+                onAdd={ownPhotos.add}
+              />
+              {ownPhotos.notice && <p role="alert">{ownPhotos.notice}</p>}
+            </>
+          }
         />
       ) : (
         <SoloShoot {...shared} fitsOutline={isSample ? "width" : "height"} />
@@ -187,7 +207,7 @@ function SoloStage({
           cover={cover}
           onCover={onCover}
           pictureId={isSample ? null : pictureId}
-          onMakeAnother={makeAnother}
+          onMakeAnother={session.startOver}
           afterwards={occasion?.afterwards(
             pictureId,
             prints.strip.status === "ready" ? prints.strip.blob : null,

@@ -11,7 +11,7 @@ test("the sample booth goes from the countdown to a strip without a camera", asy
   await page.goto("/sample");
   await expect(page.getByText("Sample booth, made-up person. Camera off.")).toBeVisible();
   await page.getByRole("radio", { name: "Auto" }).check({ force: true });
-  await page.getByRole("button", { name: "Start auto" }).click();
+  await page.getByRole("button", { name: "Slide to start" }).click();
   await page.getByRole("button", { name: "Choose a frame" }).click({ timeout: 70_000 });
   await page.getByRole("radio", { name: "Stardust" }).click({ force: true });
   await page.getByRole("button", { name: "Print the strip" }).click();

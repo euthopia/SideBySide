@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 async function takePhoto(page: Page, button: string): Promise<void> {
   await page.getByRole("button", { name: button }).click();
-  await page.getByRole("button", { name: "I’m ready" }).click();
+  await page.getByRole("button", { name: "Slide to shoot" }).click();
   await page.getByRole("button", { name: "Keep this one" }).click({ timeout: 20_000 });
 }
 

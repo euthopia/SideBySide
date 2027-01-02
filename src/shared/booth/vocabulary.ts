@@ -109,3 +109,7 @@ export type ShareMedium = (typeof SHARE_MEDIA)[number];
 export const HALF_ASPECT = 2 / 3;
 /** A full frame is two halves side by side. */
 export const FRAME_ASPECT = HALF_ASPECT * 2;
+
+/** Width over height of a photo. Only one phone can choose: half of a portrait would be too thin to stand in. */
+export const SHAPE_ASPECT = { landscape: FRAME_ASPECT, portrait: 3 / 4 } as const;
+export type PhotoShape = keyof typeof SHAPE_ASPECT;

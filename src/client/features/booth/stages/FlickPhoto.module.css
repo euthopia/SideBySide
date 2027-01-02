@@ -1,0 +1,47 @@
+/* How far it is pushed, from -1 at a whole width to the left to 1 at a whole width to the right. */
+.photo {
+  --pushed: 0;
+
+  position: relative;
+  cursor: grab;
+  transform: translateX(calc(var(--pushed) * 100%)) rotate(calc(var(--pushed) * 14deg));
+  transition: transform 380ms var(--bounce);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.photo[data-held] {
+  cursor: grabbing;
+  transition: none;
+}
+
+.photo img {
+  pointer-events: none;
+}
+
+/* What letting go would do, stamped on the corner that is still on the table. */
+.again,
+.keep {
+  position: absolute;
+  top: var(--space-4);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: #fffbf4;
+  color: #211c1b;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.again {
+  right: var(--space-4);
+  opacity: calc(var(--pushed) * -5);
+}
+
+.keep {
+  left: var(--space-4);
+  background: #ab0627;
+  color: #fffbf4;
+  opacity: calc(var(--pushed) * 5);
+}

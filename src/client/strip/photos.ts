@@ -1,9 +1,4 @@
-import {
-  type FilmId,
-  type FilmStrength,
-  FRAME_ASPECT,
-  HALF_ASPECT,
-} from "@shared/booth/vocabulary.ts";
+import { type FilmId, type FilmStrength, HALF_ASPECT } from "@shared/booth/vocabulary.ts";
 import type { StripRow } from "../booth/contracts.ts";
 import { type Canvas, createCanvas, isolated, type Pen, release } from "./canvas.ts";
 import { developFilm, matchLight } from "./film.ts";
@@ -34,7 +29,7 @@ export async function developRow(
   const { canvas, pen }: Canvas = createCanvas(size.width, size.height);
   const frame = { x: 0, y: 0, width: canvas.width, height: canvas.height };
   if (row.kind === "full") {
-    await drawPhoto(pen, row.photo, frame, FRAME_ASPECT);
+    await drawPhoto(pen, row.photo, frame, frame.width / frame.height);
   } else {
     const { left, right } = splitAtSeam(frame);
     await Promise.all([

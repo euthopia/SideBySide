@@ -8,7 +8,7 @@ interface RowPhotoProps {
   readonly alt: string;
 }
 
-/** One finished photo in its 4:3 frame: two halves that meet, or a whole picture. */
+/** One finished photo in its frame: two halves that meet, or a whole picture. */
 export function RowPhoto({ row, alt }: RowPhotoProps) {
   return (
     <span

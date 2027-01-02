@@ -10,7 +10,7 @@ test("one phone takes six photos, turns the film down and prints them two by thr
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByText("1 of 6")).toBeVisible();
   await page.getByRole("radio", { name: "Auto" }).check({ force: true });
-  await page.getByRole("button", { name: "Start auto" }).click();
+  await page.getByRole("button", { name: "Slide to start" }).click();
   await expect(page.getByRole("heading", { name: "Your six photos" })).toBeVisible({
     timeout: 90_000,
   });

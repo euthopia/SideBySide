@@ -2,7 +2,7 @@ import { LOOK_MS } from "@shared/booth/vocabulary.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { PhotoCheck } from "../booth/stages/PhotoCheck.tsx";
-import { soloRetakesLeft, soloSlotPhotos } from "./solo-view.ts";
+import { soloSlotPhotos } from "./solo-view.ts";
 
 interface SoloCheckProps {
   readonly snapshot: SoloSnapshot;
@@ -17,7 +17,7 @@ export function SoloCheck({ snapshot, session, booth, check, onLeave }: SoloChec
     <PhotoCheck
       photos={soloSlotPhotos(snapshot.photos)}
       slot={check.slot}
-      retakesLeft={soloRetakesLeft(snapshot)[check.slot] ?? 0}
+      shape={snapshot.shape}
       retakeBlocked={
         booth.camera.state.status === "ready" ? null : "Your camera needs to be on for another one"
       }

@@ -1,3 +1,4 @@
+import type { PhotoShape } from "@shared/booth/vocabulary.ts";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { IconButton } from "../../../ui/index.ts";
@@ -12,6 +13,8 @@ interface BoothLayoutProps {
   readonly cue: ReactNode;
   readonly picture: ReactNode;
   readonly controls: ReactNode;
+  /** Of the picture. */
+  readonly shape?: PhotoShape | undefined;
   /** Switches the controls off while nothing they ask for could reach the room. */
   readonly offline?: boolean;
 }
@@ -27,10 +30,11 @@ export function BoothLayout({
   cue,
   picture,
   controls,
+  shape = "landscape",
   offline = false,
 }: BoothLayoutProps) {
   return (
-    <div className={styles.booth} data-theme="booth">
+    <div className={styles.booth} data-theme="booth" data-shape={shape}>
       <header className={styles.bar}>
         <IconButton
           label="Leave the booth"

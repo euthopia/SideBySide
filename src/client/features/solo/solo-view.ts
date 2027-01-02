@@ -1,6 +1,6 @@
 import { findCity } from "@shared/booth/cities.ts";
 import { dareText } from "@shared/booth/dares.ts";
-import { RETAKES_PER_SLOT, SIDES } from "@shared/booth/vocabulary.ts";
+import { SIDES } from "@shared/booth/vocabulary.ts";
 import type { SoloSnapshot, StripContent } from "../../booth/contracts.ts";
 import { formatPrintDate } from "../booth/print-date.ts";
 import type { SlotPhoto } from "../booth/stages/ShotRow.tsx";
@@ -12,8 +12,9 @@ export const wholePhoto = (photo: Blob): SlotPhoto => ({ kind: "full", photo });
 export const soloSlotPhotos = (photos: SoloSnapshot["photos"]): SlotPhoto[] =>
   photos.map((photo) => (photo ? wholePhoto(photo) : "empty"));
 
-export const soloRetakesLeft = (snapshot: SoloSnapshot): number[] =>
-  snapshot.retakesUsed.map((used) => RETAKES_PER_SLOT - used);
+/** How many photos are still to come. */
+export const slotsLeft = ({ photos }: SoloSnapshot): number =>
+  photos.filter((photo) => photo === null).length;
 
 /** The slot being shot, or the next one without a photo. */
 export const soloCurrentSlot = ({ shot, photos }: SoloSnapshot): number =>
@@ -32,7 +33,7 @@ export function askedOf({ dares, prompts }: SoloSnapshot, slot: number) {
 }
 
 /** Null until all the photos are taken. */
-export function soloStripContent({ photos, look }: SoloSnapshot): StripContent | null {
+export function soloStripContent({ photos, look, shape }: SoloSnapshot): StripContent | null {
   const taken = photos.filter((photo) => photo !== null);
   if (taken.length < photos.length) return null;
   const city = look.city === null ? null : findCity(look.city);
@@ -40,6 +41,7 @@ export function soloStripContent({ photos, look }: SoloSnapshot): StripContent |
     frame: look.frame,
     film: look.film,
     strength: look.strength,
+    shape,
     rows: taken.map((photo) => ({ kind: "full", photo })),
     date: look.showDate ? formatPrintDate(new Date()) : null,
     places: city ? [city.name] : [],

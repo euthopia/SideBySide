@@ -1,4 +1,4 @@
-import { Camera, Pencil, Sticker, X } from "lucide-react";
+import { Camera, Pencil, RefreshCw, Sticker, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect } from "react";
 import { PipAndFig } from "../../../mascots/index.ts";
 import { celebrate } from "../../../stickers/index.ts";
@@ -66,6 +66,11 @@ interface StepProps {
 
 export function EditAgainTool(props: StepProps) {
   return <Tool icon={<Pencil {...ICON} />} label="Edit" name="Edit again" {...props} />;
+}
+
+/** For the one photo somebody only dislikes once it is printed. */
+export function RetakeTool(props: StepProps) {
+  return <Tool icon={<RefreshCw {...ICON} />} label="Retake" name="Retake a photo" {...props} />;
 }
 
 export function MakeAnotherTool(props: StepProps) {

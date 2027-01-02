@@ -1,3 +1,4 @@
+import { SHAPE_ASPECT } from "@shared/booth/vocabulary.ts";
 import type { CoverContent } from "../booth/contracts.ts";
 import { type Canvas, createCanvas, isolated, type Pen, release } from "./canvas.ts";
 import { fitParts, linkLine, wordmarkLine } from "./caption.ts";
@@ -14,7 +15,7 @@ const MARGIN = 60;
 const MIDDLE = WIDTH / 2;
 const TITLE = { size: 190, middle: 148 } as const;
 /** The other photos, along the bottom. */
-const INSIDE = { top: 1050, gap: 20, border: 8 } as const;
+const INSIDE = { bottom: 1275, tallest: 290, gap: 20, border: 8 } as const;
 const FOOTER_MIDDLE = 1368;
 
 /** The front of a magazine about one person, with the other photos inside it. */
@@ -27,16 +28,17 @@ export async function printCover(content: CoverContent): Promise<HTMLCanvasEleme
   const inside = rows
     .map((row, index) => ({ row, index, word: content.words[index] }))
     .filter(({ row }) => row !== front);
-  const places = placesFor(inside.length);
+  const aspect = SHAPE_ASPECT[content.shape ?? "landscape"];
+  const places = placesFor(inside.length, aspect);
+  const across = HEIGHT * aspect;
 
   const [big, ...small] = await Promise.all([
-    developRow(front, sharp({ width: (HEIGHT * 4) / 3, height: HEIGHT }), content.front, content),
+    developRow(front, sharp({ width: across, height: HEIGHT }), content.front, content),
     ...inside.map(({ row, index }, at) =>
       developRow(row, sharp(places[at] ?? { width: 1, height: 1 }), index, content),
     ),
     loadLettering(),
   ]).then((done) => done.filter((photo) => photo instanceof HTMLCanvasElement));
-  const across = (HEIGHT * 4) / 3;
   if (big) pen.drawImage(big, (WIDTH - across) / 2, 0, across, HEIGHT);
   shade(pen);
   paintTitle(pen, content);
@@ -54,13 +56,15 @@ const sharp = ({ width, height }: { readonly width: number; readonly height: num
   height: height * SHARPNESS,
 });
 
-function placesFor(count: number) {
-  // Three fill the width. Five are smaller, and still on one line.
-  const width = (WIDTH - 2 * MARGIN - (count - 1) * INSIDE.gap) / count;
-  const height = (width * 3) / 4;
+/** In one row along the bottom. Three landscapes fill it, and anything narrower stands in the middle. */
+function placesFor(count: number, aspect: number) {
+  const { gap, bottom, tallest } = INSIDE;
+  const width = Math.min((WIDTH - 2 * MARGIN - (count - 1) * gap) / count, tallest * aspect);
+  const height = width / aspect;
+  const left = (WIDTH - count * width - (count - 1) * gap) / 2;
   return Array.from({ length: count }, (_, index) => ({
-    x: MARGIN + index * (width + INSIDE.gap),
-    y: INSIDE.top + (225 - height),
+    x: left + index * (width + gap),
+    y: bottom - height,
     width,
     height,
   }));

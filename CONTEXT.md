@@ -20,9 +20,11 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Film                 | How the photos are developed: colour, grain and glow. “Original” is the gentle default.                                             |
 | Style                | A film and a frame together. It can be shared, because it says nothing about anyone.                                                |
 | Composition revision | Number naming one exact look and set of takes. Approval is always for a revision.                                                   |
-| Strip / sheet        | One finished 1 x 4 print, and two matching copies side by side.                                                                     |
+| Strip / sheet        | One finished print, and two matching copies side by side. Four landscapes stand in one column. Six, or portraits, go two to a row.  |
 | Reveal               | The printer moment, shown to both people at the same server time.                                                                   |
 | Mark                 | Where the coach asks someone to put their head, and a hand if the pose needs one.                                                   |
+| Shape                | Whether the photos of a strip are landscape or portrait. Settled before the first one, and only on one phone.                       |
+| Own photo            | A picture somebody already had, put on a strip in place of one from the camera.                                                     |
 | Solo session         | The one-phone booth, for one person or a group. Nothing is uploaded. At a party, the guest may give a copy of the strip afterwards. |
 | Heart                | One picture made in turns. Lives seven days, outside any room.                                                                      |
 | Packet               | What one person sends the other for a heart, sealed so the server cannot read it.                                                   |

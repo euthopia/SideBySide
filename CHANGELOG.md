@@ -2,6 +2,20 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.35.0 (2027-01-03)
+
+### Added
+
+- Portrait photos on one phone and at parties. They print two by two, close to a 4 by 6 inch print, and can be a magazine cover or a GIF too.
+- Your own photos can go on the strip, beside the ones you take or instead of them. They stay on your device, and where and when they were taken is left out of the copy. Without a camera, a strip can be made from them alone.
+- A finished strip has a way straight back to the photos, for the one you only dislike once it is printed.
+
+### Changed
+
+- The shutter is a lever you slide. A tap still works.
+- A photo you have just taken can be flicked left to take it again, or right to keep it.
+- On one phone there is no limit to how often a photo can be taken again. In a booth for two it is still three times each.
+
 ## 0.34.0 (2027-01-03)
 
 ### Added

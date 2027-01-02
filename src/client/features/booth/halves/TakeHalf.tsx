@@ -13,6 +13,7 @@ import { CameraHelp } from "../stages/CameraHelp.tsx";
 import { Cue } from "../stages/Cue.tsx";
 import { Dock } from "../stages/Dock.tsx";
 import { CoachTool, Timer, TouchUpTool } from "../stages/PoseHelp.tsx";
+import { SlideShutter } from "../stages/SlideShutter.tsx";
 import { GridLines, ShutterFlash } from "../stages/Viewfinder.tsx";
 import { now, useTimedShot } from "./useTimedShot.ts";
 
@@ -92,9 +93,9 @@ export function TakeHalf(props: TakeHalfProps) {
               <TouchUpTool booth={booth} />
               <Timer seconds={countdown} onChange={setCountdown} />
             </Dock>
-            <Button disabled={!opened} onClick={shot.start}>
-              Take my half
-            </Button>
+            <SlideShutter disabled={!opened} onShoot={shot.start}>
+              Slide to take my half
+            </SlideShutter>
             <p role="status">
               {shot.failed ? "The camera missed that one. Try again when you’re ready." : note}
             </p>

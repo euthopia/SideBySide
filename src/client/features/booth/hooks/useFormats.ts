@@ -4,7 +4,7 @@ import { useIsOn } from "../../../switches/index.ts";
 import type { PrintFormat } from "./useKeepsake.ts";
 
 interface FormatsOptions {
-  /** Six photos come one way only, two by three. */
+  /** Six photos, and portraits, come one way only: two to a row. */
   readonly shapes?: boolean;
   /** Two rooms becoming one strip, so it takes two people. */
   readonly film?: boolean;

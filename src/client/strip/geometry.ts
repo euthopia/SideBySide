@@ -40,9 +40,10 @@ const PLAIN: Proportions = { margin: 88, top: 72, gap: 36, footer: 348 };
 export function printLayout(
   photoCount: number,
   { margin, top, gap, footer }: Proportions = PLAIN,
+  aspect: number = FRAME_ASPECT,
 ): PrintLayout {
   const width = PRINT_WIDTH - 2 * margin;
-  const height = width / FRAME_ASPECT;
+  const height = width / aspect;
   const photos = Array.from({ length: photoCount }, (_, index) => ({
     x: margin,
     y: top + index * (height + gap),
@@ -61,13 +62,14 @@ export function printLayout(
   };
 }
 
-/** Photos two to a row, for six of them or for anywhere a long strip is too long. */
+/** Photos two to a row, for six of them, for portraits, or for anywhere a long strip is too long. */
 export function pairsLayout(
   photoCount: number,
   { margin, top, gap, footer }: Proportions = PLAIN,
+  aspect: number = FRAME_ASPECT,
 ): PrintLayout {
   const width = (PRINT_WIDTH - 2 * margin - gap) / 2;
-  const height = width / FRAME_ASPECT;
+  const height = width / aspect;
   const rows = Math.ceil(photoCount / 2);
   const footerTop = top + rows * height + (rows - 1) * gap;
   return {

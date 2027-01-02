@@ -1,7 +1,7 @@
-import { FRAME_ASPECT, type SoloMood } from "@shared/booth/vocabulary.ts";
+import { type PhotoShape, SHAPE_ASPECT, type SoloMood } from "@shared/booth/vocabulary.ts";
 import type { Camera, DrawnDares, SoloSession, Style } from "../booth/contracts.ts";
 import { Store } from "../booth/observable.ts";
-import { ASLEEP_MS, fireAt, LARGEST_HEIGHT } from "../camera/index.ts";
+import { ASLEEP_MS, cutToShape, fireAt, isTall, LARGEST_HEIGHT } from "../camera/index.ts";
 import { createSoloState, reduceSolo, type SoloEvent, type SoloShot, withDares } from "./rules.ts";
 
 const now = () => performance.now();
@@ -19,6 +19,8 @@ export function createSoloSession({ style, mood, prompts, dares }: SoloOptions =
   const fresh = createSoloState(context(), style, mood);
   const given = prompts ? { ...fresh, prompts } : fresh;
   const store = new Store(dares ? withDares(given, dares) : given);
+  /** Then the pictures somebody adds follow the strip, and not the other way round. */
+  let shapeIsChosen = false;
   let camera: Camera | null = null;
   let scheduled: SoloShot | null = null;
   let lookingUntil: number | null = null;
@@ -50,11 +52,34 @@ export function createSoloSession({ style, mood, prompts, dares }: SoloOptions =
   async function expose(shot: SoloShot, lateness: number): Promise<void> {
     try {
       if (!camera || lateness > ASLEEP_MS) throw new Error("The shutter was missed");
-      const photo = await camera.capture({ aspect: FRAME_ASPECT, height: LARGEST_HEIGHT });
+      const photo = await camera.capture({
+        aspect: SHAPE_ASPECT[store.get().shape],
+        height: LARGEST_HEIGHT,
+      });
       dispatch({ type: "captured", shot, photo });
     } catch {
       dispatch({ type: "capture-failed", shot });
     }
+  }
+
+  async function addPhotos(files: readonly Blob[], slot?: number): Promise<void> {
+    const shape = slot === undefined && !shapeIsChosen ? await shapeFor(files) : store.get().shape;
+    const photos: Blob[] = [];
+    // One after another, because each is as large as the phone could take it.
+    for (const file of files) photos.push(await cutToShape(file, SHAPE_ASPECT[shape]));
+    const [photo] = photos;
+    if (slot === undefined) dispatch({ type: "add-photos", photos, shape });
+    else if (photo) dispatch({ type: "offer-photo", slot, photo });
+  }
+
+  /** On an empty strip, pictures that are all one way up say which way it should be. */
+  async function shapeFor(files: readonly Blob[]): Promise<PhotoShape> {
+    const { shape, photos } = store.get();
+    if (photos.some((photo) => photo !== null)) return shape;
+    const ways = new Set<PhotoShape>();
+    for (const file of files) ways.add((await isTall(file)) ? "portrait" : "landscape");
+    const [way = shape] = ways;
+    return ways.size === 1 ? way : shape;
   }
 
   return {
@@ -67,7 +92,12 @@ export function createSoloSession({ style, mood, prompts, dares }: SoloOptions =
     setMood: (mood) => dispatch({ type: "set-mood", mood }),
     setGroup: (group) => dispatch({ type: "set-group", group }),
     setShots: (shots) => dispatch({ type: "set-shots", shots }),
+    setShape(shape) {
+      shapeIsChosen = true;
+      dispatch({ type: "set-shape", shape });
+    },
     skipPrompt: (slot) => dispatch({ type: "skip-prompt", slot }),
+    addPhotos,
     start: (pace) => dispatch({ type: "start", pace }),
     keep: () => dispatch({ type: "keep" }),
     pause: () => dispatch({ type: "pause" }),

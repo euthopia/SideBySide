@@ -17,6 +17,7 @@ import {
   MakeAnotherTool,
   NextSteps,
   Ready,
+  RetakeTool,
 } from "../booth/stages/KeepStage.tsx";
 import { NewLook, useNewLook } from "../booth/stages/NewLook.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
@@ -63,7 +64,7 @@ export function SoloKeep({
   const isSample = pictureId === null;
   const [saved, setSaved] = useState(false);
   const formats = useFormats({
-    shapes: snapshot.photos.length === SHOTS_PER_STRIP,
+    shapes: snapshot.photos.length === SHOTS_PER_STRIP && snapshot.shape === "landscape",
     cover: !group,
   });
   const keepsake = useKeepsake(prints, () => {
@@ -89,7 +90,7 @@ export function SoloKeep({
 
   return (
     <KeepStage
-      ratio={printRatio(snapshot.look.frame, snapshot.photos.length)}
+      ratio={printRatio(snapshot.look.frame, snapshot.photos.length, snapshot.shape)}
       onLeave={onLeave}
       tools={<SoundToggle booth={booth} />}
       print={
@@ -114,6 +115,7 @@ export function SoloKeep({
           {afterwards}
           <NextSteps>
             <AddStickers keepsake={keepsake} onStart={setStickering} />
+            <RetakeTool onClick={session.backToReview} />
             <EditAgainTool onClick={session.editAgain} />
             <MakeAnotherTool onClick={onMakeAnother} />
             <SendStyleTool style={snapshot.look} />

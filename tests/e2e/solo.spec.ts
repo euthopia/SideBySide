@@ -26,7 +26,7 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   await page.getByRole("button", { name: "Retouch" }).click();
   await expect(page.getByRole("button", { name: "Touch-up: soft" })).toBeVisible();
   await expect.poll(streamId).not.toBe(plain);
-  await page.getByRole("button", { name: "I’m ready" }).click();
+  await page.getByRole("button", { name: "Slide to shoot" }).click();
   await expect(page.getByText("Find your pose")).toBeVisible();
 
   // Nothing happens to a photo until somebody says so, and the first take outlives a retake.
@@ -37,10 +37,10 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   await page.getByRole("button", { name: "Keep the earlier one" }).click({ timeout: 15_000 });
   await expect(page.getByText("2 of 4")).toBeVisible();
   for (let photo = 2; photo <= 3; photo++) {
-    await page.getByRole("button", { name: "I’m ready" }).click();
+    await page.getByRole("button", { name: "Slide to shoot" }).click();
     await page.getByRole("button", { name: "Keep this one" }).click({ timeout: 15_000 });
   }
-  await page.getByRole("button", { name: "I’m ready" }).click();
+  await page.getByRole("button", { name: "Slide to shoot" }).click();
   await page.getByRole("button", { name: "Choose a frame" }).click({ timeout: 45_000 });
   await page.getByRole("button", { name: /Print|This looks good/ }).click();
 
@@ -91,13 +91,13 @@ test("on the smallest phone, everything to press after the photos is on the scre
   await page.goto("/solo");
   const isWhole = (label: string) =>
     page.getByText(label, { exact: true }).evaluate((text) => text.scrollWidth <= text.clientWidth);
-  await expect(page.getByRole("button", { name: "I’m ready" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Slide to shoot" })).toBeVisible();
   expect(await isWhole("Retouch")).toBe(true);
   for (let photo = 1; photo <= 3; photo++) {
-    await page.getByRole("button", { name: "I’m ready" }).click();
+    await page.getByRole("button", { name: "Slide to shoot" }).click();
     await page.getByRole("button", { name: "Keep this one" }).click({ timeout: 15_000 });
   }
-  await page.getByRole("button", { name: "I’m ready" }).click();
+  await page.getByRole("button", { name: "Slide to shoot" }).click();
   const next = page.getByRole("button", { name: "Choose a frame" });
   await expect(next).toBeVisible({ timeout: 45_000 });
   await expect(next).toBeInViewport({ ratio: 1 });

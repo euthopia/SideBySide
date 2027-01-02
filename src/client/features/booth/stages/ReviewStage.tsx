@@ -1,3 +1,4 @@
+import type { PhotoShape } from "@shared/booth/vocabulary.ts";
 import { type ReactNode, useState } from "react";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import { BoothLayout } from "./BoothLayout.tsx";
@@ -19,7 +20,9 @@ export interface RetakeComparison {
 
 interface ReviewStageProps {
   readonly photos: readonly SlotPhoto[];
-  readonly retakesLeft: readonly number[];
+  /** For each photo. Left out where there is no end to them. */
+  readonly retakesLeft?: readonly number[];
+  readonly shape?: PhotoShape;
   readonly comparison: RetakeComparison | null;
   /** Why retaking isn't possible right now. */
   readonly retakeBlocked: string | null;
@@ -31,6 +34,10 @@ interface ReviewStageProps {
   readonly tools: ReactNode;
   readonly onLeave: () => void;
   readonly onRetake: (slot: number) => void;
+  /** While another photo is on its way, which would be lost by moving on. */
+  readonly busy?: boolean;
+  /** Another way to replace the photo on show. Takes the place of counting tries. */
+  readonly replaceWith?: (slot: number) => ReactNode;
   readonly onJudge: (acceptNew: boolean) => void;
   readonly onContinue: () => void;
 }
@@ -48,6 +55,7 @@ export function ReviewStage(props: ReviewStageProps) {
 function LookThrough({
   photos,
   retakesLeft,
+  shape,
   retakeBlocked,
   notice,
   unveil = false,
@@ -55,12 +63,14 @@ function LookThrough({
   offline = false,
   onLeave,
   onRetake,
+  replaceWith,
+  busy = false,
   onContinue,
 }: ReviewStageProps) {
   // The last one is the only one nobody has had a good look at yet.
   const [selected, setSelected] = useState(unveil ? 0 : photos.length - 1);
   const [seen, setSeen] = useState<readonly number[]>([0]);
-  const left = retakesLeft[selected] ?? 0;
+  const left = retakesLeft ? (retakesLeft[selected] ?? 0) : Number.POSITIVE_INFINITY;
   const look = (slot: number) => {
     setSelected(slot);
     setSeen((before) => (before.includes(slot) ? before : [...before, slot]));
@@ -76,13 +86,18 @@ function LookThrough({
       onLeave={onLeave}
       tools={tools}
       offline={offline}
+      shape={shape}
       cue={
         <>
           <ScreenTitle
             title={photos.length === 6 ? "Your six photos" : "Your four photos"}
             className={styles.title}
           />
-          <p role="status">{notice ?? "Tap one to look closer or take it again."}</p>
+          <p role="status">
+            {notice ??
+              (replaceWith ? retakeBlocked : null) ??
+              "Tap one to look closer or change it."}
+          </p>
         </>
       }
       picture={unveil ? <PartingCurtain key={selected}>{large}</PartingCurtain> : large}
@@ -92,14 +107,16 @@ function LookThrough({
           <div className={styles.retake}>
             <Button
               variant="secondary"
-              disabled={left === 0 || retakeBlocked !== null}
+              disabled={left === 0 || retakeBlocked !== null || busy}
               onClick={() => onRetake(selected)}
             >
-              Take photo {selected + 1} again
+              Retake photo {selected + 1}
             </Button>
-            <p>{retakeBlocked ?? triesLeft(left)}</p>
+            {replaceWith?.(selected) ?? <p>{retakeBlocked ?? triesLeft(left)}</p>}
           </div>
-          <Button onClick={onContinue}>Choose a frame</Button>
+          <Button disabled={busy} onClick={onContinue}>
+            Choose a frame
+          </Button>
         </>
       }
     />
@@ -109,6 +126,7 @@ function LookThrough({
 function CompareRetake({
   comparison,
   tools,
+  shape,
   offline = false,
   onLeave,
   onJudge,
@@ -122,6 +140,7 @@ function CompareRetake({
       onLeave={onLeave}
       tools={tools}
       offline={offline}
+      shape={shape}
       cue={
         <>
           <ScreenTitle title="Which one stays?" className={styles.title} />

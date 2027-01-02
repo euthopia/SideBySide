@@ -1,5 +1,7 @@
+import { FRAME_ASPECT } from "@shared/booth/vocabulary.ts";
 import type { Camera } from "../booth/contracts.ts";
-import { createCanvas, toJpeg } from "../strip/index.ts";
+import { takeStill } from "../camera/index.ts";
+import { createCanvas, release } from "../strip/index.ts";
 import { samplePictures } from "./sample-poses.ts";
 
 const PREVIEW = { width: 960, height: 720 } as const;
@@ -40,10 +42,13 @@ export async function openSampleCamera(promptNow: () => string | undefined): Pro
     facing: "front",
     mirrored: false,
     async capture({ aspect, height }) {
-      const still = createCanvas(height * aspect, height);
+      const still = createCanvas(height * FRAME_ASPECT, height);
       paint(still.canvas, still.pen, zoomNow());
       taken += 1;
-      return toJpeg(still.canvas);
+      const { canvas: image } = still;
+      const { width } = image;
+      const photo = takeStill({ image, width, height, mirrored: false }, { aspect, height });
+      return photo.finally(() => release(image));
     },
     stop() {
       clearInterval(timer);

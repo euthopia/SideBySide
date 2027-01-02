@@ -6,6 +6,7 @@ import { Button } from "../../../ui/index.ts";
 import { MOOD_NAMES } from "../stages/MoodField.tsx";
 import { PaceField } from "../stages/PaceField.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
+import { SlideShutter } from "../stages/SlideShutter.tsx";
 import styles from "./live.module.css";
 import { noticeText, partnerName, type SeatedRoom } from "./room-view.ts";
 
@@ -62,7 +63,9 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
       </div>
       <div className={styles.go}>
         {isHost && bothReady && !hasBegun ? (
-          <Button onClick={() => session.send({ type: "start" })}>Start</Button>
+          <SlideShutter onShoot={() => session.send({ type: "start" })}>
+            Slide to start
+          </SlideShutter>
         ) : (
           <p className={`${styles.soft} ${styles.centred}`} role="status">
             {(!bothReady && noticeText(seated)) || nextStep({ isHost, bothReady, hasBegun, name })}

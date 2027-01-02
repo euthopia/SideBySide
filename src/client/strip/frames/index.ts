@@ -1,4 +1,9 @@
-import { type FrameId, SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
+import {
+  type FrameId,
+  type PhotoShape,
+  SHAPE_ASPECT,
+  SHOTS_PER_STRIP,
+} from "@shared/booth/vocabulary.ts";
 import { type PrintLayout, pairsLayout, printLayout } from "../geometry.ts";
 import { cherryCrush } from "./cherry-crush.ts";
 import { ivoryClassic } from "./ivory-classic.ts";
@@ -28,15 +33,20 @@ export const FRAME_PAINTERS: Readonly<Record<FrameId, FramePainter>> = {
 export const squareOn = (frame: FrameId): PrintLayout =>
   pairsLayout(SHOTS_PER_STRIP, FRAME_PAINTERS[frame].proportions);
 
-/** Where everything goes on this frame, for any number of photos. */
-export const layoutOn = (frame: FrameId, photoCount: number): PrintLayout =>
-  (photoCount > SHOTS_PER_STRIP ? pairsLayout : printLayout)(
-    photoCount,
-    FRAME_PAINTERS[frame].proportions,
-  );
+/** Where everything goes on this frame, for any number of photos of either shape. */
+export function layoutOn(
+  frame: FrameId,
+  photoCount: number,
+  shape: PhotoShape = "landscape",
+): PrintLayout {
+  // Four portraits under each other would be a ribbon. Two by two they are close to a 4 by 6 inch print.
+  const isPairs = photoCount > (shape === "portrait" ? 1 : SHOTS_PER_STRIP);
+  const layOut = isPairs ? pairsLayout : printLayout;
+  return layOut(photoCount, FRAME_PAINTERS[frame].proportions, SHAPE_ASPECT[shape]);
+}
 
 /** How many times taller than wide the print is, for keeping its place before it is drawn. */
-export function printRatio(frame: FrameId, photoCount: number): number {
-  const { width, height } = layoutOn(frame, photoCount);
+export function printRatio(frame: FrameId, photoCount: number, shape?: PhotoShape): number {
+  const { width, height } = layoutOn(frame, photoCount, shape);
   return height / width;
 }

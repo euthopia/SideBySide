@@ -1,0 +1,5 @@
+.icon {
+  width: var(--control-height);
+  height: var(--control-height);
+  background: var(--paper-raised);
+}

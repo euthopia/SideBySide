@@ -12,7 +12,7 @@ test("Secret Pose hides them from each other until the photos are opened", async
   await expect(guest.page.getByText(/Secret Pose is on/)).toBeVisible();
   await host.page.getByRole("button", { name: "I’m ready" }).click();
   await guest.page.getByRole("button", { name: "I’m ready" }).click();
-  await host.page.getByRole("button", { name: "Start" }).click();
+  await host.page.getByRole("button", { name: "Slide to start" }).click();
   await expect(host.page.getByText("Jay’s pose is a secret")).toBeVisible();
   await expect(guest.page.getByText("Mia’s pose is a secret")).toBeVisible();
 

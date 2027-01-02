@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { detectInAppBrowser, OpenInBrowserHelp } from "../../../app/browser-handoff/index.ts";
 import { CarryOnByPhone, isAtComputer } from "../../../app/phone-handoff/index.ts";
 import type { CameraFault } from "../../../booth/contracts.ts";
@@ -10,10 +11,12 @@ interface CameraHelpProps {
   readonly onRetry: () => void;
   /** Brings this person's place along to another browser or phone. */
   readonly continueAt: string;
+  /** What can be done without a camera. */
+  readonly instead?: ReactNode;
   readonly onLeave: () => void;
 }
 
-export function CameraHelp({ fault, onRetry, continueAt, onLeave }: CameraHelpProps) {
+export function CameraHelp({ fault, onRetry, continueAt, instead, onLeave }: CameraHelpProps) {
   const url = new URL(continueAt, window.location.origin).href;
   const { title, remedy } = explainFault(fault);
   const insideApp = detectInAppBrowser(navigator.userAgent) !== null;
@@ -29,6 +32,7 @@ export function CameraHelp({ fault, onRetry, continueAt, onLeave }: CameraHelpPr
         Try again
       </Button>
       {canHandOver && !phoneFirst && <CarryOnByPhone url={url} variant="secondary" />}
+      {instead}
       <div className={styles.meanwhile}>
         <ButtonLink to="/sample" variant="quiet">
           Try a sample booth

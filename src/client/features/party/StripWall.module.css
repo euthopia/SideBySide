@@ -48,7 +48,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* Six photos, or portraits, make a wider print, and none of it may be cut off. */
+  object-fit: contain;
   object-position: top;
 }
 

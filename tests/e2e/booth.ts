@@ -40,7 +40,7 @@ export async function takeFourInARow(host: Page, guest: Page): Promise<void> {
   await expect(guest.getByText(/one after another/)).toBeVisible();
   await host.getByRole("button", { name: "I’m ready" }).click();
   await guest.getByRole("button", { name: "I’m ready" }).click();
-  await host.getByRole("button", { name: "Start" }).click();
+  await host.getByRole("button", { name: "Slide to start" }).click();
   for (const phone of [host, guest]) {
     await expect(phone.getByRole("heading", { name: "How’s this one?" })).toBeVisible({
       timeout: 20_000,
@@ -56,7 +56,7 @@ export async function takeFourInARow(host: Page, guest: Page): Promise<void> {
 export async function takeFourShots(host: Page, guest: Page): Promise<void> {
   await host.getByRole("button", { name: "I’m ready" }).click();
   await guest.getByRole("button", { name: "I’m ready" }).click();
-  await host.getByRole("button", { name: "Start" }).click();
+  await host.getByRole("button", { name: "Slide to start" }).click();
   // Each of them looks at each photo, and the next one starts once both are ready again.
   for (let next = 2; next <= 4; next++) {
     for (const phone of [host, guest]) {

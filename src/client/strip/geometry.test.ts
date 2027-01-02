@@ -46,6 +46,25 @@ describe("six photos", () => {
   });
 });
 
+describe("portrait photos", () => {
+  it.each(FRAME_IDS)("go two to a row on %s, near enough a 4 by 6 inch print", (frame) => {
+    const { photos, footer, margin, width, height } = layoutOn(frame, 4, "portrait");
+    expect(photos).toHaveLength(4);
+    for (const photo of photos) expect(photo.width / photo.height).toBeCloseTo(3 / 4);
+    expect(photos[1]?.y).toBe(photos[0]?.y);
+    const last = photos.at(-1);
+    expect((last?.x ?? 0) + (last?.width ?? 0)).toBeCloseTo(width - margin);
+    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeCloseTo(footer.y);
+    expect(height / width).toBeGreaterThan(1.4);
+    expect(height / width).toBeLessThan(1.6);
+  });
+
+  it("fill the card that a GIF is made of", () => {
+    const [photo] = layoutOn("ivory-classic", 1, "portrait").photos;
+    expect((photo?.width ?? 0) / (photo?.height ?? 1)).toBeCloseTo(3 / 4);
+  });
+});
+
 describe("the seam", () => {
   it("splits a frame into two 2:3 halves that share an edge", () => {
     const frame = { x: 88, y: 72, width: 904, height: 678 };

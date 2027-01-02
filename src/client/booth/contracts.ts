@@ -9,6 +9,7 @@ import type {
   FilmStrength,
   FrameId,
   Pace,
+  PhotoShape,
   Seat,
   SoloMood,
   SoloShots,
@@ -119,7 +120,7 @@ export interface SoloSnapshot {
   readonly pace: Pace;
   /** A retake waiting to be compared with the kept photo in the same slot. */
   readonly challenger: { readonly slot: number; readonly photo: Blob } | null;
-  readonly retakesUsed: readonly number[];
+  readonly shape: PhotoShape;
   readonly look: SoloLook;
   readonly captureFailed: boolean;
 }
@@ -139,7 +140,14 @@ export interface SoloSession extends Observable<SoloSnapshot> {
   setGroup(group: boolean): void;
   /** Only before the first photo. */
   setShots(shots: SoloShots): void;
+  /** Only before the first photo. */
+  setShape(shape: PhotoShape): void;
   skipPrompt(slot: number): void;
+  /**
+   * Pictures from this device, for the places still empty, or to choose against the photo in one place.
+   * All of them or none: it throws when one can't be opened.
+   */
+  addPhotos(files: readonly Blob[], slot?: number): Promise<void>;
   /** Shoots the next photo, and the rest after it when the pace is "auto". */
   start(pace: Pace): void;
   /** Stops a count, or keeps the photo on show for as long as somebody wants. */
@@ -176,6 +184,8 @@ export interface StripContent {
   /** Left out, the film goes on in full. */
   readonly strength?: FilmStrength;
   readonly rows: readonly StripRow[];
+  /** Left out, the photos are landscape. */
+  readonly shape?: PhotoShape;
   /** Already formatted for display, e.g. "1 January 2027". Null hides the line. */
   readonly date: string | null;
   /** City names as display text, left to right. Empty hides the line. */
@@ -207,7 +217,7 @@ export interface PostcardContent extends StripContent {
 }
 
 export interface StripRenderer {
-  /** 2160 x 6480 JPEG for four photos. Six are printed two by three, and are shorter and wider. */
+  /** 2160 x 6480 JPEG for four photos. Six, and portraits, go two to a row, and are shorter and wider. */
   strip(content: StripContent): Promise<Blob>;
   /** One joined picture on a card, 2160 pixels wide. Draws the first row only. */
   card(content: StripContent): Promise<Blob>;

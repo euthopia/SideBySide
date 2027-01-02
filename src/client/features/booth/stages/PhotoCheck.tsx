@@ -1,8 +1,10 @@
+import type { PhotoShape } from "@shared/booth/vocabulary.ts";
 import { Pause } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import { BoothLayout } from "./BoothLayout.tsx";
 import { ShotPosition } from "./Cue.tsx";
+import { FlickPhoto } from "./FlickPhoto.tsx";
 import { LargePhoto, type OwnHalf } from "./LargePhoto.tsx";
 import styles from "./PhotoCheck.module.css";
 import { ShotRow, type SlotPhoto } from "./ShotRow.tsx";
@@ -11,7 +13,9 @@ interface PhotoCheckProps {
   readonly photos: readonly SlotPhoto[];
   /** The photo just taken. */
   readonly slot: number;
-  readonly retakesLeft: number;
+  /** Left out where there is no end to them. */
+  readonly retakesLeft?: number;
+  readonly shape?: PhotoShape;
   /** Why retaking isn't possible right now. */
   readonly retakeBlocked?: string | null;
   /** This person’s own half, for while the other one is on its way. */
@@ -29,7 +33,8 @@ interface PhotoCheckProps {
 export function PhotoCheck({
   photos,
   slot,
-  retakesLeft,
+  retakesLeft = Number.POSITIVE_INFINITY,
+  shape,
   retakeBlocked = null,
   ownHalf,
   running,
@@ -39,13 +44,18 @@ export function PhotoCheck({
   onKeep,
   onLeave,
 }: PhotoCheckProps) {
-  const standing = running ? "The next one starts by itself." : "Take as long as you like.";
+  const canRetake = retakesLeft > 0 && retakeBlocked === null;
+  const ways = running
+    ? "Flick left to retake, or wait for the next one."
+    : "Flick left to retake, right to keep.";
+  const standing = canRetake ? ways : "No tries left for this one.";
   return (
     <BoothLayout
       onLeave={onLeave}
       label={<ShotPosition slot={slot} of={photos.length} />}
       tools={tools}
       offline={offline}
+      shape={shape}
       cue={
         <>
           <ScreenTitle title="How’s this one?" className={styles.title} />
@@ -53,11 +63,16 @@ export function PhotoCheck({
         </>
       }
       picture={
-        <LargePhoto
-          photo={photos[slot] ?? "empty"}
-          alt={`Photo ${slot + 1}, just taken`}
-          ownHalf={ownHalf}
-        />
+        <FlickPhoto
+          onRetake={canRetake && !offline ? onRetake : null}
+          onKeep={offline ? null : onKeep}
+        >
+          <LargePhoto
+            photo={photos[slot] ?? "empty"}
+            alt={`Photo ${slot + 1}, just taken`}
+            ownHalf={ownHalf}
+          />
+        </FlickPhoto>
       }
       controls={
         <>
@@ -71,11 +86,7 @@ export function PhotoCheck({
             />
           )}
           <div className={styles.choice}>
-            <Button
-              variant="secondary"
-              disabled={retakesLeft === 0 || retakeBlocked !== null}
-              onClick={onRetake}
-            >
+            <Button variant="secondary" disabled={!canRetake} onClick={onRetake}>
               Retake
             </Button>
             <Button onClick={onKeep}>Keep this one</Button>

@@ -144,18 +144,18 @@ describe("lining up", () => {
 
   it("offers the host a start only once both are ready", async () => {
     const session = await enter({});
-    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Slide to start" })).toBeNull();
     press("I’m ready");
     expect(session.sent).toEqual([{ type: "set-ready", ready: true }]);
 
     roomWith(session, everyoneReady());
-    press("Start");
+    press("Slide to start");
     expect(session.sent.at(-1)).toEqual({ type: "start" });
   });
 
   it("leaves starting and the settings to the host", async () => {
     await enter({ seat: "guest", room: everyoneReady() });
-    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Slide to start" })).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.getByText("You’re both ready. Mia starts the photos.")).toBeTruthy();
   });
@@ -163,7 +163,7 @@ describe("lining up", () => {
   it("does not count someone who lost the connection as ready", async () => {
     const room = everyoneReady();
     await enter({ room: aRoom({ people: withPerson(room, "guest", { connected: false }) }) });
-    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Slide to start" })).toBeNull();
     expect(screen.getByText(/Their place is saved/)).toBeTruthy();
   });
 
@@ -189,7 +189,7 @@ describe("between two photos", () => {
     expect(session.sent).toEqual([{ type: "retake", slot: 0 }]);
     press("Keep this one");
     expect(screen.getByText("The next photo starts once you’re both ready.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Slide to start" })).toBeNull();
   });
 
   it("goes straight on for somebody who comes back to the room", async () => {
@@ -219,10 +219,10 @@ describe("a retake", () => {
     );
     const session = await enter({ room: aRoom({ phase: "review", slots }), stills: stillsFor() });
     press("Photo 1");
-    expect(isDisabled("Take photo 1 again")).toBe(true);
+    expect(isDisabled("Retake photo 1")).toBe(true);
 
     press("Photo 3");
-    press("Take photo 3 again");
+    press("Retake photo 3");
     expect(session.sent).toEqual([{ type: "retake", slot: 2 }]);
   });
 
@@ -407,7 +407,7 @@ describe("photos that stayed on another device", () => {
     });
     press("Photo 2, not on this device");
     expect(screen.getByText(/It’s on the device you used before/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Take photo 2 again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retake photo 2" })).toBeTruthy();
   });
 
   it("explains why the strip can’t be approved", async () => {

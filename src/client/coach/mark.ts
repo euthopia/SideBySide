@@ -25,8 +25,7 @@ const HEAD_HEIGHT = (2 * HEAD.ry) / GUIDE_BOX.height;
  * Both people get mirrored marks at one height and one size. So each phone only looks at its own
  * camera, and two people who each find their mark also match each other.
  */
-export function markFor(promptId: string, place: Place): Mark {
-  const aspect = aspectOf(place);
+export function markFor(promptId: string, place: Place, aspect = aspectOf(place)): Mark {
   const pose = place === "whole" ? null : seamPoseOf(promptId);
   if (!pose) {
     const head = { x: aspect / 2, y: EYE_LEVEL, height: HEAD_HEIGHT, tilt: 0 };

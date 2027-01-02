@@ -1,0 +1,95 @@
+.shutter {
+  --slid: 0;
+  --inset: 0.25rem;
+  --knob: calc(var(--control-height) - 2 * var(--inset));
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3) 0 var(--control-height);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--blush);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shutter:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.shutter[data-held] {
+  cursor: grabbing;
+}
+
+.track {
+  position: absolute;
+  inset: var(--inset);
+  border-radius: inherit;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.knob,
+.wound {
+  position: absolute;
+  top: calc(50% - var(--knob) / 2);
+  left: 0;
+  height: var(--knob);
+  border-radius: var(--radius-pill);
+  background: var(--cherry);
+  transition: 320ms var(--ease);
+}
+
+/* The film that has gone by. */
+.wound {
+  width: calc(var(--knob) + var(--slid) * (100cqi - var(--knob)));
+  background: var(--cherry-pressed);
+  transition-property: width;
+}
+
+.knob {
+  display: grid;
+  place-items: center;
+  width: var(--knob);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  color: var(--on-cherry);
+  transform: translateX(calc(var(--slid) * (100cqi - var(--knob))));
+  transition-property: transform;
+}
+
+.shutter[data-held] .knob,
+.shutter[data-held] .wound {
+  transition: none;
+}
+
+/* One small push when it arrives, which says what it does. */
+.shutter:enabled .knob {
+  animation: nudge 1.1s 600ms var(--ease);
+}
+
+.shutter[data-held] .knob {
+  animation: none;
+}
+
+@keyframes nudge {
+  35% {
+    transform: translateX(1.5rem);
+  }
+}
+
+.label {
+  position: relative;
+  opacity: calc(1 - var(--slid) * 1.6);
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}

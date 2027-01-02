@@ -5,7 +5,7 @@ import { openPhone } from "./booth.ts";
 /** Takes the whole strip on one phone, up to the screen where it can be kept. */
 async function takeStrip(guest: Page): Promise<void> {
   for (let photo = 1; photo <= 4; photo++) {
-    await guest.getByRole("button", { name: "I’m ready" }).click();
+    await guest.getByRole("button", { name: "Slide to shoot" }).click();
     const next = photo < 4 ? "Keep this one" : "Choose a frame";
     await guest.getByRole("button", { name: next }).click({ timeout: 45_000 });
   }
@@ -140,7 +140,7 @@ test("guests draw dares, swap one, and the booth asks for what is left", async (
   await guest.getByRole("button", { name: "Open the booth" }).click();
   await expect(guest.getByText(dares[0] ?? "")).toBeVisible();
   await expect(guest.getByRole("button", { name: /^Group/ })).toHaveCount(0);
-  await guest.getByRole("button", { name: "I’m ready" }).click();
+  await guest.getByRole("button", { name: "Slide to shoot" }).click();
   await guest.getByRole("button", { name: "Keep this one" }).click({ timeout: 45_000 });
   await expect(guest.getByText(dares[1] ?? "")).toBeVisible();
   await guest.getByRole("button", { name: "Another dare" }).click();

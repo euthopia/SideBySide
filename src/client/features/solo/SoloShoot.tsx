@@ -1,5 +1,5 @@
-import { SOLO_SHOTS } from "@shared/booth/vocabulary.ts";
-import { Pause, Users } from "lucide-react";
+import { type PhotoShape, SHAPE_ASPECT, SOLO_SHOTS } from "@shared/booth/vocabulary.ts";
+import { Pause, RectangleHorizontal, RectangleVertical, Users } from "lucide-react";
 import { PoseOutline } from "../../art/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { Button, ScreenTitle } from "../../ui/index.ts";
@@ -8,6 +8,7 @@ import type { BoothPreferences } from "../booth/hooks/useBoothPreferences.ts";
 import { usePoseCoach } from "../booth/hooks/usePoseCoach.ts";
 import { useShotCount } from "../booth/hooks/useShotCount.ts";
 import { useShotFeedback } from "../booth/hooks/useShotFeedback.ts";
+import { AddPhotos } from "../booth/stages/AddPhotos.tsx";
 import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
 import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
@@ -19,6 +20,7 @@ import { PaceField } from "../booth/stages/PaceField.tsx";
 import { AnotherPose, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
+import { SlideShutter } from "../booth/stages/SlideShutter.tsx";
 import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
 import {
   CameraFeed,
@@ -28,12 +30,21 @@ import {
   WholeView,
 } from "../booth/stages/Viewfinder.tsx";
 import styles from "./SoloShoot.module.css";
-import { askedOf, isGuided, sideOf, soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
+import {
+  askedOf,
+  isGuided,
+  sideOf,
+  slotsLeft,
+  soloCurrentSlot,
+  soloSlotPhotos,
+} from "./solo-view.ts";
+import type { OwnPhotos } from "./useOwnPhotos.ts";
 
 interface SoloShootProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
   readonly booth: BoothEquipment;
+  readonly ownPhotos: OwnPhotos;
   readonly onLeave: () => void;
   /** The outlines stand as tall as the picture, or as wide as it for the photos they were drawn on. */
   readonly fitsOutline?: OutlineFit;
@@ -49,6 +60,7 @@ export function SoloShoot({
   snapshot,
   session,
   booth,
+  ownPhotos,
   onLeave,
   fitsOutline = "height",
 }: SoloShootProps) {
@@ -69,11 +81,13 @@ export function SoloShoot({
     camera: camera.state,
     promptId,
     place: "whole",
+    aspect: SHAPE_ASPECT[snapshot.shape],
   });
 
   return (
     <BoothLayout
       onLeave={onLeave}
+      shape={snapshot.shape}
       label={<ShotPosition slot={slot} of={snapshot.photos.length} side={sideOf(snapshot, slot)} />}
       tools={!shot && <SoloTools snapshot={snapshot} session={session} booth={booth} />}
       cue={
@@ -104,6 +118,7 @@ export function SoloShoot({
             <Outline
               promptId={promptId}
               fits={fitsOutline}
+              shape={snapshot.shape}
               isDim={count?.kind === "count"}
               preferences={preferences}
             />
@@ -132,6 +147,7 @@ export function SoloShoot({
               snapshot={snapshot}
               session={session}
               booth={booth}
+              ownPhotos={ownPhotos}
               canStart={openCamera !== null}
             />
           </>
@@ -146,7 +162,6 @@ type SoloControlsProps = Pick<SoloShootProps, "snapshot" | "session" | "booth">;
 /** What most people leave alone. Dares come without an outline, and out of no mood. */
 function SoloTools({ snapshot, session, booth }: SoloControlsProps) {
   const { preferences, changePreferences } = booth;
-  const hasPhotos = snapshot.photos.some((photo) => photo !== null);
   return (
     <BoothTools booth={booth} onSwitchCamera={booth.camera.switchFacing}>
       {!snapshot.dares && (
@@ -172,7 +187,7 @@ function SoloTools({ snapshot, session, booth }: SoloControlsProps) {
           onChange={session.setMood}
         />
       )}
-      {!hasPhotos && (
+      {!hasPhotos(snapshot) && (
         <ChoiceRow
           legend="Photos on the strip"
           options={SOLO_SHOTS.map((shots) => ({ value: shots, label: shots }))}
@@ -201,26 +216,49 @@ function SoloDock({ snapshot, session, booth }: SoloControlsProps) {
           onClick={() => session.setGroup(!snapshot.group)}
         />
       )}
+      {!hasPhotos(snapshot) && <ShapeTool shape={snapshot.shape} onChange={session.setShape} />}
       <Timer seconds={snapshot.countdown} onChange={session.setCountdown} />
     </Dock>
+  );
+}
+
+const hasPhotos = ({ photos }: SoloSnapshot): boolean => photos.some((photo) => photo !== null);
+
+interface ShapeToolProps {
+  readonly shape: PhotoShape;
+  readonly onChange: (shape: PhotoShape) => void;
+}
+
+/** Turns the photos, and with them the strip. */
+function ShapeTool({ shape, onChange }: ShapeToolProps) {
+  const isPortrait = shape === "portrait";
+  const Icon = isPortrait ? RectangleVertical : RectangleHorizontal;
+  return (
+    <Tool
+      icon={<Icon size={20} strokeWidth={1.5} aria-hidden />}
+      label={isPortrait ? "Portrait" : "Landscape"}
+      name={isPortrait ? "Portrait photos" : "Landscape photos"}
+      onClick={() => onChange(isPortrait ? "landscape" : "portrait")}
+    />
   );
 }
 
 interface OutlineProps {
   readonly promptId: string;
   readonly fits: OutlineFit;
+  readonly shape: PhotoShape;
   /** It steps back for the numbers, when people look at the lens. */
   readonly isDim: boolean;
   readonly preferences: BoothPreferences;
 }
 
 /** The pose to step into. Nothing but this screen ever sees it, so it is never in a photo. */
-function Outline({ promptId, fits, isDim, preferences }: OutlineProps) {
+function Outline({ promptId, fits, shape, isDim, preferences }: OutlineProps) {
   // The coach marks the same place.
   if (!preferences.guide || preferences.coach) return null;
   const className = [
     styles.outline,
-    fits === "width" && styles.wide,
+    shape === "landscape" && fits === "width" && styles.wide,
     preferences.flipGuide && styles.flipped,
     isDim && styles.dim,
   ];
@@ -231,20 +269,33 @@ interface StartSoloProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
   readonly booth: BoothEquipment;
+  readonly ownPhotos: OwnPhotos;
   readonly canStart: boolean;
 }
 
-function StartSolo({ snapshot, session, booth, canStart }: StartSoloProps) {
+function StartSolo({ snapshot, session, booth, ownPhotos, canStart }: StartSoloProps) {
   const { pace } = booth.preferences;
+  const problem = snapshot.captureFailed
+    ? "The camera missed that one. Carry on when you’re ready."
+    : ownPhotos.notice;
   return (
     <>
       <PaceField pace={pace} onChange={(next) => booth.changePreferences({ pace: next })} />
-      <Button disabled={!canStart} onClick={() => session.start(pace)}>
-        {pace === "auto" ? "Start auto" : "I’m ready"}
-      </Button>
-      {snapshot.captureFailed ? (
+      <div className={styles.shutter}>
+        <AddPhotos
+          label="Add my own photos"
+          look="icon"
+          busy={ownPhotos.busy}
+          several={slotsLeft(snapshot) > 1}
+          onAdd={ownPhotos.add}
+        />
+        <SlideShutter disabled={!canStart || ownPhotos.busy} onShoot={() => session.start(pace)}>
+          {pace === "auto" ? "Slide to start" : "Slide to shoot"}
+        </SlideShutter>
+      </div>
+      {problem ? (
         <p role="status" className={styles.missed}>
-          The camera missed that one. Carry on when you’re ready.
+          {problem}
         </p>
       ) : (
         <PrivacyNote mode="solo" />

@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { openPhone } from "./booth.ts";
 
 async function takeHalf(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Take my half" }).click();
+  await page.getByRole("button", { name: "Slide to take my half" }).click();
   await expect(page.getByRole("button", { name: "Take it again" })).toBeVisible({
     timeout: 15_000,
   });

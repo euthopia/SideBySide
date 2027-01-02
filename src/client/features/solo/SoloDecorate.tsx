@@ -28,7 +28,7 @@ export function SoloDecorate({ snapshot, session, strip }: SoloDecorateProps) {
     <DecorateStage
       title="Choose a frame"
       strip={strip}
-      ratio={printRatio(look.frame, snapshot.photos.length)}
+      ratio={printRatio(look.frame, snapshot.photos.length, snapshot.shape)}
       stripAlt={`Your strip in the ${frameDetails[look.frame].name} frame`}
       onBack={session.backToReview}
       sections={[

@@ -17,6 +17,7 @@ import { Dock } from "../booth/stages/Dock.tsx";
 import { PhotoCheck } from "../booth/stages/PhotoCheck.tsx";
 import { GuideTool, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import type { SlotPhoto } from "../booth/stages/ShotRow.tsx";
+import { SlideShutter } from "../booth/stages/SlideShutter.tsx";
 import {
   CameraFeed,
   GridLines,
@@ -62,7 +63,6 @@ export function TripShoot({ stops, onKeep, onLeave }: TripShootProps) {
       <PhotoCheck
         photos={photosWith(stops, taken)}
         slot={slot}
-        retakesLeft={1}
         onRetake={() => setTaken(null)}
         onKeep={() => onKeep(taken)}
         onLeave={onLeave}
@@ -122,9 +122,9 @@ export function TripShoot({ stops, onKeep, onLeave }: TripShootProps) {
               <TouchUpTool booth={booth} />
               <Timer seconds={countdown} onChange={setCountdown} />
             </Dock>
-            <Button disabled={!opened} onClick={shot.start}>
-              I’m ready
-            </Button>
+            <SlideShutter disabled={!opened} onShoot={shot.start}>
+              Slide to shoot
+            </SlideShutter>
             <p role="status" className={styles.note}>
               {shot.failed
                 ? "The camera missed that one. Try again when you’re ready."

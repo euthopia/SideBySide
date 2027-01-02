@@ -1,4 +1,4 @@
-import { centreCrop } from "./crop.ts";
+import { type CropTarget, centreCrop } from "./crop.ts";
 
 /** It is developed and saved once more later, so nothing may be lost here that anyone could see. */
 const JPEG_QUALITY = 0.95;
@@ -18,7 +18,7 @@ export interface StillSource {
 /** A centre-cropped JPEG of whatever the source shows at this moment, turned as it was previewed. */
 export function takeStill(
   { image, width, height, mirrored }: StillSource,
-  crop: { aspect: number; height: number },
+  crop: CropTarget,
 ): Promise<Blob> {
   const { source, output } = centreCrop({ width, height }, crop);
   const canvas = document.createElement("canvas");

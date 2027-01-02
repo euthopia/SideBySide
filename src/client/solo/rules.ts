@@ -5,8 +5,8 @@ import {
   LOOK_MS,
   type Mood,
   type Pace,
+  type PhotoShape,
   PREPARE_MS,
-  RETAKES_PER_SLOT,
   SHOTS_PER_STRIP,
   SIDES,
   type SoloMood,
@@ -21,11 +21,14 @@ export type SoloEvent =
   | { readonly type: "set-mood"; readonly mood: SoloMood }
   | { readonly type: "set-group"; readonly group: boolean }
   | { readonly type: "set-shots"; readonly shots: SoloShots }
+  | { readonly type: "set-shape"; readonly shape: PhotoShape }
   | { readonly type: "skip-prompt"; readonly slot: number }
   | { readonly type: "start"; readonly pace: Pace }
   | { readonly type: "keep" }
   | { readonly type: "pause" }
   | { readonly type: "captured"; readonly shot: SoloShot; readonly photo: Blob }
+  | { readonly type: "add-photos"; readonly photos: readonly Blob[]; readonly shape: PhotoShape }
+  | { readonly type: "offer-photo"; readonly slot: number; readonly photo: Blob }
   | { readonly type: "capture-failed"; readonly shot: SoloShot }
   | { readonly type: "retake"; readonly slot: number }
   | { readonly type: "judge-retake"; readonly accept: boolean }
@@ -52,6 +55,7 @@ export function createSoloState(
   return {
     ...settings,
     pace: "step",
+    shape: "landscape",
     ...emptyStrip(SHOTS_PER_STRIP),
     prompts: pickPrompts(settings, SHOTS_PER_STRIP, [], context),
     look: {
@@ -88,6 +92,8 @@ export function reduceSolo(
       return withFreshPrompts(state, { group: event.group }, context);
     case "set-shots":
       return setShots(state, event.shots, context);
+    case "set-shape":
+      return setShape(state, event.shape);
     case "skip-prompt":
       return skipPrompt(state, event.slot, context);
     case "start":
@@ -100,6 +106,10 @@ export function reduceSolo(
       return moveOn(state, context);
     case "captured":
       return state.shot === event.shot ? keepPhoto(state, event, context) : state;
+    case "add-photos":
+      return addPhotos(setShape(state, event.shape), event.photos);
+    case "offer-photo":
+      return offerPhoto(state, event);
     case "capture-failed":
       return state.shot === event.shot ? { ...stopShooting(state), captureFailed: true } : state;
     case "retake":
@@ -109,7 +119,7 @@ export function reduceSolo(
     case "continue-to-decorate":
       return state.challenger ? state : move(state, "review", "decorating");
     case "back-to-review":
-      return move(state, "decorating", "review");
+      return move(move(state, "finished", "decorating"), "decorating", "review");
     case "set-look":
       return state.phase === "finished"
         ? state
@@ -134,14 +144,18 @@ const emptyStrip = (shots: number) =>
     shot: null,
     check: null,
     challenger: null,
-    retakesUsed: Array<number>(shots).fill(0),
     captureFailed: false,
   }) as const;
 
-/** Nobody loses a photo to a change of mind, so this is settled before the first one. */
+/** Nobody loses a photo to a change of mind, so the print is settled before the first one. */
+const hasBegun = ({ phase, photos }: SoloSnapshot): boolean =>
+  phase !== "framing" || photos.some((photo) => photo !== null);
+
+const setShape = (state: SoloSnapshot, shape: PhotoShape): SoloSnapshot =>
+  hasBegun(state) ? state : { ...state, shape };
+
 function setShots(state: SoloSnapshot, shots: SoloShots, context: SoloContext): SoloSnapshot {
-  const hasBegun = state.phase !== "framing" || state.photos.some((photo) => photo !== null);
-  if (hasBegun || shots === state.photos.length) return state;
+  if (hasBegun(state) || shots === state.photos.length) return state;
   const held = state.prompts.slice(0, shots);
   const added = pickPrompts(state, shots - held.length, held, context, held.length);
   const prompts = [...held, ...added];
@@ -180,14 +194,36 @@ function keepPhoto(
   { now }: SoloContext,
 ): SoloSnapshot {
   if (state.photos[slot]) {
-    const retakesUsed = state.retakesUsed.with(slot, (state.retakesUsed[slot] ?? 0) + 1);
-    return { ...stopShooting(state), challenger: { slot, photo }, retakesUsed };
+    return { ...stopShooting(state), challenger: { slot, photo } };
   }
   const kept = { ...state, photos: state.photos.with(slot, photo), shot: null };
   // The last one is looked at together with the rest.
   if (betweenShots(kept) === "review") return { ...kept, phase: "review" };
   const until = state.pace === "auto" ? now + LOOK_MS : null;
   return { ...kept, phase: "framing", check: { slot, until } };
+}
+
+/** Fills what is still empty, in order, and shows the last one as if it had just been taken. */
+function addPhotos(state: SoloSnapshot, added: readonly Blob[]): SoloSnapshot {
+  if (state.phase !== "framing" || state.challenger) return state;
+  const empty = state.photos.flatMap((photo, slot) => (photo ? [] : [slot]));
+  const filled = empty.slice(0, added.length);
+  const last = filled.at(-1);
+  if (last === undefined) return state;
+  const photos = state.photos.map((photo, slot) => photo ?? added[empty.indexOf(slot)] ?? null);
+  const next = { ...state, photos, captureFailed: false };
+  return betweenShots(next) === "review"
+    ? { ...next, phase: "review", check: null }
+    : { ...next, check: { slot: last, until: null } };
+}
+
+/** Somebody's own picture against the one in the same place, to choose between like after a retake. */
+function offerPhoto(
+  state: SoloSnapshot,
+  { slot, photo }: { slot: number; photo: Blob },
+): SoloSnapshot {
+  const canChoose = state.phase === "review" && !state.challenger && state.photos[slot];
+  return canChoose ? { ...state, challenger: { slot, photo } } : state;
 }
 
 /** Stops a count, or holds the photo on show. */
@@ -205,9 +241,8 @@ function shootNext(state: SoloSnapshot, context: SoloContext): SoloSnapshot {
 }
 
 function retake(state: SoloSnapshot, slot: number, context: SoloContext): SoloSnapshot {
-  const hasRetakesLeft = (state.retakesUsed[slot] ?? RETAKES_PER_SLOT) < RETAKES_PER_SLOT;
   const isOnShow = state.phase === "review" || state.check?.slot === slot;
-  const canRetake = isOnShow && !state.challenger && hasRetakesLeft;
+  const canRetake = isOnShow && !state.challenger;
   return canRetake ? shoot(state, slot, context) : state;
 }
 

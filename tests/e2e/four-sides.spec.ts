@@ -5,7 +5,7 @@ test("one person shows four sides and puts one on a cover", async ({ page }) => 
   await page.goto("/solo/four-sides");
   await expect(page.getByText("1 of 4, sweet")).toBeVisible();
   await page.getByRole("radio", { name: "Auto" }).check({ force: true });
-  await page.getByRole("button", { name: "Start auto" }).click();
+  await page.getByRole("button", { name: "Slide to start" }).click();
   await expect(page.getByText("2 of 4, cool")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Choose a frame" }).click({ timeout: 70_000 });
   await page.getByRole("button", { name: "Print the strip" }).click();

@@ -19,7 +19,7 @@ interface RendererOptions {
 
 export function createStripRenderer({ isDraft = false }: RendererOptions = {}): StripRenderer {
   const scaleOf = (layout: PrintLayout): number => (isDraft ? DRAFT_SCALE : sharpestScale(layout));
-  const print = (content: StripContent, layout = layoutOn(content.frame, content.rows.length)) =>
+  const print = (content: StripContent, layout = layoutFor(content)) =>
     printRows(content, layout, scaleOf(layout));
 
   return {
@@ -30,7 +30,7 @@ export function createStripRenderer({ isDraft = false }: RendererOptions = {}): 
       return toFinalJpeg(await print({ ...content, rows: content.rows.slice(0, 1) }));
     },
     async sheet(content) {
-      const layout = layoutOn(content.frame, content.rows.length);
+      const layout = layoutFor(content);
       const scale = sharpestScale(layout, 2);
       const strip = await printRows(content, layout, scale);
       const sheet = composeSheet(strip, content.frame, scale);
@@ -60,7 +60,7 @@ export function createStripRenderer({ isDraft = false }: RendererOptions = {}): 
         import("./reveal/film-reveal.ts"),
         import("./reveal/paint.ts"),
       ]);
-      const layout = layoutOn(content.frame, content.rows.length);
+      const layout = layoutFor(content);
       const strip = await printRows(content, layout, 1);
       const photos = await developAll(content, PHOTO);
       const film = await filmReveal({ photos, strip, content });
@@ -69,6 +69,9 @@ export function createStripRenderer({ isDraft = false }: RendererOptions = {}): 
     },
   };
 }
+
+const layoutFor = ({ frame, rows, shape }: StripContent): PrintLayout =>
+  layoutOn(frame, rows.length, shape);
 
 async function printRows(
   content: StripContent,
@@ -83,7 +86,7 @@ async function printRows(
 
 /** Each still is the same card holding one photo. */
 async function gifStills(content: StripContent): Promise<ImageData[]> {
-  const card = layoutOn(content.frame, 1);
+  const card = layoutFor({ ...content, rows: content.rows.slice(0, 1) });
   const scale = GIF_WIDTH / card.width;
   const photos = await prepare(content, card, scale);
   const stills = content.rows.map((row, index) => {
