@@ -12,6 +12,7 @@ const UNIT = 3.6;
 const TILE = 24;
 const KEYLINE_OFFSET = 8;
 /** The card in the footer. Its edge stays clear of the heart on the cut of a double sheet. */
+const MOTIF_ROOM = 62;
 const CARD = { inset: 92, top: 48, bottom: 40, radius: 40 };
 
 /** A paper from the Studio collection: a pattern, a name on a label, and a motif beside every photo. */
@@ -121,11 +122,12 @@ export function studioPaper(design: StudioPaper): FramePainter {
       pen.stroke();
       const wordmark = paintCentredFooter(pen, layout, caption, {
         inks: { strong: ink, soft: ink, heart: ink },
-        inset: 46,
+        inset: 32,
         wordmarkSize: 90,
       });
       if (!wordmark) return;
-      const y = wordmark.baseline - 24;
+      // Level with the wordmark, and never over the edge of the card however much is written on it.
+      const y = Math.max(wordmark.baseline - 24, footer.y + top + MOTIF_ROOM);
       paintMotif(pen, { x: wordmark.left - 92, y }, 1.15);
       // The corner on the right is where a "first strip" stamp goes.
       if (!caption.firstStrip) paintMotif(pen, { x: wordmark.right + 92, y }, 1.15);

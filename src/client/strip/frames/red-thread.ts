@@ -1,6 +1,6 @@
 import { isolated, type Pen } from "../canvas.ts";
 import { paintCentredFooter } from "../footer.ts";
-import type { Point, PrintLayout } from "../geometry.ts";
+import { type Point, type PrintLayout, rowsOf } from "../geometry.ts";
 import type { PlacedLine } from "../lettering.ts";
 import { smoothPath } from "../marks.ts";
 import { COLOURS } from "../palette.ts";
@@ -72,7 +72,8 @@ function descent({ width, margin, photos, footer }: PrintLayout): Point[] {
 }
 
 function threadPastPhotos(layout: PrintLayout): Point[] {
-  const { photos, width, margin, gap } = layout;
+  const { width, margin, gap } = layout;
+  const photos = rowsOf(layout);
   const points: Point[] = [];
   for (const [row, photo] of photos.entries()) {
     const right = isOnRight(row, photos.length);

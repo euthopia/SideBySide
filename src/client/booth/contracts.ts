@@ -160,6 +160,8 @@ export interface StripRenderer {
   card(content: StripContent): Promise<Blob>;
   /** 2160 x 3240 JPEG: two matching copies with complementary edges and a cut guide. */
   sheet(content: StripContent): Promise<Blob>;
+  /** The four photos two by two, 1620 pixels wide. */
+  square(content: StripContent): Promise<Blob>;
   /** Up to 31 pictures on one sheet, 1080 pixels wide. */
   month(content: MonthContent): Promise<Blob>;
   /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */

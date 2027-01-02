@@ -13,6 +13,7 @@ import { DuoSettings } from "./DuoSettings.tsx";
 import styles from "./days.module.css";
 import { InvitePartner } from "./InvitePartner.tsx";
 import { LetThemKnow } from "./LetThemKnow.tsx";
+import { NextVisit } from "./NextVisit.tsx";
 import { StripProgress } from "./StripProgress.tsx";
 import { TodayFrame } from "./TodayFrame.tsx";
 
@@ -21,6 +22,7 @@ interface DuoHomeProps {
   readonly seat: DuoSeat;
   readonly today: Day;
   readonly onGo: (place: Place) => void;
+  readonly onChanged: () => void;
 }
 
 /** Whose halves are in, from this person's side. */
@@ -36,7 +38,7 @@ function progressOf(days: readonly DayEntry[], day: Day, seat: DuoSeat): Progres
 }
 
 /** Today first, then the strip it counts towards, then the month behind it. */
-export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
+export function DuoHome({ duo, seat, today, onGo, onChanged }: DuoHomeProps) {
   const { access, partnerName, days, finished } = duo;
   const name = partnerName ?? "your other half";
   const progress = progressOf(days, today, seat);
@@ -84,6 +86,7 @@ export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
     >
       <p role="status">{statusOf(progress, name, today)}</p>
       {claimKey && <InvitePartner access={{ ...access, key: claimKey }} />}
+      <NextVisit duo={duo} onChanged={onChanged} />
       <StripProgress
         access={access}
         seat={seat}

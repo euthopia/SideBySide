@@ -6,7 +6,8 @@
 }
 
 .strip,
-.sheet {
+.sheet,
+.square {
   height: auto;
   box-shadow: var(--shadow-print);
   transform: rotate(-2deg);
@@ -15,10 +16,15 @@
 
 .strip {
   width: var(--strip-width);
+  aspect-ratio: 1 / 3;
 }
 
 .sheet {
   width: calc(var(--strip-width) * 2);
+}
+
+.square {
+  width: min(100%, calc(var(--strip-width) * 2));
 }
 
 @keyframes lay-down {

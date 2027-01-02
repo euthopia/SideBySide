@@ -1,5 +1,5 @@
 import type { FrameId } from "@shared/booth/vocabulary.ts";
-import { type PrintLayout, printLayout } from "../geometry.ts";
+import { type PrintLayout, printLayout, squareLayout } from "../geometry.ts";
 import { cherryCrush } from "./cherry-crush.ts";
 import { ivoryClassic } from "./ivory-classic.ts";
 import { midnightFlash } from "./midnight-flash.ts";
@@ -23,6 +23,10 @@ export const FRAME_PAINTERS: Readonly<Record<FrameId, FramePainter>> = {
   "side-by-side": sideBySide,
   ...studioPainters,
 };
+
+/** The square print on this frame. */
+export const squareOn = (frame: FrameId): PrintLayout =>
+  squareLayout(FRAME_PAINTERS[frame].proportions);
 
 /** Where everything goes on this frame, for any number of photos. */
 export const layoutOn = (frame: FrameId, photoCount: number): PrintLayout =>

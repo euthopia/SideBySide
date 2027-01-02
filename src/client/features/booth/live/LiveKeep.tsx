@@ -6,6 +6,7 @@ import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
 import { useIsOn } from "../../../switches/index.ts";
 import { Button, ButtonLink, Dialog, InlineNotice } from "../../../ui/index.ts";
+import { StickerTable } from "../../stickers/StickerTable.tsx";
 import { SendStyle } from "../../studio/SendStyle.tsx";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../hooks/useKeepsake.ts";
@@ -13,8 +14,8 @@ import { useReveal } from "../hooks/useReveal.ts";
 import type { StripPrints } from "../hooks/useStripPrints.ts";
 import { SoundToggle } from "../stages/BoothTools.tsx";
 import { GifKeepsake } from "../stages/GifKeepsake.tsx";
-import { Extras, KeepStage, Ready } from "../stages/KeepStage.tsx";
-import { NewLook } from "../stages/NewLook.tsx";
+import { AddStickers, Extras, KeepStage, Ready } from "../stages/KeepStage.tsx";
+import { NewLook, useNewLook } from "../stages/NewLook.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
 import { RevealKeepsake } from "../stages/RevealKeepsake.tsx";
 import { RevealPrint } from "../stages/RevealPrint.tsx";
@@ -58,6 +59,7 @@ export function LiveKeep({
     useCallback(() => (revealAt ?? 0) - session.serverNow(), [revealAt, session]),
   );
   const [pictureId] = useState(() => `room ${savedSeat.load()?.roomId ?? revealAt}`);
+  const newLook = useNewLook(pictureId, !reveal.printing);
   const canDoDays = useIsOn("days");
   const keepsake = useKeepsake(prints, () => countStep("saved"));
   const canAsk = !ending && !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected);
@@ -81,6 +83,24 @@ export function LiveKeep({
     const isAsked = agreement.status === "requested" && agreement.by !== seat;
     return isAsked && !prints[medium].blob && sharing(medium, []);
   };
+
+  const [stickering, setStickering] = useState<Blob | null>(null);
+  if (stickering) {
+    return (
+      <StickerTable
+        picture={stickering}
+        alt={`The finished strip of you and ${name}`}
+        afterwards={() => (
+          <p className={`${styles.soft} ${styles.centred}`}>
+            This copy is yours to keep. Show {name} before you post it, because you only agreed on
+            the one without stickers.
+          </p>
+        )}
+        onSaved={() => countStep("saved")}
+        onLeave={() => setStickering(null)}
+      />
+    );
+  }
 
   return (
     <KeepStage
@@ -106,12 +126,13 @@ export function LiveKeep({
             </InlineNotice>
           )}
           <SaveChoices keepsake={keepsake} />
-          <NewLook pictureId={pictureId} />
+          {newLook && <NewLook look={newLook} />}
           {sharing("strip", keepsake.files)}
           {keepsake.attempt && <AnalyticsConsent />}
           {unansweredQuestion("reveal")}
           {unansweredQuestion("gif")}
           <Extras>
+            <AddStickers keepsake={keepsake} onStart={setStickering} />
             <RevealKeepsake
               prints={prints}
               onSave={(files) => void keepsake.save(files)}

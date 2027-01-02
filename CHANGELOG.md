@@ -2,6 +2,16 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.19.0 (2027-01-02)
+
+### Added
+
+- Twelve new papers, from Picnic Club to Oxford Lane, each with its own pattern, name and little motif. Your cities, distance and date still print on all of them.
+- Seven new films: Seoul Milk, Strawberry Diary, Midnight Club, Butter Film, Rainy Taipei, Summer 1998 and Angel Bloom.
+- Stickers. Put ears, hats, charms, Pip or Fig on a copy of your print, then drag, size and turn them with your fingers, buttons or keys. The print itself stays clean. What two people agreed to share is still the one without stickers.
+- A square print of the same four photos.
+- A countdown to your next visit in Day by Day. You both see the same number of sleeps, counted by the calendar of the city you meet in, and only the two of you can read it.
+
 ## 0.18.0 (2027-01-02)
 
 ### Added

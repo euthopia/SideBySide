@@ -117,3 +117,31 @@ test("either person can end it for both, and a reminder goes to the calendar", a
   await expect(theo.page.getByText("This link doesn’t open anything").first()).toBeVisible();
   for (const phone of [mina, theo]) await phone.context.close();
 });
+
+test("one of them sets the next visit, and both count the same sleeps", async ({ browser }) => {
+  const mina = await openPhone(browser);
+  const link = await startDays(mina.page, "Mina");
+  const theo = await openPhone(browser);
+  await theo.page.goto(link);
+  await theo.page.getByLabel("Your first name").fill("Theo");
+  await theo.page.getByRole("button", { name: "Join Mina" }).click();
+  await theo.page.getByRole("button", { name: "Add a date" }).click();
+
+  // Counted by the calendar in Auckland, which may already be on tomorrow.
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Pacific/Auckland" }).format(
+    Date.now() + 9 * 24 * 60 * 60 * 1000,
+  );
+  await theo.page.getByLabel("The day you meet").fill(day);
+  await theo.page.getByLabel("Where").fill("Auckland");
+  await theo.page.getByRole("option", { name: /Auckland/ }).click();
+  await theo.page.getByRole("button", { name: "Save the date" }).click();
+  await expect(theo.page.getByRole("heading", { name: "9 sleeps" })).toBeVisible();
+
+  await mina.page.reload();
+  await expect(mina.page.getByRole("heading", { name: "9 sleeps" })).toBeVisible();
+  await expect(mina.page.getByText(/^Until Auckland/)).toBeVisible();
+  await mina.page.getByRole("button", { name: "Change the date" }).click();
+  await mina.page.getByRole("button", { name: "Clear it" }).click();
+  await expect(mina.page.getByRole("button", { name: "Add a date" })).toBeVisible();
+  for (const phone of [mina, theo]) await phone.context.close();
+});

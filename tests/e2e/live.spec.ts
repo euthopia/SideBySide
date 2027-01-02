@@ -32,8 +32,8 @@ test("two people in two places finish and keep the same strip", async ({ browser
   await guest.page.getByRole("button", { name: "Choose a frame" }).click();
 
   await expect(host.page.getByRole("heading", { name: "Choose a frame" })).toBeVisible();
-  await host.page.getByRole("radio", { name: "Cherry Crush" }).click({ force: true });
-  await expect(guest.page.getByRole("heading", { name: "Cherry Crush" })).toBeVisible();
+  await host.page.getByRole("radio", { name: "Picnic Club" }).click({ force: true });
+  await expect(guest.page.getByRole("heading", { name: "Picnic Club" })).toBeVisible();
 
   await approve(host.page);
   await approve(guest.page);

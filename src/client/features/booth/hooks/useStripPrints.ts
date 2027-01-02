@@ -3,11 +3,12 @@ import type { StripContent, StripRenderer } from "../../../booth/contracts.ts";
 import { createStripRenderer } from "../../../strip/index.ts";
 import { type Rendered, useRendered } from "./useRendered.ts";
 
-type Extra = "sheet" | "gif" | "reveal";
+type Extra = "sheet" | "square" | "gif" | "reveal";
 
 export interface StripPrints {
   readonly strip: Rendered;
   readonly sheet: Rendered;
+  readonly square: Rendered;
   readonly gif: Rendered;
   readonly reveal: Rendered;
   /** Everything but the strip takes a moment, so it is made only once somebody asks. */
@@ -19,6 +20,7 @@ export function useStripPrints(latest: StripContent | null): StripPrints {
   const [renderer] = useState<StripRenderer>(createStripRenderer);
   const [requested, setRequested] = useState<Readonly<Record<Extra, boolean>>>({
     sheet: false,
+    square: false,
     gif: false,
     reveal: false,
   });
@@ -31,6 +33,12 @@ export function useStripPrints(latest: StripContent | null): StripPrints {
     useMemo(
       () => (content && requested.sheet ? () => renderer.sheet(content) : null),
       [renderer, content, requested.sheet],
+    ),
+  );
+  const square = useRendered(
+    useMemo(
+      () => (content && requested.square ? () => renderer.square(content) : null),
+      [renderer, content, requested.square],
     ),
   );
   const gif = useRendered(
@@ -49,7 +57,7 @@ export function useStripPrints(latest: StripContent | null): StripPrints {
     (extra: Extra) => setRequested((current) => ({ ...current, [extra]: true })),
     [],
   );
-  return { strip, sheet, gif, reveal, request };
+  return { strip, sheet, square, gif, reveal, request };
 }
 
 /** Room updates arrive for many reasons. Only a real change to the strip should draw it again. */

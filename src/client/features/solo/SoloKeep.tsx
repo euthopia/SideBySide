@@ -9,11 +9,12 @@ import { useReveal } from "../booth/hooks/useReveal.ts";
 import type { StripPrints } from "../booth/hooks/useStripPrints.ts";
 import { SoundToggle } from "../booth/stages/BoothTools.tsx";
 import { GifKeepsake } from "../booth/stages/GifKeepsake.tsx";
-import { Extras, KeepStage, Ready } from "../booth/stages/KeepStage.tsx";
-import { NewLook } from "../booth/stages/NewLook.tsx";
+import { AddStickers, Extras, KeepStage, Ready } from "../booth/stages/KeepStage.tsx";
+import { NewLook, useNewLook } from "../booth/stages/NewLook.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
+import { StickerTable } from "../stickers/StickerTable.tsx";
 import { SendStyle } from "../studio/SendStyle.tsx";
 import { FarAwayOffer } from "./FarAwayOffer.tsx";
 import { ShareAfterAsking } from "./ShareAfterAsking.tsx";
@@ -48,6 +49,22 @@ export function SoloKeep({
     track({ name: "saved", mode: "solo" });
   });
 
+  const newLook = useNewLook(pictureId, !reveal.printing);
+  const [stickering, setStickering] = useState<Blob | null>(null);
+  if (stickering) {
+    return (
+      <StickerTable
+        picture={stickering}
+        alt="Your finished strip"
+        afterwards={(files) => (
+          <ShareAfterAsking label="Share with stickers" group={group} files={files} />
+        )}
+        onSaved={() => setSaved(true)}
+        onLeave={() => setStickering(null)}
+      />
+    );
+  }
+
   return (
     <KeepStage
       onLeave={onLeave}
@@ -66,11 +83,12 @@ export function SoloKeep({
         <>
           <Ready />
           <SaveChoices keepsake={keepsake} />
-          <NewLook pictureId={pictureId} />
+          {newLook && <NewLook look={newLook} />}
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
           {saved && <FarAwayOffer />}
           {keepsake.attempt && <AnalyticsConsent />}
           <Extras>
+            <AddStickers keepsake={keepsake} onStart={setStickering} />
             <GifKeepsake
               prints={prints}
               onSave={(files) => void keepsake.save(files)}

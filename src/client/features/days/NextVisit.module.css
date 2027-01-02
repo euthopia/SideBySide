@@ -1,0 +1,79 @@
+.visit {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-radius: var(--radius-sheet);
+  background: var(--paper-raised);
+  box-shadow: 0 0 0 1px var(--hairline);
+  text-align: center;
+}
+
+.visit p {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.count {
+  font-size: var(--text-title);
+  font-style: italic;
+  line-height: 1;
+}
+
+.count strong {
+  color: var(--accent);
+  font-size: 1.9em;
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+}
+
+/* A road that is as long as the days left. The dotted seam is what is still between them. */
+.road {
+  position: relative;
+  width: 100%;
+  height: 5.5rem;
+  border-bottom: 3px dotted var(--accent);
+}
+
+.road > * {
+  position: absolute;
+  bottom: -0.25rem;
+  width: 4.25rem;
+  height: auto;
+}
+
+/* Side by side in the middle on the day, and at either end when there is long to go. */
+.road > :first-child {
+  --from: -2rem;
+
+  left: calc((50% - 4rem) * (1 - var(--apart)));
+}
+
+.road > :last-child {
+  --from: 2rem;
+
+  right: calc((50% - 4rem) * (1 - var(--apart)));
+}
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+}
+
+.empty > div {
+  flex: 1 1 12rem;
+}
+
+.empty h2 {
+  font-size: 1.375rem;
+}
+
+.plan {
+  display: grid;
+  gap: var(--space-4);
+}

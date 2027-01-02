@@ -13,6 +13,8 @@ interface RevealPrintProps {
   readonly playSound: () => () => void;
 }
 
+const SHAPES = { sheet: "twice on one sheet", square: "two by two" } as const;
+
 export function RevealPrint({ reveal, stripUrl, keepsake, alt, playSound }: RevealPrintProps) {
   if (!stripUrl) return <Developing />;
   if (reveal.printing) {
@@ -27,9 +29,16 @@ export function RevealPrint({ reveal, stripUrl, keepsake, alt, playSound }: Reve
     );
   }
   const { format, picture } = keepsake;
-  return format === "sheet" && picture.url ? (
-    <PrintedStrip url={picture.url} alt={`${alt}, twice on one sheet`} wide />
+  // The strip stays on show until the other print is ready.
+  const isReady = format !== "strip" && picture.status === "ready" && picture.url;
+  return isReady ? (
+    <PrintedStrip
+      key={format}
+      url={picture.url}
+      alt={`${alt}, ${SHAPES[format]}`}
+      format={format}
+    />
   ) : (
-    <PrintedStrip url={stripUrl} alt={alt} wide={false} />
+    <PrintedStrip key="strip" url={stripUrl} alt={alt} format="strip" />
   );
 }

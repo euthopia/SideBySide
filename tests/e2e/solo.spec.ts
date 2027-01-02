@@ -25,6 +25,23 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   expect(download.suggestedFilename()).toMatch(/\.jpe?g$/);
   await expect(page.getByText("Take one with someone far away").first()).toBeVisible();
 
+  // The same photos two by two, and a copy with something on it.
+  await page.getByRole("radio", { name: "Square" }).click({ force: true });
+  await expect(page.getByRole("button", { name: "Save square" })).toBeEnabled({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Add stickers" }).click();
+  await page.getByRole("button", { name: "Add Kitten ears" }).click();
+  await page.getByRole("button", { name: "Bigger" }).click();
+  const [stickered] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Save with stickers" }).click(),
+  ]);
+  expect(stickered.suggestedFilename()).toBe("side-by-side-stickers.jpg");
+  await page.getByRole("button", { name: "Remove Kitten ears" }).click();
+  await expect(page.getByRole("button", { name: "Save with stickers" })).toBeDisabled();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: /^Kitten ears/ })).toBeVisible();
+  await page.getByRole("button", { name: "Back to your strip" }).click();
+
   // The first finished picture earns the first look.
   await expect(page.getByText("New for Pip and Fig: Varsity jacket")).toBeVisible();
   await page.goto("/wardrobe");

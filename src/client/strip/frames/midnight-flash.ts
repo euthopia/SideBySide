@@ -6,7 +6,8 @@ import { COLOURS } from "../palette.ts";
 import type { FramePainter } from "./painter.ts";
 
 const HOLE = { width: 36, height: 50, radius: 9, inset: 20 };
-const HOLES_PER_PHOTO = 8;
+/** Near enough. It stretches a little, so the last hole ends where the photos do. */
+const HOLE_PITCH = 88;
 
 /** A strip of developed film: punched edges beside the photos and amber edge print between them. */
 export const midnightFlash: FramePainter = {
@@ -30,9 +31,10 @@ export const midnightFlash: FramePainter = {
 };
 
 /** An even pitch across all rows, so the holes run on as they would on a real roll. */
-function paintPerforations(pen: Pen, { photos, width, footer }: PrintLayout): void {
+function paintPerforations(pen: Pen, layout: PrintLayout): void {
+  const { photos, width, footer } = layout;
   const top = photos[0]?.y ?? 0;
-  const count = photos.length * HOLES_PER_PHOTO;
+  const count = Math.round((footer.y - top) / HOLE_PITCH);
   const pitch = (footer.y - top) / count;
   pen.fillStyle = COLOURS.ivory;
   for (let index = 0; index < count; index++) {

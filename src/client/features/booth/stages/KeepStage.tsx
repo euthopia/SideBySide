@@ -1,7 +1,8 @@
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { PipAndFig } from "../../../mascots/index.ts";
-import { IconButton, ScreenTitle } from "../../../ui/index.ts";
+import { Button, IconButton, ScreenTitle } from "../../../ui/index.ts";
+import type { Keepsake } from "../hooks/useKeepsake.ts";
 import styles from "./KeepStage.module.css";
 
 interface KeepStageProps {
@@ -26,6 +27,25 @@ export function Ready() {
 /** The smaller things to do next, in pairs. */
 export function Extras({ children }: { readonly children: ReactNode }) {
   return <div className={styles.extras}>{children}</div>;
+}
+
+interface AddStickersProps {
+  readonly keepsake: Keepsake;
+  /** Takes the print in the format on show. */
+  readonly onStart: (picture: Blob) => void;
+}
+
+export function AddStickers({ keepsake: { picture }, onStart }: AddStickersProps) {
+  const { blob, status } = picture;
+  return (
+    <Button
+      variant="secondary"
+      disabled={!blob || status !== "ready"}
+      onClick={() => blob && onStart(blob)}
+    >
+      Add stickers
+    </Button>
+  );
 }
 
 /** The finished strip in the dark, and a sheet of paper with what to do next. */

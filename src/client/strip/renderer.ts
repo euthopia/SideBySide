@@ -1,6 +1,6 @@
 import type { StripContent, StripRenderer } from "../booth/contracts.ts";
 import { toJpeg } from "./canvas.ts";
-import { layoutOn } from "./frames/index.ts";
+import { layoutOn, squareOn } from "./frames/index.ts";
 import type { PrintLayout } from "./geometry.ts";
 import { loadLettering } from "./lettering.ts";
 import { printMonth } from "./month.ts";
@@ -9,6 +9,8 @@ import { composePrint } from "./print.ts";
 import { composeSheet } from "./sheet.ts";
 
 const GIF_WIDTH = 480;
+/** Its photos are half as wide on the page, so it is printed larger to keep them sharp. */
+const SQUARE_SCALE = 1.5;
 
 export function createStripRenderer(): StripRenderer {
   return {
@@ -20,6 +22,9 @@ export function createStripRenderer(): StripRenderer {
     },
     async sheet(content) {
       return toJpeg(composeSheet(await printRows(content), content.frame));
+    },
+    async square(content) {
+      return toJpeg(await printRows(content, squareOn(content.frame), SQUARE_SCALE));
     },
     async month(content) {
       return toJpeg(await printMonth(content));
@@ -42,9 +47,12 @@ export function createStripRenderer(): StripRenderer {
   };
 }
 
-async function printRows(content: StripContent): Promise<HTMLCanvasElement> {
-  const layout = layoutOn(content.frame, content.rows.length);
-  return composePrint(content, layout, await prepare(content, layout, 1));
+async function printRows(
+  content: StripContent,
+  layout = layoutOn(content.frame, content.rows.length),
+  scale = 1,
+): Promise<HTMLCanvasElement> {
+  return composePrint(content, layout, await prepare(content, layout, scale), scale);
 }
 
 /** Each still is the same small card holding one photo. */

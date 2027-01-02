@@ -1,4 +1,4 @@
-import { FILMS_ON_OFFER, type FilmId } from "@shared/booth/vocabulary.ts";
+import { FILM_IDS, type FilmId } from "@shared/booth/vocabulary.ts";
 import { useId } from "react";
 import type { StripRow } from "../../../booth/contracts.ts";
 import { FilmSwatch, filmDetails } from "../../../strip/index.ts";
@@ -18,7 +18,7 @@ export function FilmPicker({ value, sample, onChange }: FilmPickerProps) {
     <fieldset className={styles.picker}>
       <legend className="visually-hidden">Film</legend>
       <div className={styles.negatives}>
-        {FILMS_ON_OFFER.map((film) => (
+        {FILM_IDS.map((film) => (
           <label key={film}>
             <input
               type="radio"

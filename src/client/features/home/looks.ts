@@ -1,4 +1,4 @@
-import { FILMS_ON_OFFER, type FilmId } from "@shared/booth/vocabulary.ts";
+import { FILM_IDS, type FilmId } from "@shared/booth/vocabulary.ts";
 import left from "../../assets/hero-left.webp";
 import right from "../../assets/hero-right.webp";
 
@@ -17,7 +17,7 @@ const SIZE = { width: 1416, height: 1062 } as const;
 const developed = new Map<FilmId, Promise<Look>>();
 
 export const filmAfter = (film: FilmId): FilmId =>
-  FILMS_ON_OFFER[(FILMS_ON_OFFER.indexOf(film) + 1) % FILMS_ON_OFFER.length] ?? "original";
+  FILM_IDS[(FILM_IDS.indexOf(film) + 1) % FILM_IDS.length] ?? "original";
 
 /** Develops both rooms in a film with the code that prints strips, which loads only now. */
 export function lookIn(film: FilmId): Promise<Look> {

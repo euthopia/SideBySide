@@ -14,11 +14,13 @@ import {
   sealText,
 } from "../sealed/index.ts";
 import { rememberDuo, type SavedDuo, savedDuos } from "./saved-duos.ts";
+import { openVisit, sealVisit, type Visit } from "./visit.ts";
 
 export { type Month, monthBefore, monthOf, weeksOf } from "./month.ts";
 export { dailyReminder } from "./reminder.ts";
 export { rememberDuo, savedDuos } from "./saved-duos.ts";
 export { DAYS_PER_STRIP, type StripProgress, stripProgress } from "./strips.ts";
+export { daysUntil, type Visit } from "./visit.ts";
 
 /** Day by Day, for the screens. Names and photos are sealed on the way out and opened on the way in. */
 
@@ -29,6 +31,7 @@ export interface Duo {
   readonly partnerName: string | null;
   readonly days: readonly DayEntry[];
   readonly finished: number;
+  readonly visit: Visit | null;
 }
 
 export interface DayPhotos {
@@ -53,11 +56,18 @@ export async function findDuo(id: string, hash: string): Promise<Duo | null> {
   );
   if (!located) return null;
   const { access, view } = located;
-  const { role, names, days, finished } = view;
+  const { role, names, days, finished, visit } = view;
   const sealedName = role === "right" || role === "invited" ? names.left : names.right;
   const partnerName = sealedName && (await openText(sealedName, access.secret));
   if (role !== "invited") keep(access, partnerName);
-  return { access, role, partnerName, days, finished };
+  return {
+    access,
+    role,
+    partnerName,
+    days,
+    finished,
+    visit: await openVisit(visit, access.secret),
+  };
 }
 
 /** Opening someone's own link on a new phone brings their place with it. */
@@ -98,6 +108,15 @@ export async function addHalf(
     body: await sealPacket({ photos: [photo], mayShare }, access.secret),
   });
   rememberDuo(access.id, { mayShare });
+}
+
+/** Sets when they meet next, for both of them. Null clears it. */
+export async function planVisit(access: Access, visit: Visit | null): Promise<void> {
+  await request(path(access, "/visit"), {
+    method: "PUT",
+    headers: { "content-type": "application/json", ...asHolder(access) },
+    body: JSON.stringify({ visit: visit && (await sealVisit(visit, access.secret)) }),
+  });
 }
 
 export async function readHalf(access: Access, day: Day, seat: DuoSeat) {

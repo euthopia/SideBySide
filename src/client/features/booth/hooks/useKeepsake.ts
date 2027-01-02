@@ -4,7 +4,7 @@ import type { Rendered } from "./useRendered.ts";
 import type { StripPrints } from "./useStripPrints.ts";
 
 /** How someone takes the strip home. */
-export type PrintFormat = "strip" | "sheet";
+export type PrintFormat = "strip" | "sheet" | "square";
 
 export interface Keepsake {
   readonly format: PrintFormat;
@@ -21,7 +21,7 @@ export interface Keepsake {
 export function useKeepsake(prints: StripPrints, onSaved: () => void): Keepsake {
   const [format, setFormat] = useState<PrintFormat>("strip");
   const [attempt, setAttempt] = useState<SaveAttempt | null>(null);
-  const picture = format === "sheet" ? prints.sheet : prints.strip;
+  const picture = prints[format];
 
   return {
     format,
@@ -29,7 +29,7 @@ export function useKeepsake(prints: StripPrints, onSaved: () => void): Keepsake 
     files: picture.status === "ready" ? printFiles(format, picture.blob) : [],
     attempt,
     choose: (next) => {
-      if (next === "sheet") prints.request("sheet");
+      if (next !== "strip") prints.request(next);
       setFormat(next);
       setAttempt(null);
     },
@@ -49,6 +49,8 @@ function printFiles(format: PrintFormat, blob: Blob | null): File[] {
       return [named("side-by-side")];
     case "sheet":
       return [named("side-by-side-two-copies")];
+    case "square":
+      return [named("side-by-side-square")];
   }
 }
 

@@ -68,7 +68,15 @@ export default function DuoScreen({ duoId }: { readonly duoId: string }) {
   if (role === "invited") return <JoinDays duo={duo} onJoined={refresh} />;
   switch (place.at) {
     case "home":
-      return <DuoHome duo={duo} seat={role} today={dayOn(new Date())} onGo={setPlace} />;
+      return (
+        <DuoHome
+          duo={duo}
+          seat={role}
+          today={dayOn(new Date())}
+          onGo={setPlace}
+          onChanged={refresh}
+        />
+      );
     case "add":
       return (
         <AddHalf

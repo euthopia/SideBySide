@@ -10,6 +10,9 @@ const PICTURES = import.meta.glob<string>("../assets/mascots/*.webp", {
   import: "default",
 });
 
+export const mascotPicture = (art: `${Character}-${LookId}`): string =>
+  PICTURES[`../assets/mascots/${art}.webp`] ?? "";
+
 export const useWardrobe = (): Wardrobe =>
   useSyncExternalStore(wardrobe.subscribe, wardrobe.get, wardrobe.get);
 
@@ -26,7 +29,7 @@ export function Mascot({ who, look, className }: MascotProps) {
   return (
     <img
       key={worn}
-      src={PICTURES[`../assets/mascots/${who}-${worn}.webp`]}
+      src={mascotPicture(`${who}-${worn}`)}
       alt=""
       width={360}
       height={420}

@@ -3,14 +3,18 @@ import { LOOKS, type LookId, Mascot, wardrobe } from "../../../mascots/index.ts"
 import { ButtonLink } from "../../../ui/index.ts";
 import styles from "./NewLook.module.css";
 
-/** Counts this picture towards the wardrobe, and shows what it earned, if anything. */
-export function NewLook({ pictureId }: { readonly pictureId: string }) {
+/** Counts a picture towards the wardrobe once it is finished, and keeps hold of what it earned. */
+export function useNewLook(pictureId: string, isFinished: boolean): LookId | null {
   const [look, setLook] = useState<LookId | null>(null);
   useEffect(() => {
+    if (!isFinished) return;
     const [earned] = wardrobe.countPicture(pictureId);
     if (earned) setLook(earned);
-  }, [pictureId]);
-  if (!look) return null;
+  }, [pictureId, isFinished]);
+  return look;
+}
+
+export function NewLook({ look }: { readonly look: LookId }) {
   return (
     <div className={styles.look}>
       <Mascot who="pip" look={look} />

@@ -1,4 +1,4 @@
-export { toJpegFile } from "./canvas.ts";
+export { createCanvas, isolated, toJpeg, toJpegFile } from "./canvas.ts";
 export { FilmSwatch } from "./FilmSwatch.tsx";
 export { FrameSwatch } from "./FrameSwatch.tsx";
 export { filmDetails } from "./films.ts";

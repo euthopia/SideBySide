@@ -1,6 +1,6 @@
 import { FRAME_IDS } from "@shared/booth/vocabulary.ts";
 import { describe, expect, it } from "vitest";
-import { layoutOn } from "./frames/index.ts";
+import { layoutOn, squareOn } from "./frames/index.ts";
 import { centreCrop, STRIP_SIZE, splitAtSeam } from "./geometry.ts";
 
 describe("print layout", () => {
@@ -17,6 +17,18 @@ describe("print layout", () => {
       expect(footer.y + footer.height).toBe(height);
       if (count === 4) expect({ width, height }).toEqual(STRIP_SIZE);
     }
+  });
+});
+
+describe("the square print", () => {
+  it.each(FRAME_IDS)("puts four 4:3 photos two by two on %s", (frame) => {
+    const { photos, footer, gap, margin, width } = squareOn(frame);
+    const [first, second, third] = photos;
+    expect(photos).toHaveLength(4);
+    for (const photo of photos) expect(photo.width / photo.height).toBeCloseTo(4 / 3);
+    expect((second?.x ?? 0) - ((first?.x ?? 0) + (first?.width ?? 0))).toBeCloseTo(gap);
+    expect((second?.x ?? 0) + (second?.width ?? 0)).toBeCloseTo(width - margin);
+    expect((third?.y ?? 0) + (third?.height ?? 0)).toBeCloseTo(footer.y);
   });
 });
 
