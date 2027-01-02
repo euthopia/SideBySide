@@ -2,6 +2,12 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.34.0 (2027-01-03)
+
+### Added
+
+- A three by three grid over the picture wherever photos are taken: in the live booth, on one phone, at a party, on a trip, for a heart and for Day by Day. It is never in the photo, and the booth settings can turn it off.
+
 ## 0.33.0 (2027-01-02)
 
 ### Changed

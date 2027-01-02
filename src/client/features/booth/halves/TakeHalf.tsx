@@ -13,7 +13,7 @@ import { CameraHelp } from "../stages/CameraHelp.tsx";
 import { Cue } from "../stages/Cue.tsx";
 import { Dock } from "../stages/Dock.tsx";
 import { CoachTool, Timer, TouchUpTool } from "../stages/PoseHelp.tsx";
-import { ShutterFlash } from "../stages/Viewfinder.tsx";
+import { GridLines, ShutterFlash } from "../stages/Viewfinder.tsx";
 import { now, useTimedShot } from "./useTimedShot.ts";
 
 interface TakeHalfProps {
@@ -75,6 +75,7 @@ export function TakeHalf(props: TakeHalfProps) {
           mine={<OwnHalf seat={seat} camera={camera.state} coaching={coaching} />}
           theirs={other}
         >
+          {preferences.grid && <GridLines />}
           {preferences.guide && !isTaken && <SeamGuide promptId={promptId} />}
           {isTaken && <ShutterFlash bright={preferences.flash} />}
         </SeatedFrame>

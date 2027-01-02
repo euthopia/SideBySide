@@ -38,6 +38,12 @@ export function BoothTools({ booth, onSwitchCamera, children }: BoothToolsProps)
           onChange={(flash) => changePreferences({ flash })}
         />
         <SwitchRow
+          label="Grid"
+          hint="Lines that divide the picture in nine. They are never in the photo."
+          checked={preferences.grid}
+          onChange={(grid) => changePreferences({ grid })}
+        />
+        <SwitchRow
           label="Guides"
           hint="A white outline to step into, and marks at eye level. They are never in the photo."
           checked={preferences.guide}

@@ -66,6 +66,32 @@
   content: "";
 }
 
+/* Two lines across, and two down that reach past them to the edges. */
+.grid,
+.grid::after {
+  position: absolute;
+  inset: 33.333% 0;
+  border: 0 solid rgb(255 251 244 / 0.55);
+  border-block-width: 1px;
+  pointer-events: none;
+}
+
+/* White lines vanish on a bright wall without a darker edge. */
+.grid {
+  filter: drop-shadow(0 0 1px rgb(33 28 27 / 0.55));
+}
+
+.grid::after {
+  inset: calc(-100% - 4px) 33.333%;
+  border-width: 0 1px;
+  content: "";
+}
+
+/* The upper line says the same, and says it better. */
+.view:has(.grid) .eyeLevel {
+  display: none;
+}
+
 .name {
   position: absolute;
   z-index: 1;

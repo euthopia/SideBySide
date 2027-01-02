@@ -11,6 +11,8 @@ export interface BoothPreferences {
   readonly flash: boolean;
   /** Eye-level marks and the pose outline over the preview. */
   readonly guide: boolean;
+  /** Lines in thirds over the picture, for lining things up. */
+  readonly grid: boolean;
   /** Mirrors the pose outline, for the other hand. */
   readonly flipGuide: boolean;
   /** Whether one phone stops after each photo or goes on by itself. */
@@ -30,6 +32,7 @@ const storedPreferences = v.object({
   sound: v.exactOptional(v.boolean()),
   flash: v.exactOptional(v.boolean()),
   guide: v.exactOptional(v.boolean()),
+  grid: v.exactOptional(v.boolean()),
   flipGuide: v.exactOptional(v.boolean()),
   pace: v.exactOptional(v.picklist(PACES)),
   voice: v.exactOptional(v.boolean()),
@@ -57,6 +60,7 @@ function readPreferences(): BoothPreferences {
     sound: true,
     flash: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     guide: true,
+    grid: true,
     flipGuide: false,
     pace: "step",
     coach: false,

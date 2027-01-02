@@ -17,7 +17,13 @@ import { Dock } from "../booth/stages/Dock.tsx";
 import { PhotoCheck } from "../booth/stages/PhotoCheck.tsx";
 import { GuideTool, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import type { SlotPhoto } from "../booth/stages/ShotRow.tsx";
-import { CameraFeed, HalfMessage, ShutterFlash, WholeView } from "../booth/stages/Viewfinder.tsx";
+import {
+  CameraFeed,
+  GridLines,
+  HalfMessage,
+  ShutterFlash,
+  WholeView,
+} from "../booth/stages/Viewfinder.tsx";
 import styles from "./trip.module.css";
 
 interface TripShootProps {
@@ -100,6 +106,7 @@ export function TripShoot({ stops, onKeep, onLeave }: TripShootProps) {
           {first && preferences.guide && !isTaken && (
             <img src={first} alt="Your first photo, to line up with" className={styles.ghost} />
           )}
+          {preferences.grid && <GridLines />}
           {isTaken && <ShutterFlash bright={preferences.flash} />}
         </WholeView>
       }

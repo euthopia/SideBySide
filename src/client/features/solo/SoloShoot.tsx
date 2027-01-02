@@ -20,7 +20,13 @@ import { AnotherPose, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
 import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
-import { CameraFeed, HalfMessage, ShutterFlash, WholeView } from "../booth/stages/Viewfinder.tsx";
+import {
+  CameraFeed,
+  GridLines,
+  HalfMessage,
+  ShutterFlash,
+  WholeView,
+} from "../booth/stages/Viewfinder.tsx";
 import styles from "./SoloShoot.module.css";
 import { askedOf, isGuided, sideOf, soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
 
@@ -93,6 +99,7 @@ export function SoloShoot({
           ) : (
             <HalfMessage>Your camera is starting</HalfMessage>
           )}
+          {preferences.grid && <GridLines />}
           {!isTaken && hasGuide && (
             <Outline
               promptId={promptId}

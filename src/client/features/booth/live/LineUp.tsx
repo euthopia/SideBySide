@@ -15,7 +15,7 @@ import { Dock } from "../stages/Dock.tsx";
 import { MoodField } from "../stages/MoodField.tsx";
 import { AnotherPose, CoachTool, Timer, TouchUpTool } from "../stages/PoseHelp.tsx";
 import { ShotRow, type SlotPhoto } from "../stages/ShotRow.tsx";
-import { ShutterFlash } from "../stages/Viewfinder.tsx";
+import { GridLines, ShutterFlash } from "../stages/Viewfinder.tsx";
 import { FramingControls } from "./FramingControls.tsx";
 import { OwnHalf, PartnerHalf, SeamGuide, SeatedFrame, sideOf } from "./LiveFrame.tsx";
 import { ReportLink } from "./ReportLink.tsx";
@@ -162,7 +162,7 @@ function JoinedPreview({
 }: JoinedPreviewProps) {
   const { room, seat } = seated;
   const { shot } = room;
-  const { guide, flash } = booth.preferences;
+  const { guide, grid, flash } = booth.preferences;
   const partnerConnected = room.people[partnerOf(seat)]?.connected ?? false;
   const promptId = room.prompts[currentSlot(room)];
 
@@ -184,6 +184,7 @@ function JoinedPreview({
         )
       }
     >
+      {grid && <GridLines />}
       {guide && promptId && !isTaken && <SeamGuide promptId={promptId} />}
       {isTaken && <ShutterFlash key={shot?.id} bright={flash} />}
     </SeatedFrame>

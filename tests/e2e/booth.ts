@@ -35,6 +35,7 @@ export async function knockWithCode(guest: Page, code: string, name: string): Pr
 
 /** The host lets the booth go on by itself. */
 export async function takeFourInARow(host: Page, guest: Page): Promise<void> {
+  for (const phone of [host, guest]) await expect(phone.getByTestId("grid")).toBeVisible();
   await host.getByRole("radio", { name: "Auto" }).click({ force: true });
   await expect(guest.getByText(/one after another/)).toBeVisible();
   await host.getByRole("button", { name: "I’m ready" }).click();

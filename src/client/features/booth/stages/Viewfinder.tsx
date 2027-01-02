@@ -46,6 +46,11 @@ function EyeLevel() {
   return <div className={styles.eyeLevel} aria-hidden />;
 }
 
+/** Three by three, as on any camera. It goes inside either view, over the pictures. */
+export function GridLines() {
+  return <div className={styles.grid} data-testid="grid" aria-hidden />;
+}
+
 interface CameraFeedProps {
   readonly stream: MediaStream;
   readonly mirrored: boolean;
