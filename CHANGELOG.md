@@ -2,6 +2,19 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.37.0 (2027-01-03)
+
+### Added
+
+- Weddings. A couple gives their names and the day, and everything guests see is about the two of them.
+- Every strip taken at a party or a wedding has its name and its day at the bottom.
+- The host chooses the paper that strips start on, and the sign shows the day.
+
+### Changed
+
+- Up to 200 phones can give strips, instead of 30.
+- The party book is called a guest book.
+
 ## 0.36.0 (2027-01-03)
 
 ### Added

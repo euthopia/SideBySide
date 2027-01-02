@@ -41,7 +41,7 @@ test("guests give a host their strips, and only the host can open them", async (
   await guest.getByLabel("Who it’s from").fill("Theo");
   await guest.getByLabel("A few words for Mia").fill("Happy birthday");
   await guest.getByRole("button", { name: "Everyone agrees, give it" }).click();
-  await expect(guest.getByRole("heading", { name: "Mia has your strip" })).toBeVisible();
+  await expect(guest.getByRole("heading", { name: "Your strip is with Mia" })).toBeVisible();
   for (const readable of ["Happy birthday", new URL(guestLink).hash.slice(1)]) {
     expect(sent.join("\n")).not.toContain(readable);
   }
@@ -49,7 +49,7 @@ test("guests give a host their strips, and only the host can open them", async (
   // It is still given after a look at the stickers, so nobody gives the same strip twice.
   await guest.getByRole("button", { name: "Add stickers" }).click();
   await guest.getByRole("button", { name: "Back to your strip" }).click();
-  await expect(guest.getByRole("heading", { name: "Mia has your strip" })).toBeVisible();
+  await expect(guest.getByRole("heading", { name: "Your strip is with Mia" })).toBeVisible();
 
   await host.reload();
   await expect(host.getByText("1 strip from 1 guest")).toBeVisible();
@@ -66,7 +66,7 @@ test("guests give a host their strips, and only the host can open them", async (
   expect((await readFile(await saved.path())).includes("001 Theo.jpg")).toBe(true);
 
   // The same strip in a book, which is a real PDF with a cover and one page.
-  await host.getByRole("button", { name: "Make a party book" }).click();
+  await host.getByRole("button", { name: "Make a guest book" }).click();
   await expect(host.getByRole("img", { name: "The cover of the book" })).toBeVisible();
   await host.getByRole("button", { name: "Next page" }).click();
   await expect(host.getByRole("img", { name: "Page 2 of the book" })).toBeVisible();
@@ -97,7 +97,9 @@ test("guests give a host their strips, and only the host can open them", async (
   await expect(laptop.getByText("Nobody gave a strip.")).toBeAttached();
   await guest.getByRole("button", { name: "Give a copy" }).click();
   await guest.getByRole("button", { name: "Everyone agrees, give it" }).click();
-  await expect(guest.getByText("Mia has stopped taking strips.")).toBeVisible();
+  await expect(
+    guest.getByText("No more strips for Mia, but yours is still here to save."),
+  ).toBeVisible();
 
   await laptop.getByRole("button", { name: "Delete this party" }).click();
   await laptop.getByRole("button", { name: "Delete it" }).click();

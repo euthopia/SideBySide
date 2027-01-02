@@ -48,7 +48,7 @@ export function PartyBook({ party, album, onLeave }: PartyBookProps) {
   }
   return (
     <Screen
-      title="The party book"
+      title="The guest book"
       back={onLeave}
       figure={<MeetingHeart />}
       actions={problem && <Button onClick={open}>Try again</Button>}

@@ -14,8 +14,11 @@ export const PARTY_KEPT_MS = 30 * 24 * HOUR_MS;
 /** How far ahead somebody can prepare one. */
 export const PLANNED_AHEAD_MS = 180 * 24 * HOUR_MS;
 
-/** Phones, because nobody signs in. */
-export const MAX_CONTRIBUTORS = 30;
+/**
+ * Phones, because nobody signs in. All of them giving the most they can, as heavy as it can be, still
+ * fits in the 10 GB that one party can hold.
+ */
+export const MAX_CONTRIBUTORS = 200;
 export const MAX_CONTRIBUTIONS_EACH = 4;
 /** One strip as sharp as it was printed, with room for a wish. */
 export const MAX_SEALED_CONTRIBUTION_BYTES = 9_000_000;

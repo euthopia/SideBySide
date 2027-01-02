@@ -32,8 +32,17 @@ export function askedOf({ dares, prompts }: SoloSnapshot, slot: number) {
   return dares ? { words: dareText(id) ?? "" } : { promptId: id };
 }
 
+/** What is printed under the photos when they belong to an occasion. */
+export interface PrintedCaption {
+  readonly title: string;
+  readonly date: string | null;
+}
+
 /** Null until all the photos are taken. */
-export function soloStripContent({ photos, look, shape }: SoloSnapshot): StripContent | null {
+export function soloStripContent(
+  { photos, look, shape }: SoloSnapshot,
+  caption?: PrintedCaption,
+): StripContent | null {
   const taken = photos.filter((photo) => photo !== null);
   if (taken.length < photos.length) return null;
   const city = look.city === null ? null : findCity(look.city);
@@ -43,8 +52,12 @@ export function soloStripContent({ photos, look, shape }: SoloSnapshot): StripCo
     strength: look.strength,
     shape,
     rows: taken.map((photo) => ({ kind: "full", photo })),
-    date: look.showDate ? formatPrintDate(new Date()) : null,
-    places: city ? [city.name] : [],
+    ...(caption
+      ? { places: [caption.title], date: caption.date }
+      : {
+          places: city ? [city.name] : [],
+          date: look.showDate ? formatPrintDate(new Date()) : null,
+        }),
     distance: null,
     firstStrip: false,
   };

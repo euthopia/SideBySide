@@ -73,7 +73,13 @@ beforeEach(() => {
 });
 
 const strip = () => new Blob([new Uint8Array([1, 2, 3])], { type: "image/jpeg" });
-const plan = { title: "Mia turns thirty", organiser: "Mia", endsAt: 1 };
+const plan = {
+  title: "Mia turns thirty",
+  organiser: "Mia",
+  day: "2027-12-18",
+  paper: "red-thread",
+  endsAt: 1,
+} as const;
 const hashOf = (link: string) => new URL(link).hash;
 
 async function asOrganiser(): Promise<OrganisersParty> {
@@ -96,7 +102,13 @@ describe("a party, from both sides", () => {
   it("brings a guest’s strip and wish to the organiser", async () => {
     const found = await asOrganiser();
     const guest = await asGuestOf(found);
-    expect(guest).toMatchObject({ title: "Mia turns thirty", organiser: "Mia", isOpen: true });
+    expect(guest).toMatchObject({
+      title: "Mia turns thirty",
+      organiser: "Mia",
+      day: "2027-12-18",
+      paper: "red-thread",
+      isOpen: true,
+    });
     await give(guest, { strip: strip(), from: "Theo", wish: "Happy birthday" });
 
     const [id = ""] = server.kept.keys();

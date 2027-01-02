@@ -33,6 +33,12 @@
   font-size: 9.5cqi;
 }
 
+.day {
+  margin-top: -2cqi;
+  font-size: max(0.6875rem, 4.4cqi);
+  font-weight: 500;
+}
+
 .code {
   display: grid;
   width: 62cqi;

@@ -45,8 +45,8 @@ export function Ways() {
         {(canPlan || hasParty) && (
           <Way
             to="/party"
-            when="At a party"
-            what="One sign on the table. Guests use their own phones and give you copies."
+            when="Party or wedding"
+            what="One sign on the table. Your guests’ phones are the booth."
             art="cake"
           />
         )}

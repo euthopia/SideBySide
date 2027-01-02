@@ -29,8 +29,8 @@ interface OrganisersSideProps {
 /** The organiser's side: the sign for the table, and everything guests have given so far. */
 export function OrganisersSide({ party, onChanged }: OrganisersSideProps) {
   const [album] = useState(() => createAlbum((id) => openContribution(party, id)));
-  const { title, organiser, isOpen, closesAt, erasedAt, contributions, contributors } = party;
-  const sign = { title, organiser, link: guestLink(party) };
+  const { title, organiser, day, isOpen, closesAt, erasedAt, contributions, contributors } = party;
+  const sign = { title, organiser, day, link: guestLink(party) };
   const hasStrips = contributions.length > 0;
   const [inBook, setInBook] = useState(false);
   const closeBook = useCallback(() => setInBook(false), []);
@@ -77,7 +77,7 @@ export function OrganisersSide({ party, onChanged }: OrganisersSideProps) {
               icon={<BookHeart size={20} strokeWidth={1.5} aria-hidden />}
               onClick={() => setInBook(true)}
             >
-              Make a party book
+              Make a guest book
             </Button>
             {isOpen && <SaveEverything party={party} album={album} />}
           </div>

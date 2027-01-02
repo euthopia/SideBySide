@@ -1,3 +1,5 @@
+import { FRAME_IDS, type FrameId } from "@shared/booth/vocabulary.ts";
+import { type Day, isDay } from "@shared/days/calendar.ts";
 import {
   CONTRIBUTOR_HEADER,
   type ContributionEntry,
@@ -44,8 +46,12 @@ export { type OrganisedParty, organisedParties } from "./saved-parties.ts";
 interface PartyFacts extends PartyTimes {
   readonly access: Access;
   readonly title: string;
-  /** What guests call the person it is for. */
+  /** What guests call whoever it is for. */
   readonly organiser: string;
+  /** The day it is held, as the organiser's calendar says. Null for parties from before it was kept. */
+  readonly day: Day | null;
+  /** What its strips are printed on, until a guest chooses otherwise. Null leaves it to them. */
+  readonly paper: FrameId | null;
 }
 
 export interface GuestParty extends PartyFacts {
@@ -73,12 +79,21 @@ export interface Contribution {
 export interface PartyPlan {
   readonly title: string;
   readonly organiser: string;
-  /** When the day of the party is over, where it happens. */
+  readonly day: Day;
+  readonly paper: FrameId;
+  /** When that day is over, where it happens. */
   readonly endsAt: number;
 }
 
 /** What guests may read, and where they post. */
-const detailsSchema = v.object({ title: v.string(), organiser: v.string(), address: v.string() });
+const detailsSchema = v.object({
+  title: v.string(),
+  organiser: v.string(),
+  address: v.string(),
+  day: v.optional(v.nullable(v.pipe(v.string(), v.check(isDay))), null),
+  // A paper that is not in this version of the app is no reason to keep somebody out.
+  paper: v.optional(v.fallback(v.nullable(v.picklist(FRAME_IDS)), null), null),
+});
 /** Everything the organiser needs on another phone. */
 const keyringSchema = v.object({
   guestKey: v.string(),
@@ -91,7 +106,7 @@ const wordsSchema = v.object({ from: v.string(), wish: v.string() });
 /** What is left for the strip itself once there are words and a seal around it. */
 const MAX_STRIP_BYTES = MAX_SEALED_CONTRIBUTION_BYTES - 4_000;
 
-export async function startParty({ title, organiser, endsAt }: PartyPlan): Promise<Access> {
+export async function startParty({ endsAt, ...plan }: PartyPlan): Promise<Access> {
   const [organiserKey, organiserSecret, guestKey, guestSecret, letterbox] = await Promise.all([
     newSecret(),
     newSecret(),
@@ -103,15 +118,12 @@ export async function startParty({ title, organiser, endsAt }: PartyPlan): Promi
   const { partyId } = await postJson<CreatePartyResponse>("/api/parties", {
     organiserKey,
     guestKey,
-    details: await sealText(
-      JSON.stringify({ title, organiser, address: letterbox.address }),
-      guestSecret,
-    ),
+    details: await sealText(JSON.stringify({ ...plan, address: letterbox.address }), guestSecret),
     keyring: await sealText(JSON.stringify(keyring), organiserSecret),
     endsAt,
   });
   const access = { id: partyId, key: organiserKey, secret: organiserSecret };
-  organisedParties.save({ ...access, title, erasedAt: endsAt + PARTY_KEPT_MS });
+  organisedParties.save({ ...access, title: plan.title, erasedAt: endsAt + PARTY_KEPT_MS });
   return access;
 }
 
@@ -142,7 +154,11 @@ export async function findParty(
     return { role: "guest", access, ...details, ...times };
   }
   const keyring = await openJson(view.keyring, access.secret, keyringSchema);
-  const { title, organiser } = await openJson(view.details, keyring.guestSecret, detailsSchema);
+  const { title, organiser, day, paper } = await openJson(
+    view.details,
+    keyring.guestSecret,
+    detailsSchema,
+  );
   organisedParties.save({ ...access, title, erasedAt });
   const { contributions, contributors } = view;
   return {
@@ -150,6 +166,8 @@ export async function findParty(
     access,
     title,
     organiser,
+    day,
+    paper,
     ...times,
     heldOn: closesAt - DOOR_STAYS_OPEN_MS - 1,
     keyring,

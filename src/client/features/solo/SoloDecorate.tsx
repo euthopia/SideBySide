@@ -14,9 +14,11 @@ interface SoloDecorateProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
   readonly strip: Rendered;
+  /** An occasion has its own words under the photos, so there are none to choose. */
+  readonly hasCaption?: boolean;
 }
 
-export function SoloDecorate({ snapshot, session, strip }: SoloDecorateProps) {
+export function SoloDecorate({ snapshot, session, strip, hasCaption = false }: SoloDecorateProps) {
   const { look } = snapshot;
   const hasFilms = useIsOn("films");
   const [first] = snapshot.photos;
@@ -53,24 +55,28 @@ export function SoloDecorate({ snapshot, session, strip }: SoloDecorateProps) {
               },
             ]
           : []),
-        {
-          name: "Details",
-          content: (
-            <>
-              <CityField
-                label="City"
-                hint="Optional. Printed at the bottom of the strip."
-                value={look.city}
-                onChange={(city) => session.setLook({ city })}
-              />
-              <SwitchRow
-                label="Show the date"
-                checked={look.showDate}
-                onChange={(showDate) => session.setLook({ showDate })}
-              />
-            </>
-          ),
-        },
+        ...(hasCaption
+          ? []
+          : [
+              {
+                name: "Details",
+                content: (
+                  <>
+                    <CityField
+                      label="City"
+                      hint="Optional. Printed at the bottom of the strip."
+                      value={look.city}
+                      onChange={(city) => session.setLook({ city })}
+                    />
+                    <SwitchRow
+                      label="Show the date"
+                      checked={look.showDate}
+                      onChange={(showDate) => session.setLook({ showDate })}
+                    />
+                  </>
+                ),
+              },
+            ]),
       ]}
       action={
         <Button disabled={strip.status !== "ready"} onClick={session.finish}>

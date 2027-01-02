@@ -65,7 +65,7 @@ export function BookDesk({ title, heldOn, guests, gifts, onLeave }: BookDeskProp
 
   return (
     <Screen
-      title="The party book"
+      title="The guest book"
       back={onLeave}
       figure={<Leaves book={book} at={at} ratio={width / height} onTurn={setAt} />}
       actions={<TakeHome key={`${paper} ${colour} ${first}`} book={book} />}

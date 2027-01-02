@@ -25,13 +25,15 @@ import { SoloDecorate } from "./SoloDecorate.tsx";
 import { SoloKeep } from "./SoloKeep.tsx";
 import { SoloReview } from "./SoloReview.tsx";
 import { SoloShoot } from "./SoloShoot.tsx";
-import { coverWords, slotsLeft, soloStripContent } from "./solo-view.ts";
+import { coverWords, type PrintedCaption, slotsLeft, soloStripContent } from "./solo-view.ts";
 
 /** Why somebody is in this booth, when it is not just for themselves. */
 export interface Occasion {
   /** What brings them back here in another browser. */
   readonly continueAt: string;
   readonly onLeave: () => void;
+  /** Goes on every strip, in place of a city and today’s date. */
+  readonly caption: PrintedCaption;
   /**
    * Comes after they have been offered their own copy. The id stays the same however often the strip is
    * edited, until a photo in it changes, and the strip is null until it is drawn.
@@ -70,10 +72,13 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
     }),
     [chosen, mood, group, shots],
   );
-  const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null, {
-    cover,
-    isDraft: phase === "decorating",
-  });
+  const prints = useStripPrints(
+    stripIsShown ? soloStripContent(snapshot, occasion?.caption) : null,
+    {
+      cover,
+      isDraft: phase === "decorating",
+    },
+  );
 
   useEffect(() => {
     // Nobody is posing for a page they have left.
@@ -83,10 +88,12 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
   }, [session]);
 
   // What somebody chose for one strip is where the next one starts, with or without a partner.
+  const isOccasion = occasion !== undefined;
   const { film, frame } = snapshot.look;
   useEffect(() => {
-    if (stripIsShown) chosenStyle.set({ film, frame });
-  }, [stripIsShown, film, frame]);
+    // A paper somebody else chose for their party says nothing about this person.
+    if (stripIsShown && !isOccasion) chosenStyle.set({ film, frame });
+  }, [stripIsShown, isOccasion, film, frame]);
 
   const isLosable = !isSample && snapshot.photos.some((photo) => photo !== null);
   useMilestone(!isSample && camera.status === "ready", () =>
@@ -201,7 +208,14 @@ function SoloStage({
     case "review":
       return <SoloReview {...shared} />;
     case "decorating":
-      return <SoloDecorate snapshot={snapshot} session={session} strip={prints.strip} />;
+      return (
+        <SoloDecorate
+          snapshot={snapshot}
+          session={session}
+          strip={prints.strip}
+          hasCaption={occasion !== undefined}
+        />
+      );
     case "finished":
       return (
         <SoloKeep

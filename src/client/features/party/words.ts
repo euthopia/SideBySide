@@ -1,6 +1,9 @@
 /** Where somebody who already has a party goes to plan the next one. */
 export const PLAN_ANOTHER = "?new";
 
+/** Where somebody who says they are getting married starts. */
+export const WEDDING = "?wedding";
+
 export const LONGEST_TITLE = 32;
 export const LONGEST_WISH = 200;
 

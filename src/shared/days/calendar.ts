@@ -14,6 +14,9 @@ export function dayOn(date: Date): Day {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Some time on that day where this person is, for writing it out. */
+export const dateOf = (day: Day): Date => new Date(`${day}T12:00`);
+
 export const addDays = (day: Day, days: number): Day =>
   new Date(startOf(day) + days * DAY_MS).toISOString().slice(0, 10);
 

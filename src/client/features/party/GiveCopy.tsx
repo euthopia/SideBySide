@@ -157,7 +157,7 @@ function Given({ party, copy, onTakenBack }: GivenProps) {
     });
   return (
     <section className={styles.give} aria-labelledby="given">
-      <h2 id="given">{party.organiser} has your strip</h2>
+      <h2 id="given">Your strip is with {party.organiser}</h2>
       <p role="status">
         Save your own too, because it’s only on this page. You can take this one back any time.
       </p>
@@ -174,7 +174,7 @@ function refusalOf(error: unknown, organiser: string): string {
   if (!(error instanceof ApiError)) return failureMessage(error);
   switch (error.status) {
     case 403:
-      return `${organiser} has stopped taking strips. Yours is still here to save.`;
+      return `No more strips for ${organiser}, but yours is still here to save.`;
     case 404:
       return "This party has ended. Your strip is still here to save.";
     case 409:

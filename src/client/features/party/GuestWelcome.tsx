@@ -45,7 +45,8 @@ export function GuestWelcome({ party, onStart, onDares }: GuestWelcomeProps) {
         </>
       ) : (
         <p>
-          {organiser} isn’t taking strips any more. You can still take one and keep it for yourself.
+          It’s too late to give {organiser} a strip. You can still take one and keep it for
+          yourself.
         </p>
       )}
       <p>Not sure how to pose? Draw four dares, and the booth asks for those instead.</p>
