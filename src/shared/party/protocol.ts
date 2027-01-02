@@ -78,7 +78,8 @@ export const doorSchema = v.object({ open: v.boolean() });
 
 /**
  * PUT /api/parties/:partyId/day (Bearer organiserKey) -> 204. The door and the day everything is erased
- * move along with it. A door closed by hand stays closed.
+ * move along with it. A door closed by hand stays closed. 409 when it would keep strips that are already
+ * in for longer than their guests were told.
  */
 export const moveDaySchema = v.object({ details, endsAt });
 

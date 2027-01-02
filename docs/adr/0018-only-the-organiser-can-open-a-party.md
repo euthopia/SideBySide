@@ -23,7 +23,8 @@ organiser can look" a promise by the server instead of a fact.
   a whole wall doesn't fetch every strip as sharp as it was printed. It is sent after the strip and apart
   from it, so it can never be why giving one failed, and it goes whenever its strip does.
 - Strips are kept until thirty days after the party. The organiser can move the day, and then that date
-  moves too, so guests are told the rule and not only the date.
+  moves too. Once a guest has given something it can only come sooner, because they gave it on the promise
+  of when it is deleted.
 - The server counts phones and strips, because that is all it can see.
 
 ## A big screen

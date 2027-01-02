@@ -325,18 +325,25 @@ describe("the door", () => {
 });
 
 describe("changing the day", () => {
-  it("moves the door and the day it is erased, and keeps the strips and the links", async () => {
+  it("moves the door and the day it is erased, and keeps the links", async () => {
     const party = await start();
-    await give(party, idOf(1));
     const endsAt = Date.now() + 400 * 24 * HOUR;
     expect((await move(party, GUEST, endsAt)).status).toBe(403);
     expect((await move(party, ORGANISER, endsAt)).status).toBe(204);
     const dates = { closesAt: endsAt + DOOR_STAYS_OPEN_MS, erasedAt: endsAt + PARTY_KEPT_MS };
     expect(await view(party, GUEST)).toMatchObject({ details: "bmV3", isOpen: true, ...dates });
-    expect(idsIn(await view(party, ORGANISER))).toEqual([idOf(1)]);
     await runInDurableObject(partyObject(party), async (_, { storage }) => {
       expect(await storage.getAlarm()).toBe(dates.erasedAt);
     });
+  });
+
+  it("never keeps a strip longer than its guest was told", async () => {
+    const endsAt = Date.now() + 100 * HOUR;
+    const party = await start({ endsAt });
+    await give(party, idOf(1));
+    expect((await move(party, ORGANISER, endsAt + HOUR)).status).toBe(409);
+    expect((await view(party, GUEST)).erasedAt).toBe(endsAt + PARTY_KEPT_MS);
+    expect((await move(party, ORGANISER, endsAt - HOUR)).status).toBe(204);
   });
 
   it("can bring it forward, or put it off after it was held", async () => {
@@ -367,10 +374,9 @@ describe("changing the day", () => {
 
   it("survives an alarm that was already on its way", async () => {
     const party = await start();
-    await give(party, idOf(1));
     await move(party, ORGANISER, Date.now() + 48 * HOUR);
     await runDurableObjectAlarm(partyObject(party));
-    expect(idsIn(await view(party, ORGANISER))).toEqual([idOf(1)]);
+    expect((await view(party, GUEST)).isOpen).toBe(true);
     await runInDurableObject(partyObject(party), async (_, { storage }) => {
       expect(await storage.getAlarm()).not.toBeNull();
     });

@@ -2,6 +2,27 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.39.0 (2027-01-03)
+
+### Added
+
+- A strip you haven’t saved asks before you start another, and one you have saved lets you leave without a question.
+- Stickers are still there when you go back to the table.
+- The Save button says when it has saved.
+
+### Changed
+
+- Choosing a paper follows your finger, however fast you go through them.
+- Making a GIF no longer freezes the page.
+- The first page shows its photos sooner, and the next page is ready when you press.
+- Back from the frames goes to your photos, as the arrow does.
+- A city you typed in full is on the strip without tapping it.
+
+### Fixed
+
+- On shorter phones, and with the browser’s bars showing, the main button no longer hides below the screen, and nothing covers how much film to use.
+- Large text and phones on their side keep every choice and its name on the finished strip.
+
 ## 0.38.0 (2027-01-03)
 
 ### Added

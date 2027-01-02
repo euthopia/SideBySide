@@ -211,7 +211,10 @@ export class PartyObject extends DurableObject<Env> {
     if (!caller.ok) return caller;
     const { role, record } = caller.value;
     if (role !== "organiser") return refuse("forbidden");
-    await this.#schedule({ ...record, details, ...datesFrom(endsAt) });
+    const dates = datesFrom(endsAt);
+    // Guests gave on the promise of when theirs is deleted.
+    if (dates.erasedAt > record.erasedAt && this.#rows().length > 0) return refuse("busy");
+    await this.#schedule({ ...record, details, ...dates });
     return answer(null);
   }
 
