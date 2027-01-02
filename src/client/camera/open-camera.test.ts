@@ -65,6 +65,14 @@ describe("openCamera", () => {
     });
   });
 
+  it("uses a slow camera as it is, rather than none", async () => {
+    getUserMedia
+      .mockRejectedValueOnce(Object.assign(new Error("slow"), { name: "OverconstrainedError" }))
+      .mockResolvedValueOnce(fakeStream("user"));
+    await expect(openCamera({ facing: "front" })).resolves.toMatchObject({ facing: "front" });
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+  });
+
   it("releases the hardware if the picture cannot start", async () => {
     const stream = fakeStream();
     getUserMedia.mockResolvedValue(stream);

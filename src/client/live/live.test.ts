@@ -236,7 +236,7 @@ describe("the shutter", () => {
     await wait(4799);
     expect(camera.capture).not.toHaveBeenCalled();
     await wait(10);
-    expect(camera.capture).toHaveBeenCalledWith({ aspect: 2 / 3, height: 1080 });
+    expect(camera.capture).toHaveBeenCalledWith({ aspect: 2 / 3, height: 1440 });
     expect(session.get().stills.get("take-1")?.host).toBeDefined();
     expect(commandsOfType("report-capture")).toEqual([
       { type: "report-capture", shotId: "take-1", ok: true },

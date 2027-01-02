@@ -33,7 +33,7 @@ interface SheetProps {
 }
 
 function Sheet({ month, photos, onLeave }: SheetProps) {
-  const [renderer] = useState(createStripRenderer);
+  const [renderer] = useState(() => createStripRenderer());
   const title = `${formatMonth(month)}, together`;
   const draw = useCallback(
     () =>

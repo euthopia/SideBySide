@@ -1,75 +1,92 @@
-import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
 import type { StripContent, StripRenderer } from "../booth/contracts.ts";
-import { toJpeg } from "./canvas.ts";
+import { release, toFinalJpeg } from "./canvas.ts";
 import { layoutOn, squareOn } from "./frames/index.ts";
 import type { PrintLayout } from "./geometry.ts";
 import { loadLettering } from "./lettering.ts";
 import { printMonth } from "./month.ts";
 import { developRow } from "./photos.ts";
 import { composePrint } from "./print.ts";
+import { DRAFT_SCALE, sharpestScale } from "./scale.ts";
 import { composeSheet } from "./sheet.ts";
 
-const GIF_WIDTH = 480;
-/** Photos in pairs are half as wide on the page, so those prints are larger to keep them sharp. */
-const PAIRS_SCALE = 1.5;
+/** Full HD across, which is what a phone shows when somebody opens it. */
+const GIF_WIDTH = 1080;
 
-export function createStripRenderer(): StripRenderer {
+interface RendererOptions {
+  /** A strip, card or square to choose by and not to keep. It has far fewer dots, and is there sooner. */
+  readonly isDraft?: boolean;
+}
+
+export function createStripRenderer({ isDraft = false }: RendererOptions = {}): StripRenderer {
+  const scaleOf = (layout: PrintLayout): number => (isDraft ? DRAFT_SCALE : sharpestScale(layout));
+  const print = (content: StripContent, layout = layoutOn(content.frame, content.rows.length)) =>
+    printRows(content, layout, scaleOf(layout));
+
   return {
     async strip(content) {
-      return toJpeg(await printRows(content));
+      return toFinalJpeg(await print(content));
     },
     async card(content) {
-      return toJpeg(await printRows({ ...content, rows: content.rows.slice(0, 1) }));
+      return toFinalJpeg(await print({ ...content, rows: content.rows.slice(0, 1) }));
     },
     async sheet(content) {
-      return toJpeg(composeSheet(await printRows(content), content.frame));
+      const layout = layoutOn(content.frame, content.rows.length);
+      const scale = sharpestScale(layout, 2);
+      const strip = await printRows(content, layout, scale);
+      const sheet = composeSheet(strip, content.frame, scale);
+      release(strip);
+      return toFinalJpeg(sheet);
     },
     async square(content) {
-      return toJpeg(await printRows(content, squareOn(content.frame), PAIRS_SCALE));
+      return toFinalJpeg(await print(content, squareOn(content.frame)));
     },
     async cover(content) {
       const { printCover } = await import("./cover.ts");
-      return toJpeg(await printCover(content));
+      return toFinalJpeg(await printCover(content));
     },
     async postcard(content) {
       const { printPostcard } = await import("./postcard.ts");
-      return toJpeg(await printPostcard(content));
+      return toFinalJpeg(await printPostcard(content));
     },
     async month(content) {
-      return toJpeg(await printMonth(content));
+      return toFinalJpeg(await printMonth(content));
     },
     async gif(content) {
       const [{ encodeGif }, stills] = await Promise.all([import("./gif.ts"), gifStills(content)]);
       return encodeGif(stills);
     },
     async reveal(content) {
-      const [{ filmReveal }, { PHOTO }, strip] = await Promise.all([
+      const [{ filmReveal }, { PHOTO }] = await Promise.all([
         import("./reveal/film-reveal.ts"),
         import("./reveal/paint.ts"),
-        printRows(content),
       ]);
-      const photos = await Promise.all(
-        content.rows.map((row, index) => developRow(row, PHOTO, index, content)),
-      );
-      return filmReveal({ photos, strip, content });
+      const layout = layoutOn(content.frame, content.rows.length);
+      const strip = await printRows(content, layout, 1);
+      const photos = await developAll(content, PHOTO);
+      const film = await filmReveal({ photos, strip, content });
+      release(strip, ...photos);
+      return film;
     },
   };
 }
 
 async function printRows(
   content: StripContent,
-  layout = layoutOn(content.frame, content.rows.length),
-  scale = content.rows.length > SHOTS_PER_STRIP ? PAIRS_SCALE : 1,
+  layout: PrintLayout,
+  scale: number,
 ): Promise<HTMLCanvasElement> {
-  return composePrint(content, layout, await prepare(content, layout, scale), scale);
+  const photos = await prepare(content, layout, scale);
+  const print = composePrint(content, layout, photos, scale);
+  release(...photos);
+  return print;
 }
 
-/** Each still is the same small card holding one photo. */
+/** Each still is the same card holding one photo. */
 async function gifStills(content: StripContent): Promise<ImageData[]> {
   const card = layoutOn(content.frame, 1);
   const scale = GIF_WIDTH / card.width;
   const photos = await prepare(content, card, scale);
-  return content.rows.map((row, index) => {
+  const stills = content.rows.map((row, index) => {
     const canvas = composePrint(
       { ...content, rows: [row] },
       card,
@@ -78,8 +95,12 @@ async function gifStills(content: StripContent): Promise<ImageData[]> {
     );
     const pen = canvas.getContext("2d");
     if (!pen) throw new Error("This browser cannot read a 2D canvas");
-    return pen.getImageData(0, 0, canvas.width, canvas.height);
+    const still = pen.getImageData(0, 0, canvas.width, canvas.height);
+    release(canvas);
+    return still;
   });
+  release(...photos);
+  return stills;
 }
 
 async function prepare(
@@ -88,10 +109,18 @@ async function prepare(
   scale: number,
 ): Promise<HTMLCanvasElement[]> {
   if (!place) return [];
-  const size = { width: place.width * scale, height: place.height * scale };
-  const [photos] = await Promise.all([
-    Promise.all(content.rows.map((row, index) => developRow(row, size, index, content))),
-    loadLettering(),
-  ]);
+  await loadLettering();
+  return developAll(content, { width: place.width * scale, height: place.height * scale });
+}
+
+/** One after another, because each needs several times its own size in memory while it develops. */
+async function developAll(
+  content: StripContent,
+  size: { readonly width: number; readonly height: number },
+): Promise<HTMLCanvasElement[]> {
+  const photos: HTMLCanvasElement[] = [];
+  for (const [index, row] of content.rows.entries()) {
+    photos.push(await developRow(row, size, index, content));
+  }
   return photos;
 }

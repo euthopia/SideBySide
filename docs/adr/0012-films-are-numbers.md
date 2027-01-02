@@ -12,7 +12,8 @@ darkened or put out of order. Films may colour a picture. They may not change wh
 
 **Light.** Before any film but Original, each room's average light moves half way towards the other's, and
 never by more than 1.3 times. Going all the way would make a sunny room and a dark one both grey. Original
-leaves the rooms alone, so strips made before films look as they always did.
+leaves the rooms alone, so strips made before films look as they always did. (Its grain has been finer since prints became
+sharper, see ADR 19.)
 
 **Sharing a style.** The link is `/style/<film>/<frame>` and holds nothing else. It cannot identify a booth, a
 photo or a person, so it needs nobody's agreement, unlike sharing the strip itself.

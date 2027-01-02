@@ -1,6 +1,12 @@
 import { centreCrop } from "./crop.ts";
 
-const JPEG_QUALITY = 0.92;
+/** It is developed and saved once more later, so nothing may be lost here that anyone could see. */
+const JPEG_QUALITY = 0.95;
+
+/** As tall as any strip prints a photo. A smaller camera gives what it has. */
+export const SHARP_HEIGHT = 1440;
+/** For a photo that never has to be sent, and may fill the front of a magazine. */
+export const LARGEST_HEIGHT = 1920;
 
 export interface StillSource {
   readonly image: CanvasImageSource;
@@ -37,7 +43,11 @@ export function takeStill(
     output.width,
     output.height,
   );
-  return encodeJpeg(canvas);
+  return encodeJpeg(canvas).finally(() => {
+    // Safari keeps a canvas in memory until it gets round to collecting it, and one is made for every photo.
+    canvas.width = 0;
+    canvas.height = 0;
+  });
 }
 
 function encodeJpeg(canvas: HTMLCanvasElement): Promise<Blob> {

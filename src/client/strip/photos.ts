@@ -5,7 +5,7 @@ import {
   HALF_ASPECT,
 } from "@shared/booth/vocabulary.ts";
 import type { StripRow } from "../booth/contracts.ts";
-import { type Canvas, createCanvas, isolated, type Pen } from "./canvas.ts";
+import { type Canvas, createCanvas, isolated, type Pen, release } from "./canvas.ts";
 import { developFilm, matchLight } from "./film.ts";
 import { FILMS, type Film } from "./films.ts";
 import { centreCrop, type Rect, splitAtSeam } from "./geometry.ts";
@@ -56,6 +56,7 @@ export async function developRow(
       pen.globalAlpha = 1 - AMOUNT[strength];
       pen.drawImage(before, 0, 0);
     });
+    release(before);
   }
   return canvas;
 }

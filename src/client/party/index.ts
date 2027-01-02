@@ -2,13 +2,14 @@ import {
   CONTRIBUTOR_HEADER,
   type ContributionEntry,
   type CreatePartyResponse,
+  DOOR_STAYS_OPEN_MS,
   MAX_SEALED_CONTRIBUTION_BYTES,
   PARTY_KEPT_MS,
   type PartyTimes,
   type PartyView,
 } from "@shared/party/protocol.ts";
 import * as v from "valibot";
-import { ApiError, postJson, readJson, request } from "../api/http.ts";
+import { PHOTO_TIMEOUT_MS, postJson, readJson, request } from "../api/http.ts";
 import {
   type Access,
   accessFromLink,
@@ -27,6 +28,7 @@ import {
   unpack,
 } from "../sealed/index.ts";
 import { jpegWithin } from "../strip/index.ts";
+import { isGone } from "./gone.ts";
 import {
   forgetContribution,
   organisedParties,
@@ -34,7 +36,7 @@ import {
   visitedParties,
 } from "./saved-parties.ts";
 
-export { type Album, createAlbum } from "./album.ts";
+export { type Album, createAlbum, type Glimpse } from "./album.ts";
 export { type OrganisedParty, organisedParties } from "./saved-parties.ts";
 
 /** Parties, for the screens. Everything is locked on the way out and opened on the way in. */
@@ -54,6 +56,8 @@ export interface GuestParty extends PartyFacts {
 
 export interface OrganisersParty extends PartyFacts {
   readonly role: "organiser";
+  /** Some time on the day of the party. */
+  readonly heldOn: number;
   readonly contributions: readonly ContributionEntry[];
   readonly contributors: number;
   readonly keyring: Keyring;
@@ -84,8 +88,6 @@ const keyringSchema = v.object({
 type Keyring = v.InferOutput<typeof keyringSchema>;
 const wordsSchema = v.object({ from: v.string(), wish: v.string() });
 
-/** A strip is heavy, and a room full of phones shares one connection. */
-const STRIP_TIMEOUT_MS = 60_000;
 /** What is left for the strip itself once there are words and a seal around it. */
 const MAX_STRIP_BYTES = MAX_SEALED_CONTRIBUTION_BYTES - 4_000;
 
@@ -149,6 +151,7 @@ export async function findParty(
     title,
     organiser,
     ...times,
+    heldOn: closesAt - DOOR_STAYS_OPEN_MS - 1,
     keyring,
     contributions,
     contributors,
@@ -182,7 +185,7 @@ export async function give(
           address,
         ),
       },
-      STRIP_TIMEOUT_MS,
+      PHOTO_TIMEOUT_MS,
     );
   } catch (error) {
     if (isTurnedAway(error)) forgetContribution(access.id, id);
@@ -215,7 +218,7 @@ export async function openContribution(
   const response = await request(
     path(access, `/contributions/${id}`),
     { headers: asHolder(access) },
-    STRIP_TIMEOUT_MS,
+    PHOTO_TIMEOUT_MS,
   );
   const letter = await openLetter(await response.arrayBuffer(), keyring.letterboxKey);
   const { facts, photos } = unpack(letter, wordsSchema);
@@ -243,10 +246,6 @@ export async function endParty({ access }: OrganisersParty): Promise<void> {
   await request(path(access), { method: "DELETE", headers: asHolder(access) });
   organisedParties.forget(access.id);
 }
-
-/** The party has ended, or what was asked for was taken back. */
-export const isGone = (error: unknown): boolean =>
-  error instanceof ApiError && error.status === 404;
 
 const openJson = async <T>(
   sealed: string,

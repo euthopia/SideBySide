@@ -1,30 +1,37 @@
 import { downloadZip } from "client-zip";
+import { fileSafe } from "../api/file-name.ts";
 import type { Contribution } from "./index.ts";
 
-/** Everything guests gave, as one file: the strips in order, and a page with what they wrote. */
+/**
+ * Everything guests gave, as one file: the strips in order, and a page with what they wrote. Each strip
+ * goes straight in and is let go of.
+ */
 export async function zipParty(
   title: string,
-  contributions: readonly Contribution[],
+  contributions: AsyncIterable<Contribution> | Iterable<Contribution>,
 ): Promise<File> {
-  const strips = contributions.map(({ strip, from }, index) => ({
-    name: `${numbered(index)}${from && ` ${fileSafe(from)}`}.jpg`,
-    input: strip,
-  }));
-  const wishes = { name: "wishes.txt", input: wishesIn(title, contributions) };
-  const zip = await downloadZip([...strips, wishes]).blob();
+  const zip = await downloadZip(filesIn(title, contributions)).blob();
   return new File([zip], `${fileSafe(title) || "party"}.zip`, { type: "application/zip" });
 }
 
+async function* filesIn(
+  title: string,
+  contributions: AsyncIterable<Contribution> | Iterable<Contribution>,
+) {
+  const words: Words[] = [];
+  for await (const { strip, from, wish } of contributions) {
+    words.push({ from, wish });
+    const name = `${numbered(words.length - 1)}${from && ` ${fileSafe(from)}`}.jpg`;
+    yield { name, input: strip };
+  }
+  yield { name: "wishes.txt", input: wishesIn(title, words) };
+}
+
+type Words = Pick<Contribution, "from" | "wish">;
+
 const numbered = (index: number): string => String(index + 1).padStart(3, "0");
 
-/** Letters, numbers and spaces of any language, which every computer can keep a file under. */
-const fileSafe = (name: string): string =>
-  name
-    .replace(/[^\p{L}\p{M}\p{N} ]/gu, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-function wishesIn(title: string, contributions: readonly Contribution[]): string {
+function wishesIn(title: string, contributions: readonly Words[]): string {
   const entries = contributions.flatMap(({ from, wish }, index) =>
     from || wish ? [`${numbered(index)}  ${from || "No name"}\n${wish}`.trim()] : [],
   );

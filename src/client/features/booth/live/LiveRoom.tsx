@@ -37,7 +37,9 @@ export function LiveRoom({ session, credentials, invite, hostName, onReopen }: L
   // The camera light goes off as soon as the photos are chosen.
   const booth = useBoothEquipment({ cameraWanted: !isOver && !stripIsShown });
   useSessionCamera(session, booth.camera.state);
-  const prints = useStripPrints(seated && stripIsShown ? liveStripContent(seated) : null);
+  const prints = useStripPrints(seated && stripIsShown ? liveStripContent(seated) : null, {
+    isDraft: seated?.room.phase === "decorating",
+  });
   const invitation = useInvitation(credentials, invite);
   const countStep = (step: RoomStep) => trackRoom(credentials, step);
   useLiveMilestones(snapshot, booth.camera.state, countStep);

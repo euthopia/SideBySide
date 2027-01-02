@@ -1,6 +1,8 @@
 import type { RoomCredentials } from "@shared/room/protocol.ts";
 
 const TIMEOUT_MS = 15_000;
+/** For photos. They are large, and a phone at a party or on a train is slow. */
+export const PHOTO_TIMEOUT_MS = 180_000;
 
 /** A request that did not succeed. `status` is 0 and `code` "network" when no answer came back. */
 export class ApiError extends Error {

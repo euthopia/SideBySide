@@ -11,7 +11,7 @@ import type { Day } from "./calendar.ts";
 export const HALF_LIFETIME_DAYS = 40;
 /** A pair nobody has touched for this long is erased. */
 export const IDLE_LIFETIME_DAYS = 90;
-export const MAX_SEALED_HALF_BYTES = 400_000;
+export const MAX_SEALED_HALF_BYTES = 900_000;
 export const MAX_SEALED_TEXT_LENGTH = 400;
 
 /** The person who started it is always on the left. */

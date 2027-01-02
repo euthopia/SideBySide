@@ -1,4 +1,4 @@
-import { runDurableObjectAlarm } from "cloudflare:test";
+import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import {
   CONTRIBUTOR_HEADER,
   type CreatePartyResponse,
@@ -144,6 +144,34 @@ describe("giving", () => {
     const tooLarge = new Uint8Array(MAX_SEALED_CONTRIBUTION_BYTES + 1);
     expect(await give(party, idOf(1), 1, tooLarge)).toBe(413);
     expect(await give(party, idOf(1), 1, tooLarge.slice(1))).toBe(204);
+  });
+});
+
+describe("a strip as sharp as it was printed", () => {
+  const large = Uint8Array.from({ length: 5_000_000 }, (_, at) => (at * 31 + (at >> 12)) % 251);
+
+  it("comes back exactly as it was given, and leaves nothing behind when it goes", async () => {
+    const party = await start();
+    expect(await give(party, idOf(1), 1, large)).toBe(204);
+    const path = `${party}/contributions/${idOf(1)}`;
+    const back = new Uint8Array(await (await ask("GET", path, ORGANISER)).arrayBuffer());
+    expect(back.length).toBe(large.length);
+    expect(back.every((value, at) => value === large[at])).toBe(true);
+
+    expect(await takeBack(party, idOf(1), 1)).toBe(204);
+    await runInDurableObject(partyObject(party), (_, { storage }) => {
+      const left = storage.sql.exec("SELECT COUNT(*) AS count FROM pieces").one().count;
+      expect(left).toBe(0);
+    });
+  });
+
+  it("fits in a party that began before strips were this sharp", async () => {
+    const party = await start();
+    await runInDurableObject(partyObject(party), (_, { storage }) => {
+      storage.sql.exec("DROP TABLE pieces");
+    });
+    await evictDurableObject(partyObject(party));
+    expect(await give(party, idOf(1), 1, large)).toBe(204);
   });
 });
 

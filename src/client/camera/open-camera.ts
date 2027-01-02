@@ -24,15 +24,24 @@ export async function openCamera({ facing }: { facing: Facing }): Promise<Camera
 }
 
 async function requestStream(facing: Facing): Promise<MediaStream> {
-  try {
-    return await navigator.mediaDevices.getUserMedia({
+  const ask = (frameRate: ConstrainULong) =>
+    navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
         facingMode: { ideal: facing === "front" ? "user" : "environment" },
-        width: { ideal: 1920 },
-        height: { ideal: 1440 },
-        frameRate: { ideal: 30 },
+        // More than most front cameras have, so each gives the best it can.
+        width: { ideal: 2560 },
+        height: { ideal: 1920 },
+        frameRate,
       },
+    });
+  try {
+    // Some cameras offer their largest picture only a few times a second, and a preview that stutters
+    // is worse than a slightly smaller photo. One that is never this quick is used as it is.
+    return await ask({ ideal: 30, min: 24 }).catch((error: unknown) => {
+      if (error instanceof Error && error.name === "OverconstrainedError")
+        return ask({ ideal: 30 });
+      throw error;
     });
   } catch (error) {
     throw toCameraError(error);

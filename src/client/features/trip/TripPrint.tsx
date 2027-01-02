@@ -54,7 +54,7 @@ export function TripPrint({ stops, onLeave, onStartAnother }: TripPrintProps) {
     [style, stops],
   );
   const names = useMemo(() => stops.map(({ place }) => place), [stops]);
-  const prints = useStripPrints(content, { names });
+  const prints = useStripPrints(content, { names, isDraft: !isPrinted });
   const ratio = printRatio(style.frame, stops.length);
 
   if (isPrinted) {

@@ -1,4 +1,4 @@
-import { createCanvas, isolated, toJpeg } from "../strip/index.ts";
+import { createCanvas, isolated, toFinalJpeg } from "../strip/index.ts";
 import { artPicture } from "./art.ts";
 import type { Sticker } from "./table.ts";
 
@@ -23,5 +23,6 @@ export async function pasteStickers(picture: Blob, stickers: readonly Sticker[])
       pen.drawImage(image, -width / 2, -height / 2, width, height);
     });
   }
-  return toJpeg(canvas);
+  for (const bitmap of [ground, ...art]) bitmap.close();
+  return toFinalJpeg(canvas);
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { createAlbum } from "./album.ts";
+import { ApiError } from "../api/index.ts";
+import { type Album, createAlbum } from "./album.ts";
 
 const contribution = (from: string) => ({ strip: new Blob([from]), from, wish: "" });
 
@@ -34,4 +35,38 @@ describe("an album", () => {
     await expect(album.open("a")).rejects.toThrow();
     await expect(album.open("a")).resolves.toMatchObject({ from: "a" });
   });
+
+  it("gives them in order, without one that its guest took back meanwhile", async () => {
+    const album = createAlbum(async (id) => {
+      if (id === "b") throw new ApiError(404, "unavailable");
+      return contribution(id);
+    });
+    expect(await namesIn(album, ["a", "b", "c"])).toEqual(["a", "c"]);
+  });
+
+  it("doesn’t pass off a party with a strip missing as the whole of it", async () => {
+    const album = createAlbum(async () => {
+      throw new ApiError(0, "network");
+    });
+    await expect(namesIn(album, ["a"])).rejects.toThrow();
+  });
+
+  it("puts strips away again, and keeps only what hangs on the wall", async () => {
+    const fetchOne = vi.fn(async (id: string) => contribution(id));
+    const shrink = vi.fn(async () => new Blob(["small"]));
+    const album = createAlbum(fetchOne, shrink);
+    const ids = Array.from({ length: 20 }, (_, index) => `${index}`);
+    for (const id of ids) await album.glance(id);
+    await album.glance("0");
+    expect(fetchOne).toHaveBeenCalledTimes(20);
+    expect(shrink).toHaveBeenCalledTimes(20);
+    await album.open("0");
+    expect(fetchOne).toHaveBeenCalledTimes(21);
+  });
 });
+
+async function namesIn(album: Album, ids: readonly string[]): Promise<string[]> {
+  const names: string[] = [];
+  for await (const { from } of album.inOrder(ids)) names.push(from);
+  return names;
+}

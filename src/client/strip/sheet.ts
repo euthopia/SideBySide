@@ -14,12 +14,17 @@ const HEART_BELOW_PHOTOS = 144;
  * Two copies of a strip. One heart sits across the cut, so each person's strip keeps half of it on
  * its edge. Everything added here stays in the margins beside the cut.
  */
-export function composeSheet(strip: HTMLCanvasElement, frame: FrameId): HTMLCanvasElement {
+export function composeSheet(
+  strip: HTMLCanvasElement,
+  frame: FrameId,
+  scale = 1,
+): HTMLCanvasElement {
   const { width, height, footer } = layoutOn(frame, SHOTS_PER_STRIP);
   const { paper, accent } = FRAME_PAINTERS[frame];
-  const { canvas, pen } = createCanvas(width * 2, height);
-  pen.drawImage(strip, 0, 0);
-  pen.drawImage(strip, width, 0);
+  const { canvas, pen } = createCanvas(width * 2 * scale, height * scale);
+  pen.scale(scale, scale);
+  pen.drawImage(strip, 0, 0, width, height);
+  pen.drawImage(strip, width, 0, width, height);
 
   const heart = { x: width, y: footer.y + HEART_BELOW_PHOTOS };
   paintCutGuide(pen, heart, height, accent);

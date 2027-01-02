@@ -43,14 +43,19 @@ export function studioPaper(design: StudioPaper): FramePainter {
       paintShapes(pen, design.motif);
     });
 
-  /** The tile is drawn once at print size and repeated, so no join can show. */
+  /**
+   * The tile is drawn once at the size it will have in dots, and repeated. So no join can show, and it is
+   * as sharp as everything else however large the print is.
+   */
   const paintPattern = (pen: Pen, { width, height }: PrintLayout) => {
-    const size = Math.round(TILE * UNIT);
+    const sharpness = pen.getTransform().a;
+    const size = Math.round(TILE * UNIT * sharpness);
     const tile = createCanvas(size, size);
     tile.pen.scale(size / TILE, size / TILE);
     paintShapes(tile.pen, design.tile);
     const pattern = pen.createPattern(tile.canvas, "repeat");
     if (!pattern) return;
+    pattern.setTransform(new DOMMatrix().scale((TILE * UNIT) / size));
     isolated(pen, () => {
       pen.globalAlpha = design.tileOpacity;
       pen.fillStyle = pattern;

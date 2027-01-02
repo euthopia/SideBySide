@@ -1,8 +1,8 @@
 import { SCREEN } from "./screen.ts";
 import { FRAMES_PER_SECOND } from "./timeline.ts";
 
-/** Around 8 MB for the whole film, which every messaging app accepts. */
-export const VIDEO_BITRATE = 8_000_000;
+/** Around 12 MB for the whole film, which every messaging app accepts. */
+export const VIDEO_BITRATE = 12_000_000;
 
 /** H.264, because Instagram and TikTok take nothing else from every phone. */
 const CODEC = "avc1.640028";

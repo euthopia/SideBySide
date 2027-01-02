@@ -11,7 +11,7 @@ interface PictureKeepsakeProps extends CardKeepsakeProps {
 
 /** Two halves taken at different times, joined on one card on this phone. */
 export function PictureKeepsake({ left, right, date, ...keepsake }: PictureKeepsakeProps) {
-  const [renderer] = useState(createStripRenderer);
+  const [renderer] = useState(() => createStripRenderer());
   const draw = useCallback(
     () =>
       renderer.card({

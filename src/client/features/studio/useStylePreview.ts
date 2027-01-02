@@ -18,7 +18,7 @@ export function useStylePreview(
   { film, frame }: Style,
   shape: PreviewShape,
 ): StylePreview {
-  const [renderer] = useState(createStripRenderer);
+  const [renderer] = useState(() => createStripRenderer({ isDraft: true }));
   const draw = useMemo(
     () => rows && (() => renderer[shape]({ ...CAPTION, rows, film, frame })),
     [renderer, rows, film, frame, shape],

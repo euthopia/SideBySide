@@ -17,5 +17,5 @@ organiser can look" a promise by the server instead of a fact.
   could take every place. The organiser sees which strips came from one phone, and removing them
   frees its place.
 - Strips live in the party's own storage and not in object storage, which ADR 1 expected for events.
-  A full party holds about 230 MB and is erased in one step, so there is nothing to keep in agreement.
+  A full party holds a few hundred megabytes, and never more than about 1 GB, and is erased in one step, so there is nothing to keep in agreement.
 - The server counts phones and strips, because that is all it can see.

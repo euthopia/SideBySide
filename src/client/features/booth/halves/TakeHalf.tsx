@@ -1,5 +1,6 @@
 import type { CountdownSeconds, Seat } from "@shared/booth/vocabulary.ts";
 import { type ReactNode, useState } from "react";
+import { SHARP_HEIGHT } from "../../../camera/index.ts";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import { usePoseCoach } from "../hooks/usePoseCoach.ts";
@@ -15,13 +16,9 @@ import { CoachTool, Timer, TouchUpTool } from "../stages/PoseHelp.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { now, useTimedShot } from "./useTimedShot.ts";
 
-/** Enough for a print that fills a page. */
-const FULL_HEIGHT = 1080;
-
 interface TakeHalfProps {
   readonly seat: Seat;
   readonly promptId: string;
-  readonly height?: number;
   readonly booth: BoothEquipment;
   /** What fills the other person's side: their half, or an empty place for it. */
   readonly other: ReactNode;
@@ -34,21 +31,11 @@ interface TakeHalfProps {
 
 /** One half of a picture, lined up and taken on a timer. */
 export function TakeHalf(props: TakeHalfProps) {
-  const {
-    seat,
-    promptId,
-    height = FULL_HEIGHT,
-    booth,
-    other,
-    continueAt,
-    note,
-    onTaken,
-    onLeave,
-  } = props;
+  const { seat, promptId, booth, other, continueAt, note, onTaken, onLeave } = props;
   const { camera, preferences } = booth;
   const [countdown, setCountdown] = useState<CountdownSeconds>(3);
   const opened = camera.state.status === "ready" ? camera.state.camera : null;
-  const shot = useTimedShot({ camera: opened, countdown, height, onTaken });
+  const shot = useTimedShot({ camera: opened, countdown, height: SHARP_HEIGHT, onTaken });
   const shotCount = useShotCount(shot.shotAt, countdown, now);
   const count = shot.shotAt === null ? null : shotCount;
   const isTaken = count?.kind === "taken";

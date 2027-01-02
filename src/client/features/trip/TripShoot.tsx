@@ -1,5 +1,6 @@
 import { type CountdownSeconds, FRAME_ASPECT } from "@shared/booth/vocabulary.ts";
 import { useState } from "react";
+import { LARGEST_HEIGHT } from "../../camera/index.ts";
 import type { Stop } from "../../trip/index.ts";
 import { STOPS_PER_TRIP } from "../../trip/index.ts";
 import { Button, ScreenTitle } from "../../ui/index.ts";
@@ -19,8 +20,6 @@ import type { SlotPhoto } from "../booth/stages/ShotRow.tsx";
 import { CameraFeed, HalfMessage, ShutterFlash, WholeView } from "../booth/stages/Viewfinder.tsx";
 import styles from "./trip.module.css";
 
-const PHOTO_HEIGHT = 1080;
-
 interface TripShootProps {
   readonly stops: readonly Stop[];
   readonly onKeep: (photo: Blob) => void;
@@ -37,7 +36,7 @@ export function TripShoot({ stops, onKeep, onLeave }: TripShootProps) {
   const shot = useTimedShot({
     camera: opened,
     countdown,
-    height: PHOTO_HEIGHT,
+    height: LARGEST_HEIGHT,
     aspect: FRAME_ASPECT,
     onTaken: (photo) => {
       shot.cancel();

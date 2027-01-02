@@ -32,6 +32,7 @@ src/client
   coach/        Reading a pose and giving one piece of advice, all on the phone
   live/         Socket, clock, WebRTC, delivering photos
   solo/         The one-phone session
+  book/         A whole party as one PDF
   trip/         One pose in several places, kept in the browser
   sealed/       Locking photos and words with keys the server never has
   heart/, days/, party/   Photos sent sealed, for the screens

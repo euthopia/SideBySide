@@ -1,13 +1,9 @@
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import type { Album, OrganisersParty } from "../../party/index.ts";
-import { thumbnail } from "../../strip/index.ts";
-import { useRendered } from "../booth/hooks/useRendered.ts";
+import { useObjectUrl } from "../booth/hooks/useObjectUrl.ts";
 import { OpenedStrip } from "./OpenedStrip.tsx";
 import styles from "./StripWall.module.css";
-import { useStrip } from "./useStrip.ts";
-
-/** Sharp on a phone, where the pictures on the wall are about a third of this. */
-const THUMBNAIL_WIDTH = 320;
+import { useFromAlbum } from "./useFromAlbum.ts";
 
 interface StripWallProps {
   readonly party: OrganisersParty;
@@ -61,12 +57,9 @@ interface PinnedStripProps {
 function PinnedStrip({ album, id, number, onOpen }: PinnedStripProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const isSeen = useIsSeen(ref);
-  const { contribution, failed, retry } = useStrip(album, id, isSeen);
-  const strip = contribution?.strip;
-  const { url } = useRendered(
-    useMemo(() => (strip ? () => thumbnail(strip, THUMBNAIL_WIDTH) : null), [strip]),
-  );
-  const from = contribution?.from;
+  const { found, failed, retry } = useFromAlbum(album.glance, id, isSeen);
+  const url = useObjectUrl(found?.picture ?? null);
+  const from = found?.from;
   const name = `Strip ${number}${from ? `, from ${from}` : ""}`;
   return (
     <button

@@ -1,6 +1,12 @@
 import type { Day } from "@shared/days/calendar.ts";
-import type { CreateDuoResponse, DayEntry, DuoSeat, DuoView } from "@shared/days/protocol.ts";
-import { readJson, request } from "../api/http.ts";
+import {
+  type CreateDuoResponse,
+  type DayEntry,
+  type DuoSeat,
+  type DuoView,
+  MAX_SEALED_HALF_BYTES,
+} from "@shared/days/protocol.ts";
+import { PHOTO_TIMEOUT_MS, readJson, request } from "../api/http.ts";
 import {
   type Access,
   accessFromLink,
@@ -13,6 +19,7 @@ import {
   sealPacket,
   sealText,
 } from "../sealed/index.ts";
+import { jpegWithin } from "../strip/index.ts";
 import { rememberDuo, type SavedDuo, savedDuos } from "./saved-duos.ts";
 import { openVisit, sealVisit, type Visit } from "./visit.ts";
 
@@ -102,11 +109,18 @@ export async function addHalf(
   photo: Blob,
   mayShare: boolean,
 ): Promise<void> {
-  await request(path(access, `/days/${day}`), {
-    method: "PUT",
-    headers: asHolder(access),
-    body: await sealPacket({ photos: [photo], mayShare }, access.secret),
-  });
+  await request(
+    path(access, `/days/${day}`),
+    {
+      method: "PUT",
+      headers: asHolder(access),
+      body: await sealPacket(
+        { photos: [await jpegWithin(photo, MAX_SEALED_HALF_BYTES - 2_000)], mayShare },
+        access.secret,
+      ),
+    },
+    PHOTO_TIMEOUT_MS,
+  );
   rememberDuo(access.id, { mayShare });
 }
 
@@ -120,9 +134,13 @@ export async function planVisit(access: Access, visit: Visit | null): Promise<vo
 }
 
 export async function readHalf(access: Access, day: Day, seat: DuoSeat) {
-  const response = await request(path(access, `/days/${day}/${seat}`), {
-    headers: asHolder(access),
-  });
+  const response = await request(
+    path(access, `/days/${day}/${seat}`),
+    {
+      headers: asHolder(access),
+    },
+    PHOTO_TIMEOUT_MS,
+  );
   const { photos, mayShare } = await openPacket(await response.arrayBuffer(), access.secret);
   const [photo] = photos;
   if (!photo) throw new Error("The half holds no photo");

@@ -2,6 +2,19 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.31.0 (2027-01-02)
+
+### Added
+
+- A party book. Every strip and every wish in one PDF, with a cover you choose, ready for a printer or a copy shop. It is made on your own device.
+
+### Changed
+
+- Everything you save is far sharper. A strip is now 2160 by 6480 pixels instead of 1080 by 3240, a GIF is 1080 wide instead of 480, and every other print grew by as much.
+- The camera is asked for more detail, and photos are no longer made smaller on their way to a print.
+- The original film has finer grain, so skin and small details stay clear.
+- Strips given at a party, hearts and Day by Day keep this sharpness too.
+
 ## 0.30.0 (2027-01-02)
 
 ### Fixed

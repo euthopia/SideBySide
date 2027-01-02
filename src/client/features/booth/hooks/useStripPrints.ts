@@ -8,6 +8,8 @@ type Extra = "sheet" | "square" | "cover" | "postcard" | "gif" | "reveal";
 /** What some prints need besides the strip. Keep each the same object until it changes. */
 interface PrintChoices {
   readonly cover?: CoverChoice;
+  /** While somebody is still choosing. What they keep is drawn again, as sharp as it can be. */
+  readonly isDraft?: boolean;
   /** Of the places on a postcard. */
   readonly names?: readonly string[];
 }
@@ -30,9 +32,9 @@ export interface StripPrints {
 /** Draws the strip, and the other ways to keep it, for the content on screen. Null draws nothing. */
 export function useStripPrints(
   latest: StripContent | null,
-  { cover, names }: PrintChoices = {},
+  { cover, names, isDraft = false }: PrintChoices = {},
 ): StripPrints {
-  const [renderer] = useState<StripRenderer>(createStripRenderer);
+  const renderer = useMemo<StripRenderer>(() => createStripRenderer({ isDraft }), [isDraft]);
   const [requested, setRequested] = useState<Readonly<Record<Extra, boolean>>>({
     sheet: false,
     square: false,
@@ -42,48 +44,50 @@ export function useStripPrints(
     reveal: false,
   });
   const content = useUnchanged(latest);
+  // Nobody looks at the others while choosing a paper, and each is as much work as the strip.
+  const extras = isDraft ? null : content;
 
   const strip = useRendered(
     useMemo(() => content && (() => renderer.strip(content)), [renderer, content]),
   );
   const sheet = useRendered(
     useMemo(
-      () => (content && requested.sheet ? () => renderer.sheet(content) : null),
-      [renderer, content, requested.sheet],
+      () => (extras && requested.sheet ? () => renderer.sheet(extras) : null),
+      [renderer, extras, requested.sheet],
     ),
   );
   const square = useRendered(
     useMemo(
-      () => (content && requested.square ? () => renderer.square(content) : null),
-      [renderer, content, requested.square],
+      () => (extras && requested.square ? () => renderer.square(extras) : null),
+      [renderer, extras, requested.square],
     ),
   );
   const front = useRendered(
     useMemo(
       () =>
-        content && cover && requested.cover ? () => renderer.cover({ ...content, ...cover }) : null,
-      [renderer, content, cover, requested.cover],
+        extras && cover && requested.cover ? () => renderer.cover({ ...extras, ...cover }) : null,
+      [renderer, extras, cover, requested.cover],
     ),
   );
   const postcard = useRendered(
     useMemo(
       () =>
-        content && names && requested.postcard
-          ? () => renderer.postcard({ ...content, names })
+        extras && names && requested.postcard
+          ? () => renderer.postcard({ ...extras, names })
           : null,
-      [renderer, content, names, requested.postcard],
+      [renderer, extras, names, requested.postcard],
     ),
   );
   const gif = useRendered(
     useMemo(
-      () => (content && requested.gif ? () => renderer.gif(content) : null),
-      [renderer, content, requested.gif],
+      () => (extras && requested.gif ? () => renderer.gif(extras) : null),
+      [renderer, extras, requested.gif],
     ),
   );
   const reveal = useRendered(
     useMemo(
-      () => (content && requested.reveal ? () => renderer.reveal(content) : null),
-      [renderer, content, requested.reveal],
+      () => (extras && requested.reveal ? () => renderer.reveal(extras) : null),
+      [renderer, extras, requested.reveal],
     ),
   );
   const request = useCallback(

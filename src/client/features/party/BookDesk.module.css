@@ -1,0 +1,55 @@
+.leaves {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+/* As large as the stage lets it be, in either direction. */
+.page {
+  display: grid;
+  width: min(15rem, 62cqi);
+  place-items: center;
+  background: #faf3e6;
+  box-shadow: 0 1.25rem 2rem -0.75rem rgb(40 0 10 / 0.75);
+  /* A cherry cover on a cherry stage still has an edge. */
+  outline: 1px solid rgb(255 243 220 / 0.22);
+  overflow: clip;
+}
+
+.page img {
+  width: 100%;
+  animation: turn 320ms var(--ease);
+}
+
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+}
+
+.turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--paper);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.turn p {
+  min-width: 7rem;
+  text-align: center;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 62rem), (orientation: landscape) and (min-width: 44rem) {
+  .page {
+    width: min(34rem, 78cqi, (100dvh - 13rem) * 0.7);
+  }
+}

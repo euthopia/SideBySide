@@ -1,4 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { type Download, expect, type Page, test } from "@playwright/test";
+
+/** What somebody finds in their photos, in pixels. */
+async function sizeOf(page: Page, saved: Download): Promise<number[]> {
+  const file = (await readFile(await saved.path())).toString("base64");
+  return page.evaluate(async (bytes) => {
+    const picture = new Blob([Uint8Array.from(atob(bytes), (byte) => byte.charCodeAt(0))]);
+    const { width, height } = await createImageBitmap(picture);
+    return [width, height];
+  }, file);
+}
 
 test("one phone makes a touched-up strip without uploading a photo", async ({ page }) => {
   const uploads: string[] = [];
@@ -37,13 +48,17 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   await expect(save).toBeEnabled({ timeout: 15_000 });
   const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
   expect(download.suggestedFilename()).toMatch(/\.jpe?g$/);
+  expect(await sizeOf(page, download)).toEqual([2160, 6480]);
   await expect(page.getByText("Take one with someone far away").first()).toBeVisible();
 
   // The same photos two by two, as a GIF, and a copy with something on it.
   await page.getByRole("radio", { name: "Square" }).click({ force: true });
   await expect(page.getByRole("button", { name: "Save square" })).toBeEnabled({ timeout: 15_000 });
   await page.getByRole("radio", { name: "GIF" }).click({ force: true });
-  await expect(page.getByRole("button", { name: "Save GIF" })).toBeEnabled({ timeout: 30_000 });
+  const saveGif = page.getByRole("button", { name: "Save GIF" });
+  await expect(saveGif).toBeEnabled({ timeout: 30_000 });
+  const [gif] = await Promise.all([page.waitForEvent("download"), saveGif.click()]);
+  expect((await sizeOf(page, gif))[0]).toBe(1080);
   await page.getByRole("button", { name: "Add stickers" }).click();
   await page.getByRole("button", { name: "Add Kitten ears" }).click();
   await page.getByRole("button", { name: "Bigger" }).click();

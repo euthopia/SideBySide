@@ -1,5 +1,5 @@
 import type { PostcardContent } from "../booth/contracts.ts";
-import { createCanvas, isolated, type Pen } from "./canvas.ts";
+import { createCanvas, isolated, type Pen, release } from "./canvas.ts";
 import { fitParts, linkLine, wordmarkLine } from "./caption.ts";
 import { PRINT_WIDTH } from "./geometry.ts";
 import { drawLines, loadLettering, measureText } from "./lettering.ts";
@@ -7,6 +7,9 @@ import { COLOURS } from "./palette.ts";
 import { developRow } from "./photos.ts";
 
 const PHOTO = { width: 600, height: 450, border: 14 } as const;
+/** Dots for every unit here. */
+const SHARPNESS = 2.5;
+const SHARP_PHOTO = { width: PHOTO.width * SHARPNESS, height: PHOTO.height * SHARPNESS } as const;
 const SIDE = 64;
 const TOP = 250;
 /** Each one starts before the last has ended, on the other side. */
@@ -20,9 +23,10 @@ const TILTS = [-2.2, 1.8, -1.4, 2.4] as const;
 export async function printPostcard(content: PostcardContent): Promise<HTMLCanvasElement> {
   const { rows, names } = content;
   const height = TOP + Math.max(rows.length - 1, 0) * STEP + PHOTO.height + FOOTER;
-  const { canvas, pen } = createCanvas(PRINT_WIDTH, height);
+  const { canvas, pen } = createCanvas(PRINT_WIDTH * SHARPNESS, height * SHARPNESS);
+  pen.scale(SHARPNESS, SHARPNESS);
   const [photos] = await Promise.all([
-    Promise.all(rows.map((row, index) => developRow(row, PHOTO, index, content))),
+    Promise.all(rows.map((row, index) => developRow(row, SHARP_PHOTO, index, content))),
     loadLettering(),
   ]);
   pen.fillStyle = COLOURS.ivory;
@@ -48,6 +52,7 @@ export async function printPostcard(content: PostcardContent): Promise<HTMLCanva
     middle: height - FOOTER / 2 + 4,
     align: "centre",
   });
+  release(...photos);
   return canvas;
 }
 
@@ -92,8 +97,9 @@ function paintPhoto(pen: Pen, photo: HTMLCanvasElement, { x, y, tilt }: Landing)
     pen.rotate((tilt * Math.PI) / 180);
     isolated(pen, () => {
       pen.shadowColor = "rgb(60 20 10 / 0.35)";
-      pen.shadowBlur = 26;
-      pen.shadowOffsetY = 10;
+      // Shadows are measured in dots, whatever the pen is scaled to.
+      pen.shadowBlur = 26 * SHARPNESS;
+      pen.shadowOffsetY = 10 * SHARPNESS;
       pen.fillStyle = COLOURS.paper;
       pen.fillRect(
         -width / 2 - border,

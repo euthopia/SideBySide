@@ -1,10 +1,8 @@
 import { FRAME_ASPECT, type SoloMood } from "@shared/booth/vocabulary.ts";
 import type { Camera, SoloSession, Style } from "../booth/contracts.ts";
 import { Store } from "../booth/observable.ts";
-import { ASLEEP_MS, fireAt } from "../camera/index.ts";
+import { ASLEEP_MS, fireAt, LARGEST_HEIGHT } from "../camera/index.ts";
 import { createSoloState, reduceSolo, type SoloEvent, type SoloShot } from "./rules.ts";
-
-const PHOTO_HEIGHT = 1080;
 
 const now = () => performance.now();
 const context = () => ({ now: now(), random: Math.random });
@@ -50,7 +48,7 @@ export function createSoloSession({ style, mood, prompts }: SoloOptions = {}): S
   async function expose(shot: SoloShot, lateness: number): Promise<void> {
     try {
       if (!camera || lateness > ASLEEP_MS) throw new Error("The shutter was missed");
-      const photo = await camera.capture({ aspect: FRAME_ASPECT, height: PHOTO_HEIGHT });
+      const photo = await camera.capture({ aspect: FRAME_ASPECT, height: LARGEST_HEIGHT });
       dispatch({ type: "captured", shot, photo });
     } catch {
       dispatch({ type: "capture-failed", shot });

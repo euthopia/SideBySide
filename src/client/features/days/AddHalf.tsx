@@ -11,9 +11,6 @@ import { useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useConfirmLeaving } from "../booth/hooks/useConfirmLeaving.ts";
 import { HalfMessage } from "../booth/stages/Viewfinder.tsx";
 
-/** Sharp at the size a strip prints it, and small enough to keep many days of. */
-const HALF_HEIGHT = 720;
-
 interface AddHalfProps {
   readonly duo: Duo;
   readonly seat: DuoSeat;
@@ -40,7 +37,6 @@ export function AddHalf({ duo, seat, day, onAdded, onLeave }: AddHalfProps) {
       <TakeHalf
         {...shared}
         promptId={poseOf(day)}
-        height={HALF_HEIGHT}
         booth={booth}
         other={<HalfMessage>{null}</HalfMessage>}
         continueAt={linkTo("days", access)}

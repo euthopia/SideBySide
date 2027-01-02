@@ -195,21 +195,21 @@ export interface PostcardContent extends StripContent {
 }
 
 export interface StripRenderer {
-  /** 1080 x 3240 JPEG for four photos. Six are printed two by three, and are shorter. */
+  /** 2160 x 6480 JPEG for four photos. Six are printed two by three, and are shorter and wider. */
   strip(content: StripContent): Promise<Blob>;
-  /** One joined picture on a card, 1080 pixels wide. Draws the first row only. */
+  /** One joined picture on a card, 2160 pixels wide. Draws the first row only. */
   card(content: StripContent): Promise<Blob>;
-  /** 2160 x 3240 JPEG: two matching copies with complementary edges and a cut guide. */
+  /** About 3260 x 4890 JPEG: two matching copies with complementary edges and a cut guide. */
   sheet(content: StripContent): Promise<Blob>;
-  /** The four photos two by two, 1620 pixels wide. */
+  /** The four photos two by two, 3240 pixels wide. */
   square(content: StripContent): Promise<Blob>;
-  /** One photo as the front of a magazine, with the others along the bottom. 1080 x 1440. */
+  /** One photo as the front of a magazine, with the others along the bottom. 2160 x 2880. */
   cover(content: CoverContent): Promise<Blob>;
-  /** Up to four photos down an airmail card, 1080 pixels wide. */
+  /** Up to four photos down an airmail card, 2700 pixels wide. */
   postcard(content: PostcardContent): Promise<Blob>;
-  /** Up to 31 pictures on one sheet, 1080 pixels wide. */
+  /** Up to 31 pictures on one sheet, up to 2700 pixels wide. */
   month(content: MonthContent): Promise<Blob>;
-  /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */
+  /** A silent loop of the four stills inside the chosen frame, 1080 pixels wide. Loaded on demand. */
   gif(content: StripContent): Promise<Blob>;
   /** Eight silent seconds of two rooms becoming one strip, as an upright MP4. Loaded on demand. */
   reveal(content: StripContent): Promise<Blob>;

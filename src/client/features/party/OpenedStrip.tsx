@@ -7,7 +7,7 @@ import { Button, Dialog, InlineNotice } from "../../ui/index.ts";
 import { type SaveAttempt, saveFiles } from "../booth/deliver-files.ts";
 import { useObjectUrl } from "../booth/hooks/useObjectUrl.ts";
 import styles from "./party.module.css";
-import { useStrip } from "./useStrip.ts";
+import { useFromAlbum } from "./useFromAlbum.ts";
 
 interface OpenedStripProps {
   readonly party: OrganisersParty;
@@ -19,7 +19,7 @@ interface OpenedStripProps {
 
 /** One guest's strip and what they wrote with it. */
 export function OpenedStrip({ party, album, entry, onClose, onRemoved }: OpenedStripProps) {
-  const { contribution, failed, retry } = useStrip(album, entry.id, true);
+  const { found: contribution, failed, retry } = useFromAlbum(album.open, entry.id, true);
   const url = useObjectUrl(contribution?.strip ?? null);
   const [removing, setRemoving] = useState(false);
   const [attempt, setAttempt] = useState<SaveAttempt | null>(null);

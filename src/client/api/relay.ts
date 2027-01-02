@@ -1,5 +1,5 @@
 import type { RoomCredentials } from "@shared/room/protocol.ts";
-import { ApiError, asSeat, readJson, request, roomPath } from "./http.ts";
+import { ApiError, asSeat, PHOTO_TIMEOUT_MS, readJson, request, roomPath } from "./http.ts";
 
 /** Endpoints only the live session uses: temporary still storage and connection servers. */
 
@@ -12,12 +12,16 @@ export async function uploadStill(
   photo: Blob,
   signal: AbortSignal,
 ): Promise<void> {
-  await request(stillPath(credentials, takeId), {
-    method: "PUT",
-    headers: { ...asSeat(credentials), "content-type": "image/jpeg" },
-    body: photo,
-    signal,
-  });
+  await request(
+    stillPath(credentials, takeId),
+    {
+      method: "PUT",
+      headers: { ...asSeat(credentials), "content-type": "image/jpeg" },
+      body: photo,
+      signal,
+    },
+    PHOTO_TIMEOUT_MS,
+  );
 }
 
 /** The partner's half, or null while they have not uploaded it. */
@@ -27,10 +31,11 @@ export async function downloadStill(
   signal: AbortSignal,
 ): Promise<Blob | null> {
   try {
-    const response = await request(stillPath(credentials, takeId), {
-      headers: asSeat(credentials),
-      signal,
-    });
+    const response = await request(
+      stillPath(credentials, takeId),
+      { headers: asSeat(credentials), signal },
+      PHOTO_TIMEOUT_MS,
+    );
     return await response.blob();
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;

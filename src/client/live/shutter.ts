@@ -2,10 +2,8 @@ import { HALF_ASPECT, type Seat } from "@shared/booth/vocabulary.ts";
 import type { RoomCommand } from "@shared/room/commands.ts";
 import type { Shot } from "@shared/room/state.ts";
 import type { Camera } from "../booth/contracts.ts";
-import { fireAt, MAX_LATENESS_MS } from "../camera/index.ts";
+import { fireAt, MAX_LATENESS_MS, SHARP_HEIGHT } from "../camera/index.ts";
 import type { ServerClock } from "./connection/server-clock.ts";
-
-const HALF_HEIGHT = 1080;
 
 export interface ShutterOptions {
   readonly clock: ServerClock;
@@ -91,7 +89,7 @@ export class Shutter {
   async #expose(exposure: Exposure, lateness: number): Promise<void> {
     try {
       if (!this.#camera || lateness > MAX_LATENESS_MS) throw new Error("The shutter was missed");
-      const photo = await this.#camera.capture({ aspect: HALF_ASPECT, height: HALF_HEIGHT });
+      const photo = await this.#camera.capture({ aspect: HALF_ASPECT, height: SHARP_HEIGHT });
       if (this.#exposure !== exposure) return;
       await this.#options.keep(exposure.shotId, photo);
       exposure.succeeded = true;

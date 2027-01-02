@@ -1,11 +1,14 @@
 import type { MonthContent } from "../booth/contracts.ts";
-import { createCanvas, isolated } from "./canvas.ts";
+import { createCanvas, isolated, release } from "./canvas.ts";
 import { linkLine, wordmarkLine } from "./caption.ts";
 import { PRINT_WIDTH } from "./geometry.ts";
 import { drawLines, loadLettering } from "./lettering.ts";
 import { COLOURS } from "./palette.ts";
 import { developRow } from "./photos.ts";
+import { MOST_DOTS } from "./scale.ts";
 
+/** Dots for every unit, where there is room for them. */
+const MOST_SHARP = 2.5;
 const MARGIN = 72;
 const GAP = 18;
 const TITLE_HEIGHT = 250;
@@ -21,26 +24,25 @@ export async function printMonth({ title, rows }: MonthContent): Promise<HTMLCan
   const width = (PRINT_WIDTH - 2 * MARGIN - (columns - 1) * GAP) / columns;
   const height = (width * 3) / 4;
   const lines = Math.ceil(rows.length / columns);
-  const { canvas, pen } = createCanvas(
-    PRINT_WIDTH,
-    TITLE_HEIGHT + lines * height + (lines - 1) * GAP + FOOTER_HEIGHT,
-  );
+  const whole = TITLE_HEIGHT + lines * height + (lines - 1) * GAP + FOOTER_HEIGHT;
+  const scale = Math.min(MOST_SHARP, Math.sqrt(MOST_DOTS / (PRINT_WIDTH * whole)));
+  const { canvas, pen } = createCanvas(PRINT_WIDTH * scale, whole * scale);
+  pen.scale(scale, scale);
   pen.fillStyle = COLOURS.ivory;
-  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.fillRect(0, 0, PRINT_WIDTH, whole);
 
-  const [photos] = await Promise.all([
-    Promise.all(
-      rows.map((row, index) => developRow(row, { width, height }, index, { film: "original" })),
-    ),
-    loadLettering(),
-  ]);
-  for (const [index, photo] of photos.entries()) {
+  await loadLettering();
+  const size = { width: width * scale, height: height * scale };
+  // One after another, because a month of them at once is more than a phone can hold.
+  for (const [index, row] of rows.entries()) {
+    const photo = await developRow(row, size, index, { film: "original" });
     const line = Math.floor(index / columns);
     // A short last line sits in the middle.
     const onThisLine = Math.min(columns, rows.length - line * columns);
     const indent = ((columns - onThisLine) * (width + GAP)) / 2;
     const x = MARGIN + indent + (index % columns) * (width + GAP);
     pen.drawImage(photo, x, TITLE_HEIGHT + line * (height + GAP), width, height);
+    release(photo);
   }
   isolated(pen, () => {
     const centre = { x: PRINT_WIDTH / 2, align: "centre" } as const;
@@ -51,7 +53,7 @@ export async function printMonth({ title, rows }: MonthContent): Promise<HTMLCan
     );
     drawLines(pen, [wordmarkLine(72, COLOURS.ink, COLOURS.cherry), linkLine(COLOURS.inkSoft, 52)], {
       ...centre,
-      middle: canvas.height - FOOTER_HEIGHT / 2,
+      middle: whole - FOOTER_HEIGHT / 2,
     });
   });
   return canvas;

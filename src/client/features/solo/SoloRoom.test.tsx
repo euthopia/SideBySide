@@ -67,7 +67,8 @@ describe("the one-phone booth", () => {
     const session = await enter({ phase: "decorating", photos: fourPhotos() });
     press("Print the strip");
     expect(session.asked).toEqual(["finish"]);
-    act(() => session.show({ phase: "finished" }));
+    // What is kept is drawn again, sharper than what was chosen by.
+    await act(async () => session.show({ phase: "finished" }));
     press("Skip");
     expect(screen.queryByText("Take one with someone far away")).toBeNull();
 

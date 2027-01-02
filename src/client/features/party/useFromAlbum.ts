@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Album, Contribution } from "../../party/index.ts";
 
-export interface LoadedStrip {
-  readonly contribution: Contribution | null;
+export interface FromAlbum<T> {
+  readonly found: T | null;
   readonly failed: boolean;
   retry(): void;
 }
 
-/** One strip out of the album, once somebody wants to see it. */
-export function useStrip(album: Album, id: string, wanted: boolean): LoadedStrip {
-  const [contribution, setContribution] = useState<Contribution | null>(null);
+/** One thing out of the album, once somebody wants to see it. Keep `take` the same function. */
+export function useFromAlbum<T>(
+  take: (id: string) => Promise<T>,
+  id: string,
+  wanted: boolean,
+): FromAlbum<T> {
+  const [found, setFound] = useState<T | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -18,15 +21,15 @@ export function useStrip(album: Album, id: string, wanted: boolean): LoadedStrip
     if (!wanted) return;
     let left = false;
     setFailed(false);
-    album.open(id).then(
-      (opened) => !left && setContribution(opened),
+    take(id).then(
+      (taken) => !left && setFound(taken),
       () => !left && setFailed(true),
     );
     return () => {
       left = true;
     };
-  }, [album, id, wanted, attempt]);
+  }, [take, id, wanted, attempt]);
 
   const retry = useCallback(() => setAttempt((current) => current + 1), []);
-  return { contribution, failed, retry };
+  return { found, failed, retry };
 }

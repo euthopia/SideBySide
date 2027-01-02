@@ -15,6 +15,29 @@ export function createCanvas(width: number, height: number): Canvas {
   return { canvas, pen };
 }
 
+/**
+ * Gives the memory back now. Safari keeps a canvas until it gets round to collecting it, and refuses
+ * to make another once they add up.
+ */
+export function release(...canvases: readonly HTMLCanvasElement[]): void {
+  for (const canvas of canvases) {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+/** For a picture nobody needs on a canvas any more. */
+export async function toFinalJpeg(
+  canvas: HTMLCanvasElement,
+  quality = JPEG_QUALITY,
+): Promise<Blob> {
+  try {
+    return await toJpeg(canvas, quality);
+  } finally {
+    release(canvas);
+  }
+}
+
 /** Runs some drawing and puts the pen back as it was. */
 export function isolated(pen: Pen, draw: () => void): void {
   pen.save();
@@ -22,14 +45,14 @@ export function isolated(pen: Pen, draw: () => void): void {
   pen.restore();
 }
 
-const JPEG_QUALITY = 0.92;
+const JPEG_QUALITY = 0.95;
 
-export function toJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+export function toJpeg(canvas: HTMLCanvasElement, quality = JPEG_QUALITY): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("The print could not be encoded"))),
       "image/jpeg",
-      JPEG_QUALITY,
+      quality,
     );
   });
 }

@@ -30,6 +30,16 @@ type ContributionRow = { id: string; at: number; contributor: ArrayBuffer };
 const isOpen = ({ isClosedByOrganiser, closesAt }: PartyRecord): boolean =>
   !isClosedByOrganiser && Date.now() < closesAt;
 
+/** A row holds 2 MB at most, and a sharp strip is more. The first piece stays with its contribution. */
+const PIECE_BYTES = 1_900_000;
+const MORE_PIECES = `
+  CREATE TABLE IF NOT EXISTS pieces (
+    contribution TEXT NOT NULL,
+    ordinal INTEGER NOT NULL,
+    sealed BLOB NOT NULL,
+    PRIMARY KEY (contribution, ordinal)
+  )`;
+
 /** One party. Holds sealed strips it cannot read, for one person, until the day it promised. */
 export class PartyObject extends DurableObject<Env> {
   #record: PartyRecord | null;
@@ -37,6 +47,8 @@ export class PartyObject extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.#record = ctx.storage.kv.get<PartyRecord>("party") ?? null;
+    // Parties from before strips were this sharp have nowhere to put the rest of one.
+    if (this.#record) ctx.storage.sql.exec(MORE_PIECES);
   }
 
   async create({ organiserKey, guestKey, details, keyring, endsAt }: CreateParty): Promise<void> {
@@ -50,6 +62,7 @@ export class PartyObject extends DurableObject<Env> {
         sealed BLOB NOT NULL
       );
       CREATE TABLE removed (id TEXT PRIMARY KEY);
+      ${MORE_PIECES};
     `);
     const erasedAt = endsAt + PARTY_KEPT_MS;
     this.#save({
@@ -107,13 +120,7 @@ export class PartyObject extends DurableObject<Env> {
     const isNew = given === 0;
     if (given >= MAX_CONTRIBUTIONS_EACH) return refuse("full");
     if (isNew && contributorsIn(rows).length >= MAX_CONTRIBUTORS) return refuse("full");
-    this.ctx.storage.sql.exec(
-      "INSERT INTO contributions (id, contributor, at, sealed) VALUES (?, ?, ?, ?)",
-      id,
-      contributor,
-      Date.now(),
-      sealed,
-    );
+    this.#keep(id, contributor, sealed);
     return answer(null);
   }
 
@@ -121,10 +128,17 @@ export class PartyObject extends DurableObject<Env> {
     const caller = await this.#identify(key);
     if (!caller.ok) return caller;
     if (caller.value.role !== "organiser") return refuse("forbidden");
-    const [row] = this.ctx.storage.sql
-      .exec<{ sealed: ArrayBuffer }>("SELECT sealed FROM contributions WHERE id = ?", id)
+    const pieces = this.ctx.storage.sql
+      .exec<{ sealed: ArrayBuffer }>(
+        `SELECT sealed, 0 AS ordinal FROM contributions WHERE id = ?1
+         UNION ALL SELECT sealed, ordinal FROM pieces WHERE contribution = ?1
+         ORDER BY ordinal`,
+        id,
+      )
       .toArray();
-    return row ? answer(row.sealed) : refuse("unavailable");
+    return pieces.length > 0
+      ? answer(await new Blob(pieces.map(({ sealed }) => sealed)).arrayBuffer())
+      : refuse("unavailable");
   }
 
   /** Asking twice is fine: what matters is that it is gone. */
@@ -137,6 +151,7 @@ export class PartyObject extends DurableObject<Env> {
     const mayRemove = caller.value.role === "organiser" || isFrom(contributor)(existing);
     if (!mayRemove) return refuse("forbidden");
     this.ctx.storage.sql.exec("DELETE FROM contributions WHERE id = ?", id);
+    this.ctx.storage.sql.exec("DELETE FROM pieces WHERE contribution = ?", id);
     this.ctx.storage.sql.exec("INSERT INTO removed (id) VALUES (?)", id);
     return answer(null);
   }
@@ -167,6 +182,28 @@ export class PartyObject extends DurableObject<Env> {
     return this.ctx.storage.sql
       .exec<ContributionRow>("SELECT id, at, contributor FROM contributions ORDER BY ordinal")
       .toArray();
+  }
+
+  /** All of it or none, so a strip can never be half there. */
+  #keep(id: string, contributor: Uint8Array, sealed: Uint8Array): void {
+    const { sql } = this.ctx.storage;
+    this.ctx.storage.transactionSync(() => {
+      sql.exec(
+        "INSERT INTO contributions (id, contributor, at, sealed) VALUES (?, ?, ?, ?)",
+        id,
+        contributor,
+        Date.now(),
+        sealed.subarray(0, PIECE_BYTES),
+      );
+      for (let at = PIECE_BYTES, ordinal = 1; at < sealed.length; at += PIECE_BYTES, ordinal++) {
+        sql.exec(
+          "INSERT INTO pieces (contribution, ordinal, sealed) VALUES (?, ?, ?)",
+          id,
+          ordinal,
+          sealed.subarray(at, at + PIECE_BYTES),
+        );
+      }
+    });
   }
 
   #wasRemoved(id: string): boolean {

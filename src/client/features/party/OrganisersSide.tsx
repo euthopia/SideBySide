@@ -1,5 +1,5 @@
-import { Printer, Share } from "lucide-react";
-import { useState } from "react";
+import { BookHeart, Printer, Share } from "lucide-react";
+import { useCallback, useState } from "react";
 import { formatDay, formatDeadline } from "../../app/deadline.ts";
 import {
   createAlbum,
@@ -9,6 +9,7 @@ import {
   organiserLink,
 } from "../../party/index.ts";
 import { Button, CopyButton, Screen } from "../../ui/index.ts";
+import { PartyBook } from "./PartyBook.tsx";
 import { PartySettings } from "./PartySettings.tsx";
 import { PartySign } from "./PartySign.tsx";
 import { PrintedSign } from "./PrintedSign.tsx";
@@ -31,6 +32,10 @@ export function OrganisersSide({ party, onChanged }: OrganisersSideProps) {
   const { title, organiser, isOpen, closesAt, erasedAt, contributions, contributors } = party;
   const sign = { title, organiser, link: guestLink(party) };
   const hasStrips = contributions.length > 0;
+  const [inBook, setInBook] = useState(false);
+  const closeBook = useCallback(() => setInBook(false), []);
+
+  if (inBook) return <PartyBook party={party} album={album} onLeave={closeBook} />;
 
   return (
     <Screen
@@ -65,7 +70,18 @@ export function OrganisersSide({ party, onChanged }: OrganisersSideProps) {
               : "Nobody gave a strip."}
         </p>
         {hasStrips && <StripWall party={party} album={album} onChanged={onChanged} />}
-        {hasStrips && isOpen && <SaveEverything party={party} album={album} />}
+        {hasStrips && (
+          <div className={styles.keep}>
+            <Button
+              variant="secondary"
+              icon={<BookHeart size={20} strokeWidth={1.5} aria-hidden />}
+              onClick={() => setInBook(true)}
+            >
+              Make a party book
+            </Button>
+            {isOpen && <SaveEverything party={party} album={album} />}
+          </div>
+        )}
       </section>
       <p className={styles.soft}>
         {isOpen

@@ -11,6 +11,8 @@ const FONTS = {
   pop: (size: number) => `400 ${size}px "Shrikhand", Georgia, serif`,
   display: (size: number) => `500 ${size}px "Cormorant Garamond", Georgia, serif`,
   plain: (size: number) => `400 ${size}px "DM Sans Variable", system-ui, sans-serif`,
+  /** Only for what somebody wrote themselves. Whoever uses it brings its stylesheet. */
+  hand: (size: number) => `400 ${size}px "Reenie Beanie", "Bradley Hand", cursive`,
 } as const;
 export type FontName = keyof typeof FONTS;
 
@@ -18,8 +20,10 @@ export type FontName = keyof typeof FONTS;
  * Canvas silently falls back to a system font unless the real one is ready first. If a font cannot
  * be fetched that fallback is right: a print in Georgia beats no print.
  */
-export async function loadLettering(): Promise<void> {
-  await Promise.allSettled(Object.values(FONTS).map((font) => document.fonts.load(font(40))));
+export async function loadLettering(
+  names: readonly FontName[] = ["wordmark", "pop", "display", "plain"],
+): Promise<void> {
+  await Promise.allSettled(names.map((name) => document.fonts.load(FONTS[name](40))));
 }
 
 export interface TextLine {

@@ -1,5 +1,9 @@
-import type { CreateHeartResponse, HeartView } from "@shared/heart/protocol.ts";
-import { readJson, request } from "../api/http.ts";
+import {
+  type CreateHeartResponse,
+  type HeartView,
+  MAX_SEALED_BYTES,
+} from "@shared/heart/protocol.ts";
+import { PHOTO_TIMEOUT_MS, readJson, request } from "../api/http.ts";
 import {
   type Access,
   accessFromLink,
@@ -11,6 +15,7 @@ import {
   type PhotoPacket,
   sealPacket,
 } from "../sealed/index.ts";
+import { jpegWithin } from "../strip/index.ts";
 import { type SavedHeart, savedHearts } from "./saved-hearts.ts";
 
 export { type SavedHeart, savedHearts } from "./saved-hearts.ts";
@@ -24,10 +29,14 @@ export interface LocatedHeart {
 
 export async function startHeart(packet: PhotoPacket): Promise<SavedHeart> {
   const secret = await newSecret();
-  const response = await request("/api/hearts", {
-    method: "POST",
-    body: await sealPacket(packet, secret),
-  });
+  const response = await request(
+    "/api/hearts",
+    {
+      method: "POST",
+      body: await sealPacket(await fitting(packet), secret),
+    },
+    PHOTO_TIMEOUT_MS,
+  );
   const { heartId, senderKey, claimKey, expiresAt } = await readJson<CreateHeartResponse>(response);
   const heart = { id: heartId, key: senderKey, secret, claimKey, expiresAt };
   savedHearts.save(heart);
@@ -59,16 +68,24 @@ export async function acceptHeart(invited: Access, expiresAt: number): Promise<v
 }
 
 export async function readPacket(access: Access): Promise<PhotoPacket> {
-  const response = await request(path(access, "/packet"), { headers: asHolder(access) });
+  const response = await request(
+    path(access, "/packet"),
+    { headers: asHolder(access) },
+    PHOTO_TIMEOUT_MS,
+  );
   return openPacket(await response.arrayBuffer(), access.secret);
 }
 
 export async function returnHeart(access: Access, packet: PhotoPacket): Promise<void> {
-  await request(path(access, "/packet"), {
-    method: "PUT",
-    headers: asHolder(access),
-    body: await sealPacket(packet, access.secret),
-  });
+  await request(
+    path(access, "/packet"),
+    {
+      method: "PUT",
+      headers: asHolder(access),
+      body: await sealPacket(await fitting(packet), access.secret),
+    },
+    PHOTO_TIMEOUT_MS,
+  );
 }
 
 /** The sender has their copy, so the server's goes. */
@@ -82,3 +99,12 @@ export async function endHeart(access: Access): Promise<void> {
 }
 
 const path = ({ id }: Access, rest = ""): string => `/api/hearts/${encodeURIComponent(id)}${rest}`;
+
+/** What is left for the photos once they have been sealed with a few facts. */
+const MAX_PHOTO_BYTES = MAX_SEALED_BYTES - 2_000;
+
+/** Two sharp halves can be more than the server holds for one heart, so each gets its share of it. */
+async function fitting({ photos, mayShare }: PhotoPacket): Promise<PhotoPacket> {
+  const share = Math.floor(MAX_PHOTO_BYTES / photos.length);
+  return { mayShare, photos: await Promise.all(photos.map((photo) => jpegWithin(photo, share))) };
+}

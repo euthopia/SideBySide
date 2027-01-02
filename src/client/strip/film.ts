@@ -20,7 +20,7 @@ const ORIGINAL: Emulsion = {
   green: toneCurve(1, 7),
   blue: toneCurve(0.972, 7),
   saturation: 1,
-  grain: 4.6,
+  grain: 2.6,
 };
 
 function toneCurve(gain: number, lift: number): Float32Array {

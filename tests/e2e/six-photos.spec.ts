@@ -29,6 +29,6 @@ test("one phone takes six photos, turns the film down and prints them two by thr
     image.naturalWidth,
     image.naturalHeight / image.naturalWidth,
   ]);
-  expect(shape[0]).toBe(1620);
+  expect(shape[0]).toBe(3240);
   expect(shape[1]).toBeLessThan(1.6);
 });

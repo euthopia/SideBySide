@@ -63,7 +63,10 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
     () => ({ ...FIRST_COVER, ...chosen, words: coverWords(mood, shots) }),
     [chosen, mood, shots],
   );
-  const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null, { cover });
+  const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null, {
+    cover,
+    isDraft: phase === "decorating",
+  });
 
   useEffect(() => {
     // Nobody is posing for a page they have left.
@@ -180,7 +183,10 @@ function SoloStage({
           onCover={onCover}
           pictureId={isSample ? null : pictureId}
           onMakeAnother={makeAnother}
-          afterwards={occasion?.afterwards(pictureId, prints.strip.blob)}
+          afterwards={occasion?.afterwards(
+            pictureId,
+            prints.strip.status === "ready" ? prints.strip.blob : null,
+          )}
         />
       );
   }

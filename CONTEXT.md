@@ -38,4 +38,6 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Wish                 | A few words a contributor leaves with a strip.                                                                                      |
 | Letterbox            | The pair of keys behind a party: an address anyone may write to, and a key only the organiser has.                                  |
 | Keyring              | What opens everything in a party, kept sealed with the organiser’s own link.                                                        |
+| Party book           | Every strip and wish of a party as one PDF, made on the organiser’s own device.                                                     |
+| Draft                | A print drawn only to choose by. What somebody keeps is never one.                                                                  |
 | Door                 | Whether a party still takes contributions. It closes by itself, or when the organiser says.                                         |

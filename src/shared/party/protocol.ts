@@ -17,8 +17,8 @@ export const PLANNED_AHEAD_MS = 180 * 24 * HOUR_MS;
 /** Phones, because nobody signs in. */
 export const MAX_CONTRIBUTORS = 30;
 export const MAX_CONTRIBUTIONS_EACH = 4;
-/** One strip, with room for a wish. The server cannot keep more than this in one place. */
-export const MAX_SEALED_CONTRIBUTION_BYTES = 1_900_000;
+/** One strip as sharp as it was printed, with room for a wish. */
+export const MAX_SEALED_CONTRIBUTION_BYTES = 9_000_000;
 
 const sealedText = (longest: number) =>
   v.pipe(v.string(), v.regex(/^[\w-]+$/), v.maxLength(longest));

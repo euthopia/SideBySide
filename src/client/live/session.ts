@@ -1,10 +1,15 @@
 import { partnerOf, type Seat } from "@shared/booth/vocabulary.ts";
 import type { RoomCommand, RoomCommandType } from "@shared/room/commands.ts";
-import type { RoomCredentials, ServerMessage } from "@shared/room/protocol.ts";
+import {
+  MAX_STILL_BYTES,
+  type RoomCredentials,
+  type ServerMessage,
+} from "@shared/room/protocol.ts";
 import type { RoomState, Take } from "@shared/room/state.ts";
 import { fetchIceServers } from "../api/relay.ts";
 import type { Camera, LiveEnding, LiveSession, LiveSnapshot } from "../booth/contracts.ts";
 import { Store } from "../booth/observable.ts";
+import { jpegWithin } from "../strip/index.ts";
 import { RoomSocket } from "./connection/room-socket.ts";
 import { ServerClock } from "./connection/server-clock.ts";
 import { PartnerFeed } from "./partner/partner-feed.ts";
@@ -226,7 +231,8 @@ export class RoomSession implements LiveSession {
 
   async #keepOwnHalf(takeId: string, photo: Blob): Promise<void> {
     const { seat } = this.#store.get();
-    if (seat) await this.#shelf.put({ takeId, seat, photo });
+    if (!seat) return;
+    await this.#shelf.put({ takeId, seat, photo: await jpegWithin(photo, MAX_STILL_BYTES) });
   }
 
   #end(because: LiveEnding): void {

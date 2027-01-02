@@ -59,7 +59,7 @@ describe("a strip", () => {
     for (let shot = 2; shot < 4; shot++) await nextShot();
     expect(session.get()).toMatchObject({ phase: "review", shot: null });
     expect(session.get().photos).toEqual(taken);
-    expect(capture).toHaveBeenCalledWith({ aspect: 4 / 3, height: 1080 });
+    expect(capture).toHaveBeenCalledWith({ aspect: 4 / 3, height: 1920 });
   });
 
   it("uses the chosen countdown", async () => {
