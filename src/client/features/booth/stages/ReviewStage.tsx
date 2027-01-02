@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import { BoothLayout } from "./BoothLayout.tsx";
 import { ChoiceRow } from "./ChoiceRow.tsx";
+import { PartingCurtain } from "./Curtain.tsx";
 import styles from "./ReviewStage.module.css";
 import { RowPhoto } from "./RowPhoto.tsx";
 import { ShotRow, type SlotPhoto } from "./ShotRow.tsx";
@@ -24,6 +25,8 @@ interface ReviewStageProps {
   readonly retakeBlocked: string | null;
   /** Why the last shot didn't happen. Takes the place of the usual line under the title. */
   readonly notice: string | null;
+  /** Keeps each photo behind a curtain until someone looks at it for the first time. */
+  readonly unveil?: boolean;
   readonly offline?: boolean;
   readonly tools: ReactNode;
   readonly onLeave: () => void;
@@ -47,6 +50,7 @@ function LookThrough({
   retakesLeft,
   retakeBlocked,
   notice,
+  unveil = false,
   tools,
   offline = false,
   onLeave,
@@ -54,7 +58,17 @@ function LookThrough({
   onContinue,
 }: ReviewStageProps) {
   const [selected, setSelected] = useState(0);
+  const [seen, setSeen] = useState<readonly number[]>([0]);
   const left = retakesLeft[selected] ?? 0;
+  const look = (slot: number) => {
+    setSelected(slot);
+    setSeen((before) => (before.includes(slot) ? before : [...before, slot]));
+  };
+  const shown = photos.map(
+    (photo, slot): SlotPhoto =>
+      unveil && typeof photo === "object" && !seen.includes(slot) ? "secret" : photo,
+  );
+  const large = <LargePhoto photo={shown[selected] ?? "empty"} alt={`Photo ${selected + 1}`} />;
 
   return (
     <BoothLayout
@@ -67,10 +81,10 @@ function LookThrough({
           <p role="status">{notice ?? "Tap one to look closer or take it again."}</p>
         </>
       }
-      picture={<LargePhoto photo={photos[selected] ?? "empty"} alt={`Photo ${selected + 1}`} />}
+      picture={unveil ? <PartingCurtain key={selected}>{large}</PartingCurtain> : large}
       controls={
         <>
-          <ShotRow photos={photos} current={selected} onSelect={setSelected} />
+          <ShotRow photos={shown} current={selected} onSelect={look} />
           <div className={styles.retake}>
             <Button
               variant="secondary"

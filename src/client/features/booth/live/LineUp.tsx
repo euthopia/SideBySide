@@ -10,13 +10,15 @@ import { useShotFeedback } from "../hooks/useShotFeedback.ts";
 import { BoothLayout } from "../stages/BoothLayout.tsx";
 import { BoothTools } from "../stages/BoothTools.tsx";
 import { Cue, ShotPosition } from "../stages/Cue.tsx";
+import { ClosedCurtain } from "../stages/Curtain.tsx";
 import { PoseHelp } from "../stages/PoseHelp.tsx";
-import { ShotRow } from "../stages/ShotRow.tsx";
+import { ShotRow, type SlotPhoto } from "../stages/ShotRow.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { FramingControls } from "./FramingControls.tsx";
 import { OwnHalf, PartnerHalf, SeamGuide, SeatedFrame, sideOf } from "./LiveFrame.tsx";
 import { ReportLink } from "./ReportLink.tsx";
 import { currentSlot, partnerName, type SeatedRoom, slotPhotos } from "./room-view.ts";
+import { SecretPose } from "./SecretPose.tsx";
 
 interface LineUpProps {
   readonly seated: SeatedRoom;
@@ -92,6 +94,7 @@ export function LineUp({
             }
           >
             <PoseHelp booth={booth} />
+            <SecretPose seated={seated} session={session} />
           </Cue>
         </>
       }
@@ -108,7 +111,7 @@ export function LineUp({
       controls={
         shot ? (
           <>
-            <ShotRow photos={slotPhotos(seated)} current={slot} />
+            <ShotRow photos={photosWhileShooting(seated)} current={slot} />
             <Button
               variant="secondary"
               icon={<Pause size={20} strokeWidth={1.5} aria-hidden />}
@@ -156,12 +159,16 @@ function JoinedPreview({
       guide={guide && !shot}
       mine={<OwnHalf seat={seat} camera={booth.camera.state} coaching={coaching} />}
       theirs={
-        <PartnerHalf
-          seat={seat}
-          view={partner}
-          name={partnerName(seated)}
-          frozen={reconnecting || !partnerConnected}
-        />
+        room.secret && shot && partnerConnected ? (
+          <ClosedCurtain>{partnerName(seated)}’s pose is a secret</ClosedCurtain>
+        ) : (
+          <PartnerHalf
+            seat={seat}
+            view={partner}
+            name={partnerName(seated)}
+            frozen={reconnecting || !partnerConnected}
+          />
+        )
       }
     >
       {guide && promptId && !isTaken && <SeamGuide promptId={promptId} />}
@@ -169,6 +176,10 @@ function JoinedPreview({
     </SeatedFrame>
   );
 }
+
+/** In Secret Pose the row only shows how far along they are. */
+const photosWhileShooting = (seated: SeatedRoom): SlotPhoto[] =>
+  slotPhotos(seated).map((photo) => (seated.room.secret && photo !== "empty" ? "secret" : photo));
 
 /** Turning the phone changes the crop, so what someone agreed to is no longer what is framed. */
 function useUnreadyOnTurn(ready: boolean, session: LiveSession): void {

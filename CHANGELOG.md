@@ -2,6 +2,12 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.15.0 (2027-01-02)
+
+### Added
+
+- Secret Pose. The host turns it on before the first photo, and a curtain hides the other person while you both shoot. Afterwards you open the four photos one by one and see what each of you did.
+
 ## 0.14.0 (2027-01-02)
 
 ### Added

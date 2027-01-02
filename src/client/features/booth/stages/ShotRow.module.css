@@ -39,6 +39,12 @@
   background: var(--blush);
 }
 
+.secret {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--velvet);
+}
+
 .arriving {
   font-size: var(--text-xs);
 }

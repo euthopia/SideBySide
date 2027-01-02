@@ -26,6 +26,9 @@ export function LiveReview({ seated, session, reconnecting, booth, onLeave }: Li
   const challenged = room.slots.findIndex((slot) => slot.challenger);
   const challenger = room.slots[challenged]?.challenger;
 
+  // Once they have gone back for another try, there is no secret left to keep.
+  const unveil = room.secret && room.slots.every(({ retakesUsed }) => retakesUsed === 0);
+
   const judge = (accept: boolean) => {
     if (!challenger) return;
     session.send({ type: "judge-retake", slot: challenged, takeId: challenger.id, accept });
@@ -41,7 +44,10 @@ export function LiveReview({ seated, session, reconnecting, booth, onLeave }: Li
         partnerHere: !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected),
         name,
       })}
-      notice={noticeText(seated)}
+      notice={
+        noticeText(seated) ?? (unveil ? `Now see what ${name} did. Tap each one to open it.` : null)
+      }
+      unveil={unveil}
       tools={<BoothTools booth={booth} />}
       offline={reconnecting}
       onLeave={onLeave}

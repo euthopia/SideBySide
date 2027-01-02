@@ -87,6 +87,47 @@ describe("the lobby", () => {
   });
 });
 
+describe("Secret Pose", () => {
+  const shot = {
+    id: "take-1",
+    slot: 1,
+    openedAt: 0,
+    acknowledged: [],
+    fireAt: null,
+    captured: [],
+  } as const;
+
+  it("is the host's to turn on, and the guest is told", async () => {
+    const session = await enter({});
+    press("Secret Pose");
+    expect(session.sent).toEqual([{ type: "set-secret", secret: true }]);
+    cleanup();
+    await enter({ seat: "guest", room: aRoom({ secret: true }) });
+    expect(screen.queryByRole("button", { name: /Secret Pose/ })).toBeNull();
+    expect(screen.getByText(/Secret Pose is on/)).toBeTruthy();
+  });
+
+  it("hides the other half and the photos so far while shooting", async () => {
+    await enter({
+      room: aRoom({ secret: true, phase: "shooting", shot, slots: fullSlots() }),
+      stills: stillsFor(),
+    });
+    expect(screen.getByText("Jay’s pose is a secret")).toBeTruthy();
+    expect(screen.queryByRole("img", { name: "Photo 1" })).toBeNull();
+  });
+
+  it("opens the photos one at a time in review", async () => {
+    await enter({
+      room: aRoom({ secret: true, phase: "review", slots: fullSlots() }),
+      stills: stillsFor(),
+    });
+    expect(screen.getByRole("button", { name: "Photo 1" })).toBeTruthy();
+    press("Photo 3, still a secret");
+    expect(screen.getByRole("button", { name: "Photo 3" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Photo 2, still a secret" })).toBeTruthy();
+  });
+});
+
 describe("lining up", () => {
   const everyoneReady = () => {
     const { people } = aRoom({ people: withPerson(aRoom(), "host", { ready: true }) });

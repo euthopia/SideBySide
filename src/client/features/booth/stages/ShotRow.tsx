@@ -2,8 +2,11 @@ import type { StripRow } from "../../../booth/contracts.ts";
 import { RowPhoto } from "./RowPhoto.tsx";
 import styles from "./ShotRow.module.css";
 
-/** What a slot holds on this device. "arriving" is taken, but a half is still on its way. */
-export type SlotPhoto = StripRow | "empty" | "arriving";
+/**
+ * What a slot holds on this device. "arriving" is taken, but a half is still on its way. "secret" is
+ * taken, and not to be seen yet.
+ */
+export type SlotPhoto = StripRow | "empty" | "arriving" | "secret";
 
 interface ShotRowProps {
   readonly photos: readonly SlotPhoto[];
@@ -24,7 +27,7 @@ export function ShotRow({ photos, current, onSelect }: ShotRowProps) {
             <button
               type="button"
               aria-pressed={slot === current}
-              aria-label={`Photo ${slot + 1}${photo === "arriving" ? ", still arriving" : ""}`}
+              aria-label={`Photo ${slot + 1}${typeof photo === "string" ? WAITING[photo] : ""}`}
               onClick={() => onSelect(slot)}
             >
               <SlotPicture photo={photo} slot={slot} />
@@ -38,8 +41,15 @@ export function ShotRow({ photos, current, onSelect }: ShotRowProps) {
   );
 }
 
+const WAITING: Readonly<Record<Extract<SlotPhoto, string>, string>> = {
+  empty: "",
+  arriving: ", still arriving",
+  secret: ", still a secret",
+};
+
 function SlotPicture({ photo, slot }: { readonly photo: SlotPhoto; readonly slot: number }) {
   if (photo === "empty") return <span className={styles.blank} />;
   if (photo === "arriving") return <span className={styles.arriving}>Arriving</span>;
+  if (photo === "secret") return <span className={styles.secret} />;
   return <RowPhoto row={photo} alt={`Photo ${slot + 1}`} />;
 }
