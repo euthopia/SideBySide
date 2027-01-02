@@ -2,6 +2,20 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.14.0 (2027-01-02)
+
+### Added
+
+- Day by Day has a calendar. Each day together becomes a tiny photograph, and a day you missed is only a number.
+- Put a whole month of the two of you on one sheet, to keep after the days themselves have gone.
+- Your other half’s picture waits in an envelope until you open it.
+- The server side of Secret Pose. Its screens follow in the next version.
+- Twenty-four everyday prompts, such as “Show me your morning” and “What’s in your cup?”. They take turns with the poses from 5 January.
+
+### Changed
+
+- Your browser keeps finished days, still locked, so the calendar opens quickly.
+
 ## 0.13.0 (2027-01-02)
 
 ### Added

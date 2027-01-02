@@ -12,8 +12,11 @@ export const SEAM_POSES = [
 ] as const;
 export type SeamPose = (typeof SEAM_POSES)[number];
 
-/** "solo" is one person, "group" several people on one phone, "remote" two people across the seam. */
-export type PromptAudience = "solo" | "group" | "remote";
+/**
+ * "solo" is one person, "group" several people on one phone, "remote" two people across the seam.
+ * "moment" is a piece of somebody's ordinary day, which only Day by Day asks for.
+ */
+export type PromptAudience = "solo" | "group" | "remote" | "moment";
 
 /** "surprise" is not a mood a prompt can have: it draws from all the others. */
 export type PromptMood = Exclude<Mood, "surprise">;
@@ -153,4 +156,90 @@ export const PROMPTS: readonly Prompt[] = [
   },
   { id: "pass-a-print", mood: "nostalgic", audience: "remote", text: "Pass an imaginary print" },
   { id: "window-together", mood: "nostalgic", audience: "remote", text: "Make a window together" },
+
+  // From the rest of the day, for Day by Day
+  { id: "your-morning", mood: "sweet", audience: "moment", text: "Show me your morning" },
+  { id: "eating-now", mood: "chaotic", audience: "moment", text: "What are you eating right now?" },
+  {
+    id: "my-favourite-colour",
+    mood: "sweet",
+    audience: "moment",
+    text: "Wear something in my favourite colour",
+  },
+  {
+    id: "from-your-window",
+    mood: "nostalgic",
+    audience: "moment",
+    text: "Show me the view from your window",
+  },
+  {
+    id: "when-i-call",
+    mood: "chaotic",
+    audience: "moment",
+    text: "Make the face you make when I call",
+  },
+  { id: "todays-shoes", mood: "cool", audience: "moment", text: "Show me today’s shoes" },
+  {
+    id: "reminded-you-of-me",
+    mood: "sweet",
+    audience: "moment",
+    text: "Show me something that reminded you of me",
+  },
+  { id: "your-weather", mood: "cool", audience: "moment", text: "Show me your weather" },
+  {
+    id: "favourite-photo-again",
+    mood: "nostalgic",
+    audience: "moment",
+    text: "Copy your favourite photo of us",
+  },
+  { id: "in-your-cup", mood: "sweet", audience: "moment", text: "What’s in your cup?" },
+  {
+    id: "where-you-work",
+    mood: "cool",
+    audience: "moment",
+    text: "Show me where you spend your day",
+  },
+  {
+    id: "one-good-thing",
+    mood: "sweet",
+    audience: "moment",
+    text: "Show me one good thing from today",
+  },
+  { id: "how-tired", mood: "chaotic", audience: "moment", text: "Show me how tired you are" },
+  { id: "something-green", mood: "cool", audience: "moment", text: "Find something green" },
+  { id: "cosiest-corner", mood: "sweet", audience: "moment", text: "Show me your cosiest corner" },
+  {
+    id: "last-laugh",
+    mood: "chaotic",
+    audience: "moment",
+    text: "Do the face from the last time you laughed",
+  },
+  {
+    id: "oldest-thing",
+    mood: "nostalgic",
+    audience: "moment",
+    text: "Hold up the oldest thing near you",
+  },
+  { id: "small-win", mood: "chaotic", audience: "moment", text: "Show me your small win" },
+  {
+    id: "what-you-hear",
+    mood: "cool",
+    audience: "moment",
+    text: "Show me what you’re listening to",
+  },
+  {
+    id: "wish-we-shared",
+    mood: "sweet",
+    audience: "moment",
+    text: "Show me what you wish we were sharing",
+  },
+  {
+    id: "your-street",
+    mood: "nostalgic",
+    audience: "moment",
+    text: "Show me the street you’re on",
+  },
+  { id: "busy-hands", mood: "cool", audience: "moment", text: "What are your hands busy with?" },
+  { id: "todays-outfit", mood: "cool", audience: "moment", text: "Show me the whole outfit" },
+  { id: "say-goodnight", mood: "sweet", audience: "moment", text: "Say goodnight to me" },
 ];

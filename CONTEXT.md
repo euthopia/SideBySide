@@ -27,4 +27,6 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Heart                | One picture made in turns. Lives seven days, outside any room.                          |
 | Packet               | What one person sends the other for a heart, sealed so the server cannot read it.       |
 | Duo                  | Two people doing Day by Day, in a left and a right seat.                                |
+| Moment               | What a day asks for when it isn’t a pose, such as “Show me your morning”.               |
+| Envelope             | Holds the other half of today until this person chooses to open it.                     |
 | Day                  | A calendar date as each person sees it. Finished once both halves are in.               |

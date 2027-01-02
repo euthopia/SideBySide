@@ -2,6 +2,7 @@ import type { StripContent, StripRenderer } from "../booth/contracts.ts";
 import { toJpeg } from "./canvas.ts";
 import { type PrintLayout, printLayout, STRIP_LAYOUT } from "./geometry.ts";
 import { loadLettering } from "./lettering.ts";
+import { printMonth } from "./month.ts";
 import { developRow } from "./photos.ts";
 import { composePrint } from "./print.ts";
 import { composeSheet } from "./sheet.ts";
@@ -20,6 +21,9 @@ export function createStripRenderer(): StripRenderer {
     },
     async sheet(content) {
       return toJpeg(composeSheet(await printStrip(content), content.frame));
+    },
+    async month(content) {
+      return toJpeg(await printMonth(content));
     },
     async gif(content) {
       const [{ encodeGif }, stills] = await Promise.all([import("./gif.ts"), gifStills(content)]);

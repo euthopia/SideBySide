@@ -64,9 +64,10 @@ async function add(context: RouteContext): Promise<Response> {
 
 async function read(context: RouteContext): Promise<Response> {
   const duo = duoAt(context);
-  return sealedResponse(
-    unwrap(await duo.read(bearerToken(context.request), dayIn(context), seatIn(context))),
+  const { sealed, isFinal } = unwrap(
+    await duo.read(bearerToken(context.request), dayIn(context), seatIn(context)),
   );
+  return sealedResponse(sealed, isFinal);
 }
 
 async function end(context: RouteContext): Promise<Response> {

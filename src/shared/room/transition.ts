@@ -2,6 +2,7 @@ import { choosePrompts } from "../booth/prompts.ts";
 import { type Seat, SHOTS_PER_STRIP } from "../booth/vocabulary.ts";
 import type { RoomCommand, RoomCommandType } from "./commands.ts";
 import {
+  accept,
   type RoomEvent,
   type RoomFact,
   reject,
@@ -57,6 +58,11 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
     hostOnly: true,
     phases: ["waiting", "framing"],
     apply: (state, { seconds }) => setCountdown(state, seconds),
+  },
+  "set-secret": {
+    hostOnly: true,
+    phases: ["framing"],
+    apply: (state, { secret }) => accept(state.secret === secret ? state : { ...state, secret }),
   },
   "set-mood": {
     hostOnly: true,
@@ -164,6 +170,7 @@ export function createRoomState(
     knock: null,
     countdown: 3,
     mood,
+    secret: false,
     prompts: choosePrompts({ audience: "remote", mood, count: SHOTS_PER_STRIP, random }),
     slots: Array.from({ length: SHOTS_PER_STRIP }, () => EMPTY_SLOT),
     shot: null,

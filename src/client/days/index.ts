@@ -15,6 +15,7 @@ import {
 } from "../sealed/index.ts";
 import { rememberDuo, type SavedDuo, savedDuos } from "./saved-duos.ts";
 
+export { type Month, monthBefore, monthOf, weeksOf } from "./month.ts";
 export { dailyReminder } from "./reminder.ts";
 export { rememberDuo, type SavedDuo, savedDuos } from "./saved-duos.ts";
 export { DAYS_PER_STRIP, type StripProgress, stripProgress } from "./strips.ts";

@@ -29,6 +29,7 @@ const upToDate = (record: RoomRecord): RoomRecord => ({
   ...record,
   state: {
     ...record.state,
+    secret: record.state.secret ?? false,
     look: { ...record.state.look, film: record.state.look.film ?? "original" },
     sharing: { ...ALL_PRIVATE, ...record.state.sharing },
   },

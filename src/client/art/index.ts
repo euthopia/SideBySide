@@ -1,3 +1,4 @@
+export { Envelope } from "./Envelope.tsx";
 export { HeadMark } from "./HeadMark.tsx";
 export { HeartMark } from "./HeartMark.tsx";
 export { SeamPoseGuide, type SeamPoseGuideProps } from "./SeamPoseGuide.tsx";

@@ -10,6 +10,8 @@ const savedDuoSchema = v.object({
   partnerName: v.exactOptional(v.string()),
   /** How many strips this person has already watched print. */
   stripsSeen: v.optional(v.number(), 0),
+  /** The last day whose envelope this person opened. */
+  openedDay: v.exactOptional(v.string()),
   /** Their last answer, so it is asked once and not every day. */
   mayShare: v.optional(v.boolean(), false),
 });

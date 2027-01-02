@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PROMPTS } from "../booth/prompts.ts";
 import { addDays, dayOn, daysBetween, isDay, isOpenSomewhere } from "./calendar.ts";
-import { DAILY_POSES, poseOf } from "./daily-pose.ts";
+import { DAILY_MOMENTS, DAILY_POSES, poseOf } from "./daily-pose.ts";
 
 describe("calendar days", () => {
   it("are the date on the person's own wall", () => {
@@ -40,17 +40,31 @@ describe("calendar days", () => {
   });
 });
 
-describe("the pose of the day", () => {
-  it("is known for every date, and only repeats after four weeks", () => {
-    const month = DAILY_POSES.map((_, index) => poseOf(addDays("2027-05-01", index)));
-    expect(new Set(month).size).toBe(28);
-    expect(poseOf("2027-01-29")).toBe(poseOf("2027-01-01"));
+describe("what a day asks for", () => {
+  const from = (first: string, count: number) =>
+    Array.from({ length: count }, (_, index) => poseOf(addDays(first, index)));
+
+  it("takes turns between a moment and a pose, and goes through all of them", () => {
+    const asked = from("2027-01-05", 56);
+    const isMoment = asked.map((id) => (DAILY_MOMENTS as readonly string[]).includes(id));
+    expect(isMoment).toEqual(asked.map((_, index) => index % 2 === 0));
+    expect(new Set(asked).size).toBe(DAILY_MOMENTS.length + DAILY_POSES.length);
+    expect(asked.slice(0, 48).length).toBe(new Set(asked.slice(0, 48)).size);
+  });
+
+  it("never changes for the days people had already taken", () => {
+    expect(from("2027-01-01", 4)).toEqual([
+      "half-a-heart",
+      "childhood-grin",
+      "past-the-lens",
+      "high-five-the-line",
+    ]);
     expect(DAILY_POSES).toContain(poseOf("2026-06-01"));
   });
 
   it("always has words, and never needs a group", () => {
-    for (const id of DAILY_POSES) {
-      expect(PROMPTS.find((prompt) => prompt.id === id)?.audience).toMatch(/solo|remote/);
+    for (const id of [...DAILY_POSES, ...DAILY_MOMENTS]) {
+      expect(PROMPTS.find((prompt) => prompt.id === id)?.audience).toMatch(/solo|remote|moment/);
     }
   });
 });

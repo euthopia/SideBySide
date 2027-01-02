@@ -3,7 +3,7 @@ import type { Day } from "@shared/days/calendar.ts";
 import { poseOf } from "@shared/days/daily-pose.ts";
 import type { DuoSeat } from "@shared/days/protocol.ts";
 import { type ReactNode, useEffect, useState } from "react";
-import { SeamPoseGuide } from "../../art/index.ts";
+import { Envelope, SeamPoseGuide } from "../../art/index.ts";
 import { type Duo, readHalf } from "../../days/index.ts";
 import type { Access } from "../../sealed/index.ts";
 import { StillHalf } from "../booth/halves/StillHalf.tsx";
@@ -18,33 +18,54 @@ interface TodayFrameProps {
   readonly seat: DuoSeat;
   readonly today: Day;
   readonly progress: Progress;
-  readonly onOpen: () => void;
+  /** True while both are in but the other one is still in its envelope. */
+  readonly isMineIn?: boolean;
+  /** True right after the envelope was opened, to show it falling away. */
+  readonly justOpened?: boolean;
+  readonly onOpen?: (() => void) | undefined;
 }
 
 /** Today's print, filling up. */
-export function TodayFrame({ duo, seat, today, progress, onOpen }: TodayFrameProps) {
+export function TodayFrame({
+  duo,
+  seat,
+  today,
+  progress,
+  isMineIn = progress === "mine",
+  justOpened = false,
+  onOpen,
+}: TodayFrameProps) {
   if (progress === "both") {
-    return <TodaysPicture access={duo.access} seat={seat} today={today} onOpen={onOpen} />;
+    return (
+      <TodaysPicture
+        access={duo.access}
+        seat={seat}
+        today={today}
+        justOpened={justOpened}
+        onOpen={onOpen}
+      />
+    );
   }
   const pose = seamPoseOf(poseOf(today));
   const name = duo.partnerName ?? "Them";
   const theirs = (
     <>
-      <HalfMessage>{null}</HalfMessage>
-      <NameTag side={seat === "left" ? "right" : "left"}>
-        {progress === "theirs" ? `${name}’s is in` : name}
-      </NameTag>
+      {progress === "theirs" ? (
+        <Envelope className={styles.envelope} />
+      ) : (
+        <HalfMessage>{null}</HalfMessage>
+      )}
+      <NameTag side={seat === "left" ? "right" : "left"}>{name}</NameTag>
     </>
   );
-  const mine =
-    progress === "mine" ? (
-      <OwnHalfToday access={duo.access} seat={seat} today={today} />
-    ) : (
-      <>
-        <HalfMessage>{null}</HalfMessage>
-        <NameTag side={seat}>You</NameTag>
-      </>
-    );
+  const mine = isMineIn ? (
+    <OwnHalfToday access={duo.access} seat={seat} today={today} />
+  ) : (
+    <>
+      <HalfMessage>{null}</HalfMessage>
+      <NameTag side={seat}>You</NameTag>
+    </>
+  );
   return (
     <div className={styles.frame} data-theme="paper">
       <JoinedView
@@ -52,7 +73,7 @@ export function TodayFrame({ duo, seat, today, progress, onOpen }: TodayFramePro
         right={seat === "left" ? theirs : mine}
         guide={false}
       >
-        {pose && progress !== "mine" && (
+        {pose && progress === "nobody" && (
           <SeamPoseGuide pose={pose} side="both" className={styles.poseOver} />
         )}
       </JoinedView>
@@ -61,9 +82,9 @@ export function TodayFrame({ duo, seat, today, progress, onOpen }: TodayFramePro
 }
 
 function TodaysPicture(
-  props: Pick<TodayFrameProps, "seat" | "today" | "onOpen"> & { access: Access },
+  props: Pick<TodayFrameProps, "seat" | "today" | "justOpened" | "onOpen"> & { access: Access },
 ) {
-  const { access, seat, today, onOpen } = props;
+  const { access, seat, today, justOpened, onOpen } = props;
   const { photos } = useDayPhotos(access, [today], seat);
   const [both] = photos ?? [];
   return (
@@ -74,7 +95,14 @@ function TodaysPicture(
       aria-label="Open today’s picture"
     >
       {both ? (
-        <RowPhoto row={{ kind: "split", left: both.left, right: both.right }} alt="" />
+        <>
+          <RowPhoto row={{ kind: "split", left: both.left, right: both.right }} alt="" />
+          {justOpened && (
+            <span className={styles.opening} data-side={seat === "left" ? "right" : "left"}>
+              <Envelope className={styles.envelope} flapClassName={styles.flap} />
+            </span>
+          )}
+        </>
       ) : (
         <span className={styles.undeveloped} />
       )}

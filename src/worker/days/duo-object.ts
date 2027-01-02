@@ -112,13 +112,18 @@ export class DuoObject extends DurableObject<Env> {
     return answer(null);
   }
 
-  async read(seatKey: string, day: Day, seat: DuoSeat): Promise<Answer<ArrayBuffer>> {
+  async read(
+    seatKey: string,
+    day: Day,
+    seat: DuoSeat,
+  ): Promise<Answer<{ sealed: ArrayBuffer; isFinal: boolean }>> {
     const caller = await this.#identify(seatKey);
     if (!caller.ok) return caller;
     const { role } = caller.value;
     if (role === "invited") return refuse("forbidden");
     // Nobody sees what the other did before doing it themselves.
-    if (seat !== role && !this.#entry(day)?.ordinal) return refuse("forbidden");
+    const isFinal = Boolean(this.#entry(day)?.ordinal);
+    if (seat !== role && !isFinal) return refuse("forbidden");
     const [row] = this.ctx.storage.sql
       .exec<{ sealed: ArrayBuffer }>(
         "SELECT sealed FROM halves WHERE day = ? AND seat = ?",
@@ -126,7 +131,7 @@ export class DuoObject extends DurableObject<Env> {
         seat,
       )
       .toArray();
-    return row ? answer(row.sealed) : refuse("unavailable");
+    return row ? answer({ sealed: row.sealed, isFinal }) : refuse("unavailable");
   }
 
   async end(key: string): Promise<Answer<null>> {

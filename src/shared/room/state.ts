@@ -23,6 +23,8 @@ export interface RoomState {
   readonly knock: Knock | null;
   readonly countdown: CountdownSeconds;
   readonly mood: Mood;
+  /** Secret Pose. The phones hide the other half while shooting, and show all four in review. */
+  readonly secret: boolean;
   /** One pose prompt id per slot. */
   readonly prompts: readonly string[];
   readonly slots: readonly Slot[];

@@ -50,9 +50,10 @@ export default function PrivacyScreen() {
         <p>
           Both names and every photo are locked on your phones, with a key we never receive. Neither
           of you can see the other’s half of a day until both are in. We keep the locked photos for
-          40 days so you can come back to them, and know only which days have a half. If either of
-          you ends it, we delete everything straight away. If neither of you adds a photo for 90
-          days, we do the same.
+          40 days so you can come back to them, and know only which days have a half. Your browser
+          may keep the locked copies too, so the calendar opens quickly. If either of you ends it,
+          we delete everything straight away. If neither of you adds a photo for 90 days, we do the
+          same.
         </p>
       </Topic>
 

@@ -35,10 +35,46 @@ export const DAILY_POSES = [
   "pass-a-print",
 ] as const;
 
-const FIRST_DAY: Day = "2027-01-01";
+/** What each of them is up to, for days when nobody feels like posing. */
+export const DAILY_MOMENTS = [
+  "your-morning",
+  "eating-now",
+  "my-favourite-colour",
+  "from-your-window",
+  "when-i-call",
+  "todays-shoes",
+  "reminded-you-of-me",
+  "your-weather",
+  "favourite-photo-again",
+  "in-your-cup",
+  "where-you-work",
+  "one-good-thing",
+  "how-tired",
+  "something-green",
+  "cosiest-corner",
+  "last-laugh",
+  "oldest-thing",
+  "small-win",
+  "what-you-hear",
+  "wish-we-shared",
+  "your-street",
+  "busy-hands",
+  "todays-outfit",
+  "say-goodnight",
+] as const;
 
+const FIRST_DAY: Day = "2027-01-01";
+/** From here on a moment and a pose take turns. Days before it keep the pose they were taken with. */
+const MOMENTS_FROM: Day = "2027-01-05";
+
+/** What a date asks for. The same for everyone, and never different when looking back. */
 export function poseOf(day: Day): string {
-  const count = DAILY_POSES.length;
-  const index = ((daysBetween(FIRST_DAY, day) % count) + count) % count;
-  return DAILY_POSES[index] ?? DAILY_POSES[0];
+  const since = daysBetween(MOMENTS_FROM, day);
+  if (since < 0) return inTurn(DAILY_POSES, daysBetween(FIRST_DAY, day));
+  return since % 2 === 0 ? inTurn(DAILY_MOMENTS, since / 2) : inTurn(DAILY_POSES, (since - 1) / 2);
+}
+
+function inTurn(ids: readonly [string, ...string[]], turn: number): string {
+  const count = ids.length;
+  return ids[((turn % count) + count) % count] ?? ids[0];
 }

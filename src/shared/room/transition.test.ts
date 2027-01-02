@@ -149,9 +149,19 @@ describe("every room", () => {
       { type: "set-countdown", seconds: 5 },
       { type: "set-frame", frame: "red-thread" },
       { type: "set-film", film: "milk-tea" },
+      { type: "set-secret", secret: true },
       { type: "admit", knockId: "k1" },
     ];
     for (const command of hostOnly) expect(s.do("guest", command)).toBe("not-allowed");
+  });
+
+  it("settles Secret Pose before the first photo, and keeps it through a retake", () => {
+    const s = session().toFraming();
+    expect(s.state.secret).toBe(false);
+    expect(s.do("host", { type: "set-secret", secret: true })).toBe("ok");
+    expect(s.state.secret).toBe(true);
+    const decorating = session().toDecorating();
+    expect(decorating.do("host", { type: "set-secret", secret: true })).toBe("wrong-phase");
   });
 
   it("does not treat leaving as a change of state", () => {

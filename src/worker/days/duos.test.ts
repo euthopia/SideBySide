@@ -63,6 +63,16 @@ describe("day by day", () => {
     });
   });
 
+  it("lets a browser keep a half only once it can never change", async () => {
+    const { duoId, seatKey } = await pair();
+    const kept = async () =>
+      (await ask("GET", `${duoId}/days/${TODAY}/left`, seatKey)).headers.get("cache-control");
+    await add(duoId, seatKey, LEFT_HALF);
+    expect(await kept()).toBe("no-store");
+    await add(duoId, RIGHT, RIGHT_HALF);
+    expect(await kept()).toMatch(/^private, .*immutable$/);
+  });
+
   it("lets someone replace their half only while the other has not added theirs", async () => {
     const { duoId, seatKey } = await pair();
     await add(duoId, seatKey, RIGHT_HALF);

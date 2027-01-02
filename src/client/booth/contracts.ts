@@ -147,6 +147,12 @@ export interface StripContent {
   readonly firstStrip: boolean;
 }
 
+/** Several finished pictures on one sheet, with a title. */
+export interface MonthContent {
+  readonly title: string;
+  readonly rows: readonly StripRow[];
+}
+
 export type StripLayout = "single" | "double";
 
 export interface StripRenderer {
@@ -156,6 +162,8 @@ export interface StripRenderer {
   card(content: StripContent): Promise<Blob>;
   /** 2160 x 3240 JPEG: two matching copies with complementary edges and a cut guide. */
   sheet(content: StripContent): Promise<Blob>;
+  /** Up to 31 pictures on one sheet, 1080 pixels wide. */
+  month(content: MonthContent): Promise<Blob>;
   /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */
   gif(content: StripContent): Promise<Blob>;
   /** Eight silent seconds of two rooms becoming one strip, as an upright MP4. Loaded on demand. */

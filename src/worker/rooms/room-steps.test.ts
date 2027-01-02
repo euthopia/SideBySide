@@ -38,7 +38,8 @@ async function finish({ hostKeys: { roomId } }: Couple): Promise<void> {
     if (!record) throw new Error("The room is gone");
     const { reveal: _reveal, ...sharing } = record.state.sharing;
     const { film: _film, ...look } = record.state.look;
-    const state = { ...record.state, phase: "finished", sharing, look };
+    const { secret: _secret, ...earlier } = record.state;
+    const state = { ...earlier, phase: "finished", sharing, look };
     storage.kv.put("room", { ...record, state });
   });
   await evictDurableObject(roomObject(roomId));
@@ -77,7 +78,7 @@ describe("steps of a live room", () => {
 });
 
 describe("a room from an earlier release", () => {
-  it("learns about new kinds of sharing, and about film", async () => {
+  it("learns about new kinds of sharing, film and Secret Pose", async () => {
     const couple = await seatCouple();
     await finish(couple);
     const state = await runInDurableObject(
@@ -89,5 +90,6 @@ describe("a room from an earlier release", () => {
     );
     expect(state?.sharing.reveal).toEqual({ status: "private" });
     expect(state?.look.film).toBe("original");
+    expect(state?.secret).toBe(false);
   });
 });

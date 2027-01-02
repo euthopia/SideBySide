@@ -2,9 +2,10 @@ import { promptText } from "@shared/booth/prompts.ts";
 import { addDays, type Day } from "@shared/days/calendar.ts";
 import { poseOf } from "@shared/days/daily-pose.ts";
 import type { DayEntry, DuoSeat } from "@shared/days/protocol.ts";
-import { type Duo, savedDuos, stripProgress } from "../../days/index.ts";
+import { useState } from "react";
+import { type Duo, rememberDuo, savedDuos, stripProgress } from "../../days/index.ts";
 import { Button, Screen } from "../../ui/index.ts";
-import { Album } from "./Album.tsx";
+import { Calendar } from "./Calendar.tsx";
 import type { Place } from "./DuoScreen.tsx";
 import { DuoSettings } from "./DuoSettings.tsx";
 import styles from "./days.module.css";
@@ -32,11 +33,22 @@ function progressOf(days: readonly DayEntry[], day: Day, seat: DuoSeat): Progres
   return theirs ? "theirs" : "nobody";
 }
 
-/** Today first, then the strip it counts towards, then the days behind it. */
+/** Today first, then the strip it counts towards, then the month behind it. */
 export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
   const { access, partnerName, days, finished } = duo;
   const name = partnerName ?? "your other half";
   const progress = progressOf(days, today, seat);
+  const [openedDay, setOpenedDay] = useState(() => savedDuos.find(access.id)?.openedDay);
+  const isSealed = progress === "both" && openedDay !== today;
+  const [justOpened, setJustOpened] = useState(false);
+  const open = () => {
+    rememberDuo(access.id, { openedDay: today });
+    setOpenedDay(today);
+    setJustOpened(true);
+  };
+  // Nothing else on the page may give away what is in the envelope.
+  if (isSealed) return <SealedDay duo={duo} seat={seat} today={today} onOpen={open} />;
+
   const yesterday = addDays(today, -1);
   const isYesterdayOpen =
     finished > 0 && ["nobody", "theirs"].includes(progressOf(days, yesterday, seat));
@@ -53,6 +65,7 @@ export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
           seat={seat}
           today={today}
           progress={progress}
+          justOpened={justOpened}
           onOpen={() => onGo({ at: "picture", day: today })}
         />
       }
@@ -74,8 +87,36 @@ export function DuoHome({ duo, seat, today, onGo }: DuoHomeProps) {
         seen={savedDuos.find(access.id)?.stripsSeen ?? 0}
         onOpen={(latest) => onGo({ at: "strip", days: latest })}
       />
-      <Album duo={duo} seat={seat} except={today} onOpen={(day) => onGo({ at: "picture", day })} />
+      <Calendar
+        duo={duo}
+        seat={seat}
+        today={today}
+        onOpen={(day) => onGo({ at: "picture", day })}
+        onPrintMonth={(month, printed) => onGo({ at: "month", month, days: printed })}
+      />
       <DuoSettings access={access} partnerName={partnerName} today={today} />
+    </Screen>
+  );
+}
+
+interface SealedDayProps {
+  readonly duo: Duo;
+  readonly seat: DuoSeat;
+  readonly today: Day;
+  readonly onOpen: () => void;
+}
+
+/** Both halves are in and this person hasn't looked yet. That moment gets the page to itself. */
+function SealedDay({ duo, seat, today, onOpen }: SealedDayProps) {
+  const name = duo.partnerName ?? "Your other half";
+  return (
+    <Screen
+      title={`From ${name}, for today`}
+      back="/"
+      figure={<TodayFrame duo={duo} seat={seat} today={today} progress="theirs" isMineIn />}
+      actions={<Button onClick={onOpen}>Open it</Button>}
+    >
+      <p role="status">You’ve both done today: {promptText(poseOf(today))}</p>
     </Screen>
   );
 }
@@ -88,9 +129,9 @@ const TITLES: Readonly<Partial<Record<Progress, string>>> = {
 function statusOf(progress: Progress, name: string, today: Day): string {
   switch (progress) {
     case "nobody":
-      return `Today’s pose for you and ${name}. Take your half whenever you have a minute.`;
+      return `Today, for you and ${name}. Take your half whenever you have a minute.`;
     case "theirs":
-      return `${name} has done theirs. Add yours to see it.`;
+      return `${name} has taken theirs, and it’s waiting in the envelope. Take yours to open it.`;
     case "mine":
       return `You’ll both see the picture when ${name} adds the other half.`;
     case "both":

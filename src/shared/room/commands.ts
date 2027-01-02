@@ -21,6 +21,8 @@ export const roomCommandSchema = v.variant("type", [
   v.object({ type: v.literal("turn-away"), knockId: id }),
   v.object({ type: v.literal("set-countdown"), seconds: v.picklist(COUNTDOWN_SECONDS) }),
   v.object({ type: v.literal("set-mood"), mood: v.picklist(MOODS) }),
+  /** Secret Pose: nobody sees the other half until all four are taken. */
+  v.object({ type: v.literal("set-secret"), secret: v.boolean() }),
   v.object({ type: v.literal("start") }),
   v.object({ type: v.literal("set-frame"), frame: v.picklist(FRAME_IDS) }),
   v.object({ type: v.literal("set-film"), film: v.picklist(FILM_IDS) }),
