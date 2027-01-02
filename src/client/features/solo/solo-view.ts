@@ -25,6 +25,7 @@ export function soloStripContent({ photos, look }: SoloSnapshot): StripContent |
   const city = look.city === null ? null : findCity(look.city);
   return {
     frame: look.frame,
+    film: look.film,
     rows: taken.map((photo) => ({ kind: "full", photo })),
     date: look.showDate ? formatPrintDate(new Date()) : null,
     places: city ? [city.name] : [],

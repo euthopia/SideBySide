@@ -1,7 +1,7 @@
 import { detectInAppBrowser, OpenInBrowserHelp } from "../../../app/browser-handoff/index.ts";
 import { CarryOnByPhone, isAtComputer } from "../../../app/phone-handoff/index.ts";
 import type { CameraFault } from "../../../booth/contracts.ts";
-import { Button, ScreenTitle } from "../../../ui/index.ts";
+import { Button, ButtonLink, ScreenTitle } from "../../../ui/index.ts";
 import styles from "./CameraHelp.module.css";
 import { explainFault } from "./camera-faults.ts";
 
@@ -29,6 +29,9 @@ export function CameraHelp({ fault, onRetry, continueAt, onLeave }: CameraHelpPr
         Try again
       </Button>
       {canHandOver && !phoneFirst && <CarryOnByPhone url={url} variant="secondary" />}
+      <ButtonLink to="/style/cherry-flash/red-thread" variant="quiet">
+        Look at the films and papers
+      </ButtonLink>
       <Button variant="quiet" onClick={onLeave}>
         Leave
       </Button>

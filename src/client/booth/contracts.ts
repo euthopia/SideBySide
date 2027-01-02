@@ -2,7 +2,7 @@
  * The seams between the client's modules. Screens depend on these types and never on WebRTC,
  * WebSockets, getUserMedia or canvas directly.
  */
-import type { CountdownSeconds, FrameId, Mood, Seat } from "@shared/booth/vocabulary.ts";
+import type { CountdownSeconds, FilmId, FrameId, Mood, Seat } from "@shared/booth/vocabulary.ts";
 import type { Rejection, RoomCommand } from "@shared/room/commands.ts";
 import type { RoomState } from "@shared/room/state.ts";
 import type { Observable } from "./observable.ts";
@@ -97,6 +97,7 @@ export interface SoloSnapshot {
 
 export interface SoloLook {
   readonly frame: FrameId;
+  readonly film: FilmId;
   readonly showDate: boolean;
   readonly city: string | null;
 }
@@ -122,6 +123,12 @@ export interface SoloSession extends Observable<SoloSnapshot> {
 
 /* --------------------------------------------------------------------- Strip: client/strip */
 
+/** The two choices that make one strip look unlike another. Safe to pass around: it says nothing about anyone. */
+export interface Style {
+  readonly film: FilmId;
+  readonly frame: FrameId;
+}
+
 export type StripRow =
   | { readonly kind: "split"; readonly left: Blob; readonly right: Blob }
   | { readonly kind: "full"; readonly photo: Blob };
@@ -129,6 +136,7 @@ export type StripRow =
 /** Everything needed to draw a strip. The same content always draws the same pixels. */
 export interface StripContent {
   readonly frame: FrameId;
+  readonly film: FilmId;
   readonly rows: readonly StripRow[];
   /** Already formatted for display, e.g. "1 January 2027". Null hides the line. */
   readonly date: string | null;

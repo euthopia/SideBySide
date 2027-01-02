@@ -32,7 +32,7 @@ export function createStripRenderer(): StripRenderer {
         printStrip(content),
       ]);
       const photos = await Promise.all(
-        content.rows.map((row, index) => developRow(row, PHOTO, index)),
+        content.rows.map((row, index) => developRow(row, PHOTO, index, content.film)),
       );
       return filmReveal({ photos, strip, content });
     },
@@ -71,7 +71,7 @@ async function prepare(
   if (!place) return [];
   const size = { width: place.width * scale, height: place.height * scale };
   const [photos] = await Promise.all([
-    Promise.all(content.rows.map((row, index) => developRow(row, size, index))),
+    Promise.all(content.rows.map((row, index) => developRow(row, size, index, content.film))),
     loadLettering(),
   ]);
   return photos;

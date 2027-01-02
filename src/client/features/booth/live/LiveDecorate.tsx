@@ -1,10 +1,13 @@
 import { findCity } from "@shared/booth/cities.ts";
 import { partnerOf } from "@shared/booth/vocabulary.ts";
-import type { LiveSession } from "../../../booth/contracts.ts";
-import { frameDetails } from "../../../strip/index.ts";
+import { useMemo } from "react";
+import type { LiveSession, StripRow } from "../../../booth/contracts.ts";
+import { filmDetails, frameDetails } from "../../../strip/index.ts";
+import { useIsOn } from "../../../switches/index.ts";
 import type { Rendered } from "../hooks/useRendered.ts";
 import { CityField } from "../stages/CityField.tsx";
 import { DecorateStage } from "../stages/DecorateStage.tsx";
+import { FilmPicker } from "../stages/FilmPicker.tsx";
 import { FramePicker } from "../stages/FramePicker.tsx";
 import { SwitchRow } from "../stages/SwitchRow.tsx";
 import { Approval } from "./Approval.tsx";
@@ -26,6 +29,9 @@ export function LiveDecorate({ seated, session, strip, reconnecting }: LiveDecor
   const name = partnerName(seated);
   const partnerCity = look.cities[partnerOf(seat)];
   const frame = frameDetails[look.frame];
+  const film = filmDetails(look.film);
+  const hasFilms = useIsOn("films");
+  const sample = useFirstPhoto(seated);
 
   return (
     <DecorateStage
@@ -44,11 +50,23 @@ export function LiveDecorate({ seated, session, strip, reconnecting }: LiveDecor
           <div aria-live="polite">
             <h2 className={styles.title}>{frame.name}</h2>
             <p>{frame.description}.</p>
+            {look.film !== "original" && (
+              <p>
+                On {film.name} film. {film.character}.
+              </p>
+            )}
           </div>
         )
       }
       details={
         <>
+          {isHost && hasFilms && sample && (
+            <FilmPicker
+              value={look.film}
+              sample={sample}
+              onChange={(next) => session.send({ type: "set-film", film: next })}
+            />
+          )}
           <CityField
             label="Your city"
             hint="Optional. Printed at the bottom of the strip."
@@ -79,4 +97,13 @@ export function LiveDecorate({ seated, session, strip, reconnecting }: LiveDecor
       action={<Approval seated={seated} session={session} />}
     />
   );
+}
+
+/** The same object until the photo itself changes, so the contact sheet is developed once. */
+function useFirstPhoto({ room, stills }: SeatedRoom): StripRow | null {
+  const take = room.slots[0]?.kept;
+  const halves = take && stills.get(take.id);
+  const left = halves?.host;
+  const right = halves?.guest;
+  return useMemo(() => (left && right ? { kind: "split", left, right } : null), [left, right]);
 }

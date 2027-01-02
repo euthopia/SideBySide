@@ -1,5 +1,5 @@
 import { FRAME_ASPECT } from "@shared/booth/vocabulary.ts";
-import type { Camera, SoloSession } from "../booth/contracts.ts";
+import type { Camera, SoloSession, Style } from "../booth/contracts.ts";
 import { Store } from "../booth/observable.ts";
 import { fireAt, MAX_LATENESS_MS } from "../camera/index.ts";
 import { createSoloState, reduceSolo, type SoloEvent, type SoloShot } from "./rules.ts";
@@ -10,8 +10,8 @@ const now = () => performance.now();
 const context = () => ({ now: now(), random: Math.random });
 
 /** The one-phone booth. Photos live only in memory and never leave the device. */
-export function createSoloSession(): SoloSession {
-  const store = new Store(createSoloState(context()));
+export function createSoloSession(style?: Style): SoloSession {
+  const store = new Store(createSoloState(context(), style));
   let camera: Camera | null = null;
   let scheduled: SoloShot | null = null;
   let cancelShutter = (): void => undefined;

@@ -20,6 +20,7 @@ const StartHeartScreen = lazy(() => import("../features/heart/StartHeartScreen.t
 const HeartScreen = lazy(() => import("../features/heart/HeartScreen.tsx"));
 const DaysScreen = lazy(() => import("../features/days/DaysScreen.tsx"));
 const DuoScreen = lazy(() => import("../features/days/DuoScreen.tsx"));
+const StyleScreen = lazy(() => import("../features/studio/StyleScreen.tsx"));
 const DeskScreen = lazy(() => import("../features/desk/DeskScreen.tsx"));
 const NotFoundScreen = lazy(() => import("./NotFoundScreen.tsx"));
 
@@ -47,6 +48,11 @@ export function App() {
           <Route path="/days" component={DaysScreen} />
           <Route path="/days/:duoId">
             {({ duoId }) => <DuoScreen key={duoId} duoId={duoId} />}
+          </Route>
+          <Route path="/style/:film/:frame">
+            {({ film, frame }) => (
+              <StyleScreen key={`${film} ${frame}`} film={film} frame={frame} />
+            )}
           </Route>
           <Route path="/privacy" component={PrivacyScreen} />
           <Route path="/report" component={ReportScreen} />

@@ -12,6 +12,7 @@ const PAGES = [
   "/days",
   "/desk",
   "/continue",
+  "/style/milk-tea/ivory-classic",
   "/nowhere",
 ];
 const SIZES = [

@@ -66,6 +66,7 @@ function isSameStrip(a: StripContent | null, b: StripContent | null): boolean {
   if (!a || !b) return a === b;
   return (
     a.frame === b.frame &&
+    a.film === b.film &&
     a.date === b.date &&
     a.distance === b.distance &&
     a.firstStrip === b.firstStrip &&

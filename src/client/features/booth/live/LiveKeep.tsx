@@ -5,6 +5,7 @@ import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
 import { useIsOn } from "../../../switches/index.ts";
 import { Button, ButtonLink, Dialog, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
+import { SendStyle } from "../../studio/SendStyle.tsx";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../hooks/useKeepsake.ts";
 import { useReveal } from "../hooks/useReveal.ts";
@@ -130,6 +131,7 @@ export function LiveKeep({
             <Button variant="quiet" onClick={onMakeAnother}>
               Make another
             </Button>
+            <SendStyle style={room.look} variant="quiet" />
           </div>
           {canDoDays && (
             <div className={styles.everyDay}>

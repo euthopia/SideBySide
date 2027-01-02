@@ -36,6 +36,7 @@ export function PictureKeepsake(props: PictureKeepsakeProps) {
     () =>
       renderer.card({
         frame: "ivory-classic",
+        film: "original",
         rows: [{ kind: "split", left, right }],
         date,
         places: [],

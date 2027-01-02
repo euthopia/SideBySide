@@ -1,0 +1,76 @@
+.picker {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker legend {
+  padding: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* A length of film, sprocket holes and all. */
+.negatives {
+  --hole: radial-gradient(circle, rgb(255 246 234 / 0.85) 2.5px, transparent 3px);
+
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-photo);
+  background:
+    var(--hole) 0 3px / 14px 10px repeat-x,
+    var(--hole) 0 calc(100% - 3px) / 14px 10px repeat-x,
+    #171312;
+  color: #fff6ea;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.negatives label {
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: var(--space-1);
+  width: 6.5rem;
+  font-size: var(--text-xs);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+.negatives input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.frame {
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.negatives label:has(:checked) .frame {
+  outline: 2px solid #fff6ea;
+  outline-offset: 2px;
+}
+
+.negatives label:has(:checked) span {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.negatives label:has(:focus-visible) {
+  outline: 2px solid #fff6ea;
+  outline-offset: 5px;
+}
+
+.character {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}

@@ -11,7 +11,7 @@ import { ReturnToHeart } from "./ReturnToHeart.tsx";
 import { TodayWith } from "./TodayWith.tsx";
 import { Ways } from "./Ways.tsx";
 
-const Papers = lazy(() => import("./Papers.tsx"));
+const Studio = lazy(() => import("../studio/Studio.tsx"));
 
 export default function HomeScreen() {
   return (
@@ -53,10 +53,10 @@ export default function HomeScreen() {
       </div>
       <Ways />
       <section className={styles.papers} data-theme="booth" aria-labelledby="papers-title">
-        <h2 id="papers-title">Pick your paper</h2>
-        <div className={styles.papersRow}>
+        <h2 id="papers-title">Pick your film and paper</h2>
+        <div className={styles.studio}>
           <Suspense>
-            <Papers />
+            <Studio />
           </Suspense>
         </div>
       </section>

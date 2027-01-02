@@ -33,6 +33,7 @@ export function DuoStrip({ duo, seat, days, onLeave }: DuoStripProps) {
     () =>
       photos && {
         frame: "red-thread",
+        film: "original",
         rows: photos.map(({ left, right }) => ({ kind: "split", left, right })),
         date: formatPrintDays(days),
         places: [],

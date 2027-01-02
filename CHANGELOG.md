@@ -2,6 +2,15 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.13.0 (2027-01-02)
+
+### Added
+
+- Six films of our own: Cherry Flash, Milk Tea, Seoul Diary, Tokyo 2004, Silver Kiss and Picnic. Choose one from a contact sheet of your own photo. It carries through to the strip, the GIF and the video.
+- Every film but Original first brings the light in your two rooms closer together, so a warm lamp and a cold window sit on one strip.
+- Try every film on every paper on the home page, then start with the one you like.
+- Share a style. The link opens that exact film and paper, and never a photo, a name or a booth.
+
 ## 0.12.0 (2027-01-02)
 
 ### Added

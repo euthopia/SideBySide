@@ -5,7 +5,7 @@ import {
   RETAKES_PER_SLOT,
   SHOTS_PER_STRIP,
 } from "@shared/booth/vocabulary.ts";
-import type { SoloLook, SoloSnapshot } from "../booth/contracts.ts";
+import type { SoloLook, SoloSnapshot, Style } from "../booth/contracts.ts";
 
 /** Time to read the pose prompt before the numbers start. */
 const POSE_LEAD_MS = 1800;
@@ -37,13 +37,13 @@ export interface SoloContext {
   readonly random: () => number;
 }
 
-export function createSoloState(context: SoloContext): SoloSnapshot {
+export function createSoloState(context: SoloContext, style: Partial<Style> = {}): SoloSnapshot {
   const settings = { countdown: 3, mood: "sweet", group: false } as const;
   return {
     ...settings,
     ...emptyStrip(),
     prompts: pickPrompts(settings, SHOTS_PER_STRIP, [], context),
-    look: { frame: "ivory-classic", showDate: true, city: null },
+    look: { frame: "ivory-classic", film: "original", ...style, showDate: true, city: null },
   };
 }
 

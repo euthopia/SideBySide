@@ -13,6 +13,7 @@ import { KeepStage } from "../booth/stages/KeepStage.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
+import { SendStyle } from "../studio/SendStyle.tsx";
 import { FarAwayOffer } from "./FarAwayOffer.tsx";
 import { ShareAfterAsking } from "./ShareAfterAsking.tsx";
 import styles from "./SoloKeep.module.css";
@@ -77,6 +78,7 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
             <Button variant="quiet" onClick={session.startOver}>
               Make another
             </Button>
+            <SendStyle style={snapshot.look} variant="quiet" />
           </div>
           <PrivacyNote mode="solo" />
         </>

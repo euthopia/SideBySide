@@ -1,7 +1,8 @@
-import { FRAME_ASPECT, HALF_ASPECT } from "@shared/booth/vocabulary.ts";
+import { type FilmId, FRAME_ASPECT, HALF_ASPECT } from "@shared/booth/vocabulary.ts";
 import type { StripRow } from "../booth/contracts.ts";
-import { type Canvas, createCanvas, type Pen } from "./canvas.ts";
-import { developFilm } from "./film.ts";
+import { type Canvas, createCanvas, isolated, type Pen } from "./canvas.ts";
+import { developFilm, matchLight } from "./film.ts";
+import { FILMS, type Film } from "./films.ts";
 import { centreCrop, type Rect, splitAtSeam } from "./geometry.ts";
 
 /** Decodes a row and develops it at the exact size it will be printed. */
@@ -9,6 +10,7 @@ export async function developRow(
   row: StripRow,
   size: { width: number; height: number },
   seed: number,
+  film: FilmId,
 ): Promise<HTMLCanvasElement> {
   const { canvas, pen }: Canvas = createCanvas(size.width, size.height);
   const frame = { x: 0, y: 0, width: canvas.width, height: canvas.height };
@@ -22,9 +24,42 @@ export async function developRow(
     ]);
   }
   const image = pen.getImageData(0, 0, canvas.width, canvas.height);
-  developFilm(image.data, canvas.width, seed);
+  // The original leaves each room as it was. Every other film is one look laid over both.
+  if (film !== "original" && row.kind === "split") matchLight(image.data, canvas.width);
+  developFilm(image.data, canvas.width, seed, film);
   pen.putImageData(image, 0, 0);
+  if (film !== "original") finish(canvas, pen, FILMS[film]);
   return canvas;
+}
+
+/** What light does in the lens, rather than on the film: a glow, and darker corners. */
+function finish(canvas: HTMLCanvasElement, pen: Pen, film: Film): void {
+  const { width, height } = canvas;
+  if (film.bloom > 0) {
+    // Shrinking and stretching blurs in every browser. Canvas filters are missing from some iPhones.
+    const small = createCanvas(Math.max(width / 32, 4), Math.max(height / 32, 3));
+    small.pen.drawImage(canvas, 0, 0, small.canvas.width, small.canvas.height);
+    isolated(pen, () => {
+      pen.globalCompositeOperation = "screen";
+      pen.globalAlpha = film.bloom;
+      pen.drawImage(small.canvas, 0, 0, width, height);
+    });
+  }
+  if (film.falloff > 0) {
+    const reach = Math.hypot(width, height) / 2;
+    const corners = pen.createRadialGradient(
+      width / 2,
+      height / 2,
+      reach * 0.45,
+      width / 2,
+      height / 2,
+      reach,
+    );
+    corners.addColorStop(0, "rgb(20 4 8 / 0)");
+    corners.addColorStop(1, `rgb(20 4 8 / ${film.falloff})`);
+    pen.fillStyle = corners;
+    pen.fillRect(0, 0, width, height);
+  }
 }
 
 async function drawPhoto(pen: Pen, photo: Blob, target: Rect, aspect: number): Promise<void> {
