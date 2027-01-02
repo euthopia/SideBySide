@@ -7,7 +7,8 @@ import {
   visitSchema,
 } from "@shared/days/protocol.ts";
 import { unwrap } from "../http/answer.ts";
-import { HttpError, json } from "../http/errors.ts";
+import { done, HttpError, json } from "../http/errors.ts";
+import { objectId } from "../http/object-id.ts";
 import { bearerToken, readJson, readSealed } from "../http/request.ts";
 import { type Route, type RouteContext, route } from "../http/router.ts";
 import { sealedResponse } from "../http/sealed-response.ts";
@@ -15,15 +16,7 @@ import { duoObject } from "../objects.ts";
 import { randomToken } from "../secrets.ts";
 import { assertSwitchedOn } from "../switches/switches.ts";
 
-const DUO_ID = /^[\w-]{22}$/;
-const done = (): Response => new Response(null, { status: 204 });
-
-/** Checked before the duo is contacted, so made-up addresses never wake one. */
-function duoAt({ params }: RouteContext) {
-  const { duoId = "" } = params;
-  if (!DUO_ID.test(duoId)) throw new HttpError(404, "unavailable");
-  return duoObject(duoId);
-}
+const duoAt = ({ params: { duoId } }: RouteContext) => duoObject(objectId(duoId));
 
 function dayIn({ params }: RouteContext): string {
   const { day = "" } = params;

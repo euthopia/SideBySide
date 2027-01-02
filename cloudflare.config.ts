@@ -12,7 +12,7 @@ const LOCAL = {
   name: "local",
   worker: "sidebyside-local",
   domain: null,
-  rateLimitNamespaces: { create: "7391", invite: "7392", event: "7393" },
+  rateLimitNamespaces: { create: "7391", invite: "7392", event: "7393", party: "7394" },
 };
 
 export default defineConfig(({ mode }) => {
@@ -37,12 +37,15 @@ export default defineConfig(({ mode }) => {
         CREATE_LIMITER: perMinute(rateLimitNamespaces.create, 20),
         INVITE_LIMITER: perMinute(rateLimitNamespaces.invite, 30),
         EVENT_LIMITER: perMinute(rateLimitNamespaces.event, 120),
+        // Every guest at a venue shares one address.
+        PARTY_LIMITER: perMinute(rateLimitNamespaces.party, 900),
       },
       exports: {
         RoomObject: exports.durableObject({ storage: "sqlite" }),
         InviteCodeObject: exports.durableObject({ storage: "sqlite" }),
         DuoObject: exports.durableObject({ storage: "sqlite" }),
         HeartObject: exports.durableObject({ storage: "sqlite" }),
+        PartyObject: exports.durableObject({ storage: "sqlite" }),
         LedgerObject: exports.durableObject({ storage: "sqlite" }),
       },
     },

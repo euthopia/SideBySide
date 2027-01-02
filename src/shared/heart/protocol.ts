@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { phoneKeySchema } from "../access/key.ts";
 
 /**
  * Finish My Heart: one picture made in turns. The server passes two sealed packets and never holds
@@ -35,7 +36,7 @@ export interface HeartView {
  * phone makes its own key and keeps it first, so asking again after a lost answer works.
  */
 export const claimHeartSchema = v.object({
-  recipientKey: v.pipe(v.string(), v.regex(/^[\w-]{43}$/)),
+  recipientKey: phoneKeySchema,
 });
 
 /**

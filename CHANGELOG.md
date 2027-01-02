@@ -2,6 +2,12 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.28.0 (2027-01-02)
+
+### Changed
+
+- The server learns about private parties. Nothing looks different yet: the screens come in the next version, because a release that adds a new kind of storage can't be rolled back past.
+
 ## 0.27.0 (2027-01-02)
 
 ### Added

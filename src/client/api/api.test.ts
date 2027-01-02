@@ -101,7 +101,7 @@ describe("savedSeat", () => {
     expect(savedSeat.load()).toBeNull();
   });
 
-  it("treats blocked storage as having no seat", () => {
+  it("keeps the seat for as long as the page is open where storage is blocked", () => {
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new DOMException("", "SecurityError");
@@ -111,6 +111,8 @@ describe("savedSeat", () => {
       },
     });
     expect(() => savedSeat.save(seat)).not.toThrow();
+    expect(savedSeat.load()).toEqual(seat);
+    savedSeat.clear();
     expect(savedSeat.load()).toBeNull();
   });
 });

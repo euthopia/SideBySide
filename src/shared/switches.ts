@@ -2,6 +2,7 @@
 export const SWITCHES = [
   "hearts",
   "days",
+  "parties",
   "films",
   "secret-pose",
   "gif",

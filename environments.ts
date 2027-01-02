@@ -4,19 +4,19 @@ export const ENVIRONMENTS = {
     worker: "sidebyside-sit",
     domain: "sidebyside-sit.cognitivexr.app",
     branch: "main",
-    rateLimitNamespaces: { create: "7321", invite: "7322", event: "7323" },
+    rateLimitNamespaces: { create: "7321", invite: "7322", event: "7323", party: "7324" },
   },
   uat: {
     worker: "sidebyside-uat",
     domain: "sidebyside-uat.cognitivexr.app",
     branch: "uat",
-    rateLimitNamespaces: { create: "7311", invite: "7312", event: "7313" },
+    rateLimitNamespaces: { create: "7311", invite: "7312", event: "7313", party: "7314" },
   },
   production: {
     worker: "sidebyside",
     domain: "sidebyside.cognitivexr.app",
     branch: "production",
-    rateLimitNamespaces: { create: "7301", invite: "7302", event: "7303" },
+    rateLimitNamespaces: { create: "7301", invite: "7302", event: "7303", party: "7304" },
   },
 } as const;
 

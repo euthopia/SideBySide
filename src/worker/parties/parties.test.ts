@@ -1,0 +1,239 @@
+import { runDurableObjectAlarm } from "cloudflare:test";
+import {
+  CONTRIBUTOR_HEADER,
+  type CreatePartyResponse,
+  DOOR_STAYS_OPEN_MS,
+  MAX_CONTRIBUTIONS_EACH,
+  MAX_CONTRIBUTORS,
+  MAX_SEALED_CONTRIBUTION_BYTES,
+  PARTY_KEPT_MS,
+  type PartyView,
+  PLANNED_AHEAD_MS,
+} from "@shared/party/protocol.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { partyObject } from "../objects.ts";
+import { bearer, call, post } from "../testing/api.ts";
+
+const ORGANISER = "o".repeat(43);
+const GUEST = "g".repeat(43);
+const HOUR = 3_600_000;
+const STRIP = new Uint8Array([7, 7, 7]);
+
+const keyOf = (phone: number) => `phone-${phone}`.padEnd(43, "x");
+const idOf = (number: number) => `strip-${number}`.padEnd(22, "x");
+
+const plan = (change: object = {}) => ({
+  organiserKey: ORGANISER,
+  guestKey: GUEST,
+  details: "ZGV0YWlscw",
+  keyring: "a2V5cmluZw",
+  endsAt: Date.now() + 5 * HOUR,
+  ...change,
+});
+
+const start = async (change?: object): Promise<string> =>
+  ((await (await post("/api/parties", plan(change))).json()) as CreatePartyResponse).partyId;
+
+const ask = (method: string, path: string, key: string, init: RequestInit = {}) =>
+  call(`/api/parties/${path}`, {
+    method,
+    ...init,
+    headers: { ...bearer(key), ...(init.headers as Record<string, string>) },
+  });
+
+const give = async (party: string, id: string, phone = 1, body: BodyInit = STRIP, key = GUEST) =>
+  (
+    await ask("PUT", `${party}/contributions/${id}`, key, {
+      body,
+      headers: { [CONTRIBUTOR_HEADER]: keyOf(phone) },
+    })
+  ).status;
+const takeBack = async (party: string, id: string, phone: number) =>
+  (
+    await ask("DELETE", `${party}/contributions/${id}`, GUEST, {
+      headers: { [CONTRIBUTOR_HEADER]: keyOf(phone) },
+    })
+  ).status;
+const view = async (party: string, key: string): Promise<PartyView> =>
+  (await ask("GET", party, key)).json();
+const door = (party: string, key: string, open: boolean) =>
+  ask("PUT", `${party}/door`, key, { body: JSON.stringify({ open }) });
+const idsIn = (seen: PartyView) =>
+  seen.role === "organiser" ? seen.contributions.map(({ id }) => id) : null;
+
+afterEach(() => vi.useRealTimers());
+
+describe("a party", () => {
+  it("collects strips that only the organiser can fetch", async () => {
+    const party = await start();
+    expect(await give(party, idOf(1), 1)).toBe(204);
+    expect(await give(party, idOf(2), 2)).toBe(204);
+
+    expect(await view(party, ORGANISER)).toMatchObject({
+      role: "organiser",
+      keyring: "a2V5cmluZw",
+      contributions: [
+        { id: idOf(1), contributor: 1 },
+        { id: idOf(2), contributor: 2 },
+      ],
+      contributors: 2,
+    });
+    const fetched = await ask("GET", `${party}/contributions/${idOf(1)}`, ORGANISER);
+    expect(new Uint8Array(await fetched.arrayBuffer())).toEqual(STRIP);
+    expect(fetched.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("tells a guest its details and nothing about anyone else", async () => {
+    const party = await start();
+    await give(party, idOf(1));
+    const seen = await view(party, GUEST);
+    expect(Object.keys(seen).toSorted()).toEqual(
+      ["closesAt", "details", "erasedAt", "isOpen", "role"].toSorted(),
+    );
+    expect((await ask("GET", `${party}/contributions/${idOf(1)}`, GUEST)).status).toBe(403);
+  });
+
+  it("is nothing at all to somebody without a key", async () => {
+    const party = await start();
+    for (const key of ["", "z".repeat(43)]) {
+      expect((await ask("GET", party, key)).status).toBe(401);
+      expect(await give(party, idOf(1), 1, STRIP, key)).toBe(401);
+    }
+    expect((await ask("GET", "n".repeat(22), ORGANISER)).status).toBe(404);
+    expect((await ask("GET", "short", ORGANISER)).status).toBe(404);
+  });
+});
+
+describe("giving", () => {
+  it("counts a repeated request once, and never lets one phone replace another’s", async () => {
+    const party = await start();
+    await give(party, idOf(1), 1);
+    expect(await give(party, idOf(1), 1)).toBe(204);
+    expect(await give(party, idOf(1), 2)).toBe(403);
+    expect(idsIn(await view(party, ORGANISER))).toEqual([idOf(1)]);
+  });
+
+  it("is for guests", async () => {
+    const party = await start();
+    expect(await give(party, idOf(1), 1, STRIP, ORGANISER)).toBe(403);
+  });
+
+  it("needs to know which phone it is", async () => {
+    const party = await start();
+    const path = `${party}/contributions/${idOf(1)}`;
+    expect((await ask("PUT", path, GUEST, { body: STRIP })).status).toBe(400);
+  });
+
+  it("has room for a few from each phone, and for so many phones", async () => {
+    const party = await start();
+    for (let strip = 0; strip < MAX_CONTRIBUTIONS_EACH; strip++) {
+      expect(await give(party, idOf(strip), 1)).toBe(204);
+    }
+    expect(await give(party, idOf(99), 1)).toBe(409);
+    for (let phone = 2; phone <= MAX_CONTRIBUTORS; phone++) {
+      expect(await give(party, idOf(100 + phone), phone)).toBe(204);
+    }
+    expect(await give(party, idOf(999), MAX_CONTRIBUTORS + 1)).toBe(409);
+    // Someone already in can still give another.
+    expect(await give(party, idOf(998), 2)).toBe(204);
+  });
+
+  it("refuses strips that are empty or too large", async () => {
+    const party = await start();
+    expect(await give(party, idOf(1), 1, new Uint8Array())).toBe(400);
+    const tooLarge = new Uint8Array(MAX_SEALED_CONTRIBUTION_BYTES + 1);
+    expect(await give(party, idOf(1), 1, tooLarge)).toBe(413);
+    expect(await give(party, idOf(1), 1, tooLarge.slice(1))).toBe(204);
+  });
+});
+
+describe("taking back", () => {
+  it("is for the phone that gave it, and for the organiser", async () => {
+    const party = await start();
+    await give(party, idOf(1), 1);
+    await give(party, idOf(2), 2);
+    expect(await takeBack(party, idOf(1), 2)).toBe(403);
+    expect(await takeBack(party, idOf(1), 1)).toBe(204);
+    expect((await ask("DELETE", `${party}/contributions/${idOf(2)}`, ORGANISER)).status).toBe(204);
+    expect(await view(party, ORGANISER)).toMatchObject({ contributions: [], contributors: 0 });
+    // Gone is gone, whoever asks again.
+    expect(await takeBack(party, idOf(1), 1)).toBe(204);
+  });
+
+  it("lasts, even when a phone asks again to give what was removed", async () => {
+    const party = await start();
+    await give(party, idOf(1), 1);
+    await ask("DELETE", `${party}/contributions/${idOf(1)}`, ORGANISER);
+    expect(await give(party, idOf(1), 1)).toBe(204);
+    expect(idsIn(await view(party, ORGANISER))).toEqual([]);
+  });
+
+  it("still works after the door has closed", async () => {
+    const party = await start();
+    await give(party, idOf(1), 1);
+    await door(party, ORGANISER, false);
+    expect(await takeBack(party, idOf(1), 1)).toBe(204);
+  });
+});
+
+describe("the door", () => {
+  it("is the organiser’s to close and open again", async () => {
+    const party = await start();
+    expect((await door(party, GUEST, false)).status).toBe(403);
+    expect((await door(party, ORGANISER, false)).status).toBe(204);
+    expect((await view(party, GUEST)).isOpen).toBe(false);
+    expect(await give(party, idOf(1))).toBe(403);
+    await door(party, ORGANISER, true);
+    expect(await give(party, idOf(1))).toBe(204);
+  });
+
+  it("closes by itself two days after the party, whatever the organiser says", async () => {
+    const endsAt = Date.now() + HOUR;
+    const party = await start({ endsAt });
+    vi.useFakeTimers({ toFake: ["Date"], now: endsAt + DOOR_STAYS_OPEN_MS - 1 });
+    expect(await give(party, idOf(1))).toBe(204);
+    vi.setSystemTime(endsAt + DOOR_STAYS_OPEN_MS);
+    expect(await give(party, idOf(2))).toBe(403);
+    expect(await view(party, ORGANISER)).toMatchObject({
+      isOpen: false,
+      closesAt: endsAt + DOOR_STAYS_OPEN_MS,
+      erasedAt: endsAt + PARTY_KEPT_MS,
+    });
+  });
+});
+
+describe("the end of a party", () => {
+  it("comes by itself after thirty days", async () => {
+    const endsAt = Date.now() + HOUR;
+    const party = await start({ endsAt });
+    await give(party, idOf(1));
+    vi.useFakeTimers({ toFake: ["Date"], now: endsAt + PARTY_KEPT_MS });
+    // Even if the clean-up were late, nobody gets an answer after the promised date.
+    expect((await ask("GET", party, ORGANISER)).status).toBe(404);
+    expect(await runDurableObjectAlarm(partyObject(party))).toBe(true);
+    vi.useRealTimers();
+    expect((await ask("GET", party, ORGANISER)).status).toBe(404);
+  });
+
+  it("is up to the organiser before that, and to nobody else", async () => {
+    const party = await start();
+    await give(party, idOf(1));
+    expect((await ask("DELETE", party, GUEST)).status).toBe(403);
+    expect((await ask("DELETE", party, ORGANISER)).status).toBe(204);
+    expect((await ask("GET", party, GUEST)).status).toBe(404);
+    expect(await give(party, idOf(2))).toBe(404);
+  });
+});
+
+describe("planning a party", () => {
+  it("is for a day that is not over, and not too far away", async () => {
+    const status = async (endsAt: number) => (await post("/api/parties", plan({ endsAt }))).status;
+    expect(await status(Date.now() - HOUR)).toBe(400);
+    expect(await status(Date.now() + PLANNED_AHEAD_MS + 2 * 24 * HOUR)).toBe(400);
+    expect(await status(Date.now() + 24 * HOUR)).toBe(201);
+  });
+
+  it("needs two different keys, or every guest would be an organiser", async () => {
+    expect((await post("/api/parties", plan({ guestKey: ORGANISER }))).status).toBe(400);
+  });
+});

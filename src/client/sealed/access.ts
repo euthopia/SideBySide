@@ -12,7 +12,7 @@ export interface Access {
 }
 
 /** Both secrets go after the #, which browsers never send to any server. */
-export const linkTo = (place: "heart" | "days", { id, key, secret }: Access): string =>
+export const linkTo = (place: "heart" | "days" | "party", { id, key, secret }: Access): string =>
   `${window.location.origin}/${place}/${id}#${key}.${secret}`;
 
 export function accessFromLink(id: string, hash: string): Access | null {
@@ -54,8 +54,7 @@ export function savedList<T extends Access>(
 }
 
 /**
- * Finds someone's way in: the place this device already has, or else the link they opened. Null when
- * neither leads anywhere.
+ * Finds someone's way in: the first of these that leads somewhere. Null when none does.
  */
 export async function locate<T extends Access, View>(
   candidates: readonly (T | Access | null)[],

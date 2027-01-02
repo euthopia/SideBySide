@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { phoneKeySchema } from "../access/key.ts";
 import type { Day } from "./calendar.ts";
 
 /**
@@ -35,7 +36,7 @@ export interface CreateDuoResponse {
 export const claimDuoSchema = v.object({
   name: sealedText,
   /** Made and kept by the phone first, so asking again after a lost answer works. */
-  seatKey: v.pipe(v.string(), v.regex(/^[\w-]{43}$/)),
+  seatKey: phoneKeySchema,
 });
 
 export interface DayEntry {

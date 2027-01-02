@@ -9,7 +9,7 @@ export interface RouteContext {
   readonly waitUntil: (work: Promise<unknown>) => void;
 }
 
-type Limiter = "CREATE_LIMITER" | "INVITE_LIMITER" | "EVENT_LIMITER";
+type Limiter = "CREATE_LIMITER" | "INVITE_LIMITER" | "EVENT_LIMITER" | "PARTY_LIMITER";
 
 export interface Route {
   readonly method: "GET" | "POST" | "PUT" | "DELETE";

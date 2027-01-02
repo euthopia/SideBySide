@@ -1,6 +1,7 @@
 import { claimHeartSchema, MAX_SEALED_BYTES } from "@shared/heart/protocol.ts";
 import { unwrap } from "../http/answer.ts";
-import { HttpError, json } from "../http/errors.ts";
+import { done, json } from "../http/errors.ts";
+import { objectId } from "../http/object-id.ts";
 import { bearerToken, readJson, readSealed } from "../http/request.ts";
 import { type Route, type RouteContext, route } from "../http/router.ts";
 import { sealedResponse } from "../http/sealed-response.ts";
@@ -8,15 +9,7 @@ import { heartObject } from "../objects.ts";
 import { randomToken } from "../secrets.ts";
 import { assertSwitchedOn } from "../switches/switches.ts";
 
-const HEART_ID = /^[\w-]{22}$/;
-const done = (): Response => new Response(null, { status: 204 });
-
-/** Checked before the heart is contacted, so made-up addresses never wake one. */
-function heartAt({ params }: RouteContext) {
-  const { heartId = "" } = params;
-  if (!HEART_ID.test(heartId)) throw new HttpError(404, "unavailable");
-  return heartObject(heartId);
-}
+const heartAt = ({ params: { heartId } }: RouteContext) => heartObject(objectId(heartId));
 
 async function create({ request }: RouteContext): Promise<Response> {
   await assertSwitchedOn("hearts");

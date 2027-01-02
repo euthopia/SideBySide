@@ -8,6 +8,7 @@ import styles from "./desk.module.css";
 const LABELS: Readonly<Record<SwitchName, string>> = {
   hearts: "Finish My Heart",
   days: "Day by Day",
+  parties: "Parties",
   films: "Films",
   "secret-pose": "Secret Pose",
   gif: "GIFs",
