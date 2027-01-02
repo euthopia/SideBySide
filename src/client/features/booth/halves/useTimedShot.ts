@@ -1,10 +1,8 @@
-import { type CountdownSeconds, HALF_ASPECT } from "@shared/booth/vocabulary.ts";
+import { type CountdownSeconds, HALF_ASPECT, PREPARE_MS } from "@shared/booth/vocabulary.ts";
 import { useEffect, useEffectEvent, useState } from "react";
 import type { Camera } from "../../../booth/contracts.ts";
-import { fireAt, MAX_LATENESS_MS } from "../../../camera/index.ts";
+import { ASLEEP_MS, fireAt } from "../../../camera/index.ts";
 
-/** Time to read the pose before the first number. */
-const POSE_MS = 1_200;
 export const now = (): number => performance.now();
 
 interface TimedShotOptions {
@@ -22,7 +20,7 @@ export function useTimedShot({ camera, countdown, height, onTaken }: TimedShotOp
 
   const expose = useEffectEvent(async (lateness: number) => {
     try {
-      if (!camera || lateness > MAX_LATENESS_MS) throw new Error("The shutter was missed");
+      if (!camera || lateness > ASLEEP_MS) throw new Error("The shutter was missed");
       onTaken(await camera.capture({ aspect: HALF_ASPECT, height }));
     } catch {
       setFailed(true);
@@ -41,7 +39,7 @@ export function useTimedShot({ camera, countdown, height, onTaken }: TimedShotOp
     failed,
     start: () => {
       setFailed(false);
-      setShotAt(now() + POSE_MS + countdown * 1000);
+      setShotAt(now() + PREPARE_MS + countdown * 1000);
     },
     cancel: () => setShotAt(null),
   };

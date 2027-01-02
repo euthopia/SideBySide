@@ -11,7 +11,7 @@ import { BoothTools } from "../stages/BoothTools.tsx";
 import { CameraHelp } from "../stages/CameraHelp.tsx";
 import { Cue } from "../stages/Cue.tsx";
 import { Dock } from "../stages/Dock.tsx";
-import { PoseHelp, Timer } from "../stages/PoseHelp.tsx";
+import { CoachTool, Timer, TouchUpTool } from "../stages/PoseHelp.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { now, useTimedShot } from "./useTimedShot.ts";
 
@@ -100,7 +100,8 @@ export function TakeHalf(props: TakeHalfProps) {
         ) : (
           <>
             <Dock>
-              <PoseHelp booth={booth} />
+              <CoachTool booth={booth} />
+              <TouchUpTool booth={booth} />
               <Timer seconds={countdown} onChange={setCountdown} />
             </Dock>
             <Button disabled={!opened} onClick={shot.start}>

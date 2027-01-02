@@ -113,6 +113,7 @@ export async function seatCouple(): Promise<Couple> {
 }
 
 export async function startShooting({ host, guest }: Couple): Promise<string> {
+  host.do({ type: "set-pace", pace: "auto" });
   for (const phone of [host, guest]) phone.do({ type: "set-ready", ready: true });
   await host.sees(({ people }) => Boolean(people.host?.ready && people.guest?.ready));
   host.do({ type: "start" });

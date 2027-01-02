@@ -39,7 +39,7 @@ export function BoothTools({ booth, onSwitchCamera, children }: BoothToolsProps)
         />
         <SwitchRow
           label="Guides"
-          hint="Eye-level marks, and the outline for poses that meet in the middle."
+          hint="A white outline to step into, and marks at eye level. They are never in the photo."
           checked={preferences.guide}
           onChange={(guide) => changePreferences({ guide })}
         />

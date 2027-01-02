@@ -42,7 +42,7 @@ describe("the one-phone booth", () => {
   it("says where the photos stay, and starts", async () => {
     const session = await enter();
     expect(screen.getByText("Your photos stay on this device unless you share them.")).toBeTruthy();
-    press("Start");
+    press("I’m ready");
     expect(session.asked).toEqual(["start"]);
   });
 
@@ -51,7 +51,7 @@ describe("the one-phone booth", () => {
     await enter();
     expect(screen.getByRole("heading", { name: "Another app has the camera" })).toBeTruthy();
     await act(async () => press("Try again"));
-    expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "I’m ready" })).toBeTruthy();
   });
 
   it("lets one person decide about a retake", async () => {

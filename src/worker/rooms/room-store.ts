@@ -30,6 +30,7 @@ const upToDate = (record: RoomRecord): RoomRecord => ({
   state: {
     ...record.state,
     secret: record.state.secret ?? false,
+    pace: record.state.pace ?? "step",
     look: {
       ...record.state.look,
       film: record.state.look.film ?? "original",

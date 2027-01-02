@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Camera, SoloSession } from "../booth/contracts.ts";
 import { createSoloSession } from "./index.ts";
 
-const LEAD_AND_COUNTDOWN = 1800 + 3000;
+const LEAD_AND_COUNTDOWN = 3000 + 3000;
 const SLACK = 10;
+/** How long "auto" shows each photo. */
+const LOOK = 3000;
 
 let session: SoloSession;
 let capture: ReturnType<typeof vi.fn<Camera["capture"]>>;
@@ -33,22 +35,27 @@ afterEach(() => {
 
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 const oneShot = () => wait(LEAD_AND_COUNTDOWN + SLACK);
+const nextShot = () => wait(LOOK + LEAD_AND_COUNTDOWN + SLACK);
 
 async function shootStrip() {
-  session.start();
-  for (let shot = 0; shot < 4; shot++) await oneShot();
+  session.start("auto");
+  await oneShot();
+  for (let shot = 1; shot < 4; shot++) await nextShot();
 }
 
 describe("a strip", () => {
   it("shoots four photos in a row after one start", async () => {
-    session.start();
+    session.start("auto");
     expect(session.get().shot).toMatchObject({ slot: 0 });
     await wait(LEAD_AND_COUNTDOWN - 1);
     expect(capture).not.toHaveBeenCalled();
     await wait(SLACK);
-    expect(session.get()).toMatchObject({ phase: "shooting", shot: { slot: 1 } });
+    expect(session.get()).toMatchObject({ phase: "framing", check: { slot: 0 }, shot: null });
+    await wait(LOOK);
+    expect(session.get()).toMatchObject({ phase: "shooting", check: null, shot: { slot: 1 } });
 
-    for (let shot = 0; shot < 3; shot++) await oneShot();
+    await oneShot();
+    for (let shot = 2; shot < 4; shot++) await nextShot();
     expect(session.get()).toMatchObject({ phase: "review", shot: null });
     expect(session.get().photos).toEqual(taken);
     expect(capture).toHaveBeenCalledWith({ aspect: 4 / 3, height: 1080 });
@@ -56,15 +63,15 @@ describe("a strip", () => {
 
   it("uses the chosen countdown", async () => {
     session.setCountdown(10);
-    session.start();
-    await wait(1800 + 9999);
+    session.start("auto");
+    await wait(3000 + 9999);
     expect(capture).not.toHaveBeenCalled();
     await wait(SLACK);
     expect(capture).toHaveBeenCalledOnce();
   });
 
   it("keeps finished photos across a pause and carries on from the next slot", async () => {
-    session.start();
+    session.start("auto");
     await oneShot();
     session.pause();
     await wait(60_000);
@@ -72,14 +79,14 @@ describe("a strip", () => {
     expect(session.get()).toMatchObject({ phase: "framing", shot: null });
     expect(session.get().photos[0]).toBe(taken[0]);
 
-    session.start();
+    session.start("auto");
     expect(session.get().shot).toMatchObject({ slot: 1 });
   });
 
   it("discards an exposure that finishes after a pause", async () => {
     let finish: (photo: Blob) => void = () => undefined;
     capture.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    session.start();
+    session.start("auto");
     await oneShot();
     session.pause();
     finish(new Blob(["late"]));
@@ -87,13 +94,81 @@ describe("a strip", () => {
     expect(session.get().photos).toEqual([null, null, null, null]);
   });
 
+  it("takes the photo on a busy phone, but not on one that slept through it", async () => {
+    const clock = vi.spyOn(performance, "now");
+    const startedAt = performance.now();
+    session.start("step");
+    clock.mockReturnValue(startedAt + LEAD_AND_COUNTDOWN + 1_500);
+    await wait(LEAD_AND_COUNTDOWN);
+    expect(session.get().photos[0]).toBe(taken[0]);
+
+    session.retake(0);
+    clock.mockReturnValue(startedAt + 60_000);
+    await wait(LEAD_AND_COUNTDOWN);
+    expect(session.get()).toMatchObject({ captureFailed: true, retakesUsed: [0, 0, 0, 0] });
+    clock.mockRestore();
+  });
+
   it("returns to framing and says so when a capture fails", async () => {
     capture.mockRejectedValueOnce(new Error("camera gone"));
-    session.start();
+    session.start("auto");
     await oneShot();
     expect(session.get()).toMatchObject({ phase: "framing", captureFailed: true });
-    session.start();
+    session.start("auto");
     expect(session.get()).toMatchObject({ phase: "shooting", captureFailed: false });
+  });
+});
+
+describe("one photo at a time", () => {
+  beforeEach(async () => {
+    session.start("step");
+    await oneShot();
+  });
+
+  it("waits on each photo for as long as somebody likes, then lines up again", async () => {
+    await wait(60_000);
+    expect(session.get()).toMatchObject({ phase: "framing", check: { slot: 0, until: null } });
+    session.keep();
+    await wait(60_000);
+    expect(session.get()).toMatchObject({ phase: "framing", check: null });
+    expect(capture).toHaveBeenCalledOnce();
+  });
+
+  it("takes the photo on show again without losing the first take", async () => {
+    session.retake(0);
+    await oneShot();
+    expect(session.get()).toMatchObject({
+      phase: "framing",
+      challenger: { slot: 0, photo: taken[1] },
+    });
+    expect(session.get().photos[0]).toBe(taken[0]);
+    session.judgeRetake(false);
+    expect(session.get()).toMatchObject({ phase: "framing", challenger: null, check: null });
+    expect(session.get().photos).toEqual([taken[0], null, null, null]);
+  });
+});
+
+describe("going on by itself", () => {
+  beforeEach(async () => {
+    session.start("auto");
+    await oneShot();
+  });
+
+  it("holds a photo that somebody pauses on, and goes on when they keep it", async () => {
+    session.pause();
+    await wait(60_000);
+    expect(session.get()).toMatchObject({ check: { slot: 0, until: null }, shot: null });
+    session.keep();
+    expect(session.get()).toMatchObject({ phase: "shooting", shot: { slot: 1 } });
+  });
+
+  it("stops for a retake, and waits to be started again", async () => {
+    session.retake(0);
+    await oneShot();
+    session.judgeRetake(true);
+    await wait(60_000);
+    expect(session.get()).toMatchObject({ phase: "framing", shot: null, check: null });
+    expect(session.get().photos[0]).toBe(taken[1]);
   });
 });
 
@@ -167,8 +242,9 @@ describe("six photos", () => {
     session.setShots(6);
     expect(session.get().prompts.slice(0, 4)).toEqual(before);
     expect(new Set(session.get().prompts).size).toBe(6);
-    session.start();
-    for (let shot = 0; shot < 6; shot++) await oneShot();
+    session.start("auto");
+    await oneShot();
+    for (let shot = 1; shot < 6; shot++) await nextShot();
     expect(session.get()).toMatchObject({ phase: "review", photos: taken });
     expect(taken).toHaveLength(6);
     session.continueToDecorate();
@@ -177,7 +253,7 @@ describe("six photos", () => {
   });
 
   it("can’t change once a photo is taken, so none is lost", async () => {
-    session.start();
+    session.start("auto");
     await oneShot();
     session.pause();
     session.setShots(6);
@@ -195,7 +271,7 @@ describe("prompts", () => {
   });
 
   it("keeps the prompts of finished photos when the mood changes", async () => {
-    session.start();
+    session.start("auto");
     await oneShot();
     session.pause();
     const [first] = session.get().prompts;

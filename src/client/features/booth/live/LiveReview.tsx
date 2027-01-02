@@ -6,6 +6,7 @@ import { type RetakeComparison, ReviewStage } from "../stages/ReviewStage.tsx";
 import {
   noticeText,
   partnerName,
+  retakeBlocked,
   retakesLeft,
   type SeatedRoom,
   slotPhotos,
@@ -39,10 +40,9 @@ export function LiveReview({ seated, session, reconnecting, booth, onLeave }: Li
       photos={slotPhotos(seated)}
       retakesLeft={retakesLeft(room)}
       comparison={comparisonOf(seated, challenged)}
-      retakeBlocked={retakeBlocked({
+      retakeBlocked={retakeBlocked(seated, {
         cameraReady: booth.camera.state.status === "ready",
         partnerHere: !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected),
-        name,
       })}
       notice={
         noticeText(seated) ?? (unveil ? `Now see what ${name} did. Tap each one to open it.` : null)
@@ -76,13 +76,4 @@ function standingOf(name: string, chosen: boolean, partnerChose: boolean): strin
   if (chosen) return `You chose the new one. Waiting for ${name}.`;
   if (partnerChose) return `${name} prefers the new one. It needs you both.`;
   return "The new one is used only if you both choose it.";
-}
-
-function retakeBlocked(now: {
-  cameraReady: boolean;
-  partnerHere: boolean;
-  name: string;
-}): string | null {
-  if (!now.partnerHere) return `Possible again once ${now.name} is back`;
-  return now.cameraReady ? null : "Your camera needs to be on for this";
 }

@@ -1,11 +1,9 @@
-import { partnerOf, SEATS, type Seat } from "../../booth/vocabulary.ts";
+import { LOOK_MS, PREPARE_MS, partnerOf, SEATS, type Seat } from "../../booth/vocabulary.ts";
 import { accept, reject, type TransitionContext, type TransitionResult } from "../events.ts";
-import type { RoomNotice, RoomState, Shot, Take } from "../state.ts";
+import type { RoomNotice, RoomPhase, RoomState, Shot, Take } from "../state.ts";
 import { withoutReadiness, withSeat } from "./people.ts";
 import { withSlot } from "./slots.ts";
 
-/** Time to hide the controls and strike the pose before the visible countdown begins. */
-const POSE_LEAD_MS = 1_800;
 export const ACKNOWLEDGE_TIMEOUT_MS = 6_000;
 export const CAPTURE_TIMEOUT_MS = 8_000;
 
@@ -19,17 +17,22 @@ export const openShot = (
   state: RoomState,
   slot: number,
   { now, newId }: TransitionContext,
+  follows = false,
 ): RoomState => ({
   ...state,
   phase: "shooting",
   notice: null,
-  shot: { id: newId(), slot, openedAt: now, acknowledged: [], fireAt: null, captured: [] },
+  shot: { id: newId(), slot, follows, openedAt: now, acknowledged: [], fireAt: null, captured: [] },
 });
 
+/** With a photo in every slot there is nothing left to line up for. */
+const betweenShots = (state: RoomState): RoomPhase =>
+  state.slots.every((slot) => slot.kept) ? "review" : "framing";
+
 /** Steps back to where the shot was started from. Photos already kept are untouched. */
-export const discardShot = (state: RoomState, shot: Shot, notice: RoomNotice): RoomState => ({
+export const discardShot = (state: RoomState, notice: RoomNotice): RoomState => ({
   ...state,
-  phase: isRetake(state, shot) ? "review" : "framing",
+  phase: betweenShots(state),
   people: withoutReadiness(state.people),
   shot: null,
   notice,
@@ -46,7 +49,8 @@ export function acknowledgeShot(
   const acknowledged = withSeat(shot.acknowledged, seat);
   if (acknowledged === shot.acknowledged) return accept(state);
   const everyoneKnows = acknowledged.length === SEATS.length;
-  const fireAt = everyoneKnows ? now + POSE_LEAD_MS + state.countdown * 1_000 : null;
+  const lead = (shot.follows ? LOOK_MS : 0) + PREPARE_MS;
+  const fireAt = everyoneKnows ? now + lead + state.countdown * 1_000 : null;
   return accept({ ...state, shot: { ...shot, acknowledged, fireAt } });
 }
 
@@ -54,7 +58,7 @@ export function acknowledgeShot(
 export function pause(state: RoomState, { now }: TransitionContext): TransitionResult {
   const { shot } = state;
   if (!shot || !isBeforeShutter(shot, now)) return reject("stale");
-  return accept(discardShot(state, shot, "paused"));
+  return accept(discardShot(state, "paused"));
 }
 
 export function reportCapture(
@@ -65,7 +69,7 @@ export function reportCapture(
 ): TransitionResult {
   const { shot } = state;
   if (shot?.id !== report.shotId) return reject("stale");
-  if (!report.ok) return accept(discardShot(state, shot, "capture-failed"));
+  if (!report.ok) return accept(discardShot(state, "capture-failed"));
   if (shot.fireAt === null) return reject("not-ready");
   const captured = withSeat(shot.captured, seat);
   if (captured === shot.captured) return accept(state);
@@ -78,17 +82,24 @@ function completeShot(state: RoomState, shot: Shot, context: TransitionContext):
   if (isRetake(state, shot)) {
     const retakesUsed = (state.slots[shot.slot]?.retakesUsed ?? 0) + 1;
     const challenged = withSlot(state, shot.slot, { challenger: take, retakesUsed });
-    return { ...challenged, phase: "review", shot: null };
+    return stopFor(challenged);
   }
   const filled = withSlot(state, shot.slot, { kept: take });
   const nextEmpty = filled.slots.findIndex((slot) => !slot.kept);
-  return nextEmpty === -1
-    ? { ...filled, phase: "review", shot: null }
-    : openShot(filled, nextEmpty, context);
+  const goesOn = nextEmpty !== -1 && (state.pace === "auto" || state.secret);
+  return goesOn ? openShot(filled, nextEmpty, context, !state.secret) : stopFor(filled);
 }
 
+/** Nobody is taken to be ready for the next photo before they have seen this one. */
+const stopFor = (state: RoomState): RoomState => ({
+  ...state,
+  phase: betweenShots(state),
+  people: withoutReadiness(state.people),
+  shot: null,
+});
+
 export function expireShot(state: RoomState): TransitionResult {
-  return accept(state.shot ? discardShot(state, state.shot, "capture-failed") : state);
+  return accept(state.shot ? discardShot(state, "capture-failed") : state);
 }
 
 /** The receiver vouches for the half they were sent, so it is their partner's that is delivered. */

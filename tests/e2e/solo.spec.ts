@@ -15,7 +15,21 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   await page.getByRole("button", { name: "Retouch" }).click();
   await expect(page.getByRole("button", { name: "Touch-up: soft" })).toBeVisible();
   await expect.poll(streamId).not.toBe(plain);
-  await page.getByRole("button", { name: /^Start/ }).click();
+  await page.getByRole("button", { name: "I’m ready" }).click();
+  await expect(page.getByText("Find your pose")).toBeVisible();
+
+  // Nothing happens to a photo until somebody says so, and the first take outlives a retake.
+  await expect(page.getByRole("heading", { name: "How’s this one?" })).toBeVisible({
+    timeout: 15_000,
+  });
+  await page.getByRole("button", { name: "Retake" }).click();
+  await page.getByRole("button", { name: "Keep the earlier one" }).click({ timeout: 15_000 });
+  await expect(page.getByText("2 of 4")).toBeVisible();
+  for (let photo = 2; photo <= 3; photo++) {
+    await page.getByRole("button", { name: "I’m ready" }).click();
+    await page.getByRole("button", { name: "Keep this one" }).click({ timeout: 15_000 });
+  }
+  await page.getByRole("button", { name: "I’m ready" }).click();
   await page.getByRole("button", { name: "Choose a frame" }).click({ timeout: 45_000 });
   await page.getByRole("button", { name: /Print|This looks good/ }).click();
 

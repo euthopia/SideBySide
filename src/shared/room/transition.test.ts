@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Seat } from "../booth/vocabulary.ts";
+import type { Pace, Seat } from "../booth/vocabulary.ts";
 import type { RoomCommand } from "./commands.ts";
 import type { RoomState } from "./state.ts";
 import {
@@ -74,8 +74,9 @@ class Session {
     return this;
   }
 
-  toShooting(): this {
-    this.toFraming().both({ type: "set-ready", ready: true });
+  toShooting(pace: Pace = "auto"): this {
+    this.toFraming().do("host", { type: "set-pace", pace });
+    this.both({ type: "set-ready", ready: true });
     expect(this.do("host", { type: "start" })).toBe("ok");
     return this;
   }
@@ -109,6 +110,11 @@ class Session {
 
   toFinished(): this {
     return this.toDecorating().approve();
+  }
+
+  readyAgain(): this {
+    this.both({ type: "set-ready", ready: true });
+    return this;
   }
 
   retakeSlot(slot: number): string {
@@ -146,6 +152,7 @@ describe("every room", () => {
     const hostOnly: RoomCommand[] = [
       { type: "start" },
       { type: "set-mood", mood: "cool" },
+      { type: "set-pace", pace: "auto" },
       { type: "set-countdown", seconds: 5 },
       { type: "set-frame", frame: "red-thread" },
       { type: "set-film", film: "milk-tea" },
@@ -250,7 +257,7 @@ describe("shooting", () => {
     expect(s.state.shot?.fireAt).toBeNull();
     s.now += 200;
     s.do("guest", { type: "acknowledge-shot", shotId: s.shotId });
-    expect(s.state.shot?.fireAt).toBe(T0 + 200 + 1_800 + 3_000);
+    expect(s.state.shot?.fireAt).toBe(T0 + 200 + 3_000 + 3_000);
   });
 
   it("fills all four slots one after another, then goes to review", () => {
@@ -311,11 +318,71 @@ describe("shooting", () => {
     const s = session().toShooting();
     expect(nextDeadline(s.state)).toBe(T0 + 6_000);
     s.schedule();
-    expect(nextDeadline(s.state)).toBe(T0 + 1_800 + 3_000 + 8_000);
+    expect(nextDeadline(s.state)).toBe(T0 + 3_000 + 3_000 + 8_000);
   });
 
   it("has nothing but expiry to wait for between shots", () => {
     expect(nextDeadline(session().toFraming().state)).toBe(EXPIRES_AT);
+  });
+});
+
+describe("one photo at a time", () => {
+  const stepped = () => session().toShooting("step").capture();
+
+  it("is how every booth starts", () => {
+    expect(session().state.pace).toBe("step");
+  });
+
+  it("stops after each photo until both are ready again, and then starts by itself", () => {
+    const s = stepped();
+    expect(s.state).toMatchObject({ phase: "framing", shot: null });
+    expect(s.do("host", { type: "set-ready", ready: true })).toBe("ok");
+    expect(s.state.phase).toBe("framing");
+    expect(s.do("guest", { type: "set-ready", ready: true })).toBe("ok");
+    expect(s.state).toMatchObject({ phase: "shooting", shot: { slot: 1, follows: false } });
+  });
+
+  it("lets either of them take the last photo again, and keeps the first take until both agree", () => {
+    const s = stepped();
+    const first = s.state.slots[0]?.kept?.id;
+    s.retakeSlot(0);
+    const takeId = s.challengerId(0);
+    expect(s.state).toMatchObject({
+      phase: "framing",
+      slots: [{ kept: { id: first } }, {}, {}, {}],
+    });
+
+    s.both({ type: "set-ready", ready: true });
+    expect(s.state.phase).toBe("framing");
+    expect(s.do("host", { type: "start" })).toBe("not-ready");
+
+    s.both({ type: "judge-retake", slot: 0, takeId, accept: true });
+    expect(s.state.slots[0]?.kept?.id).toBe(takeId);
+    expect(s.do("host", { type: "start" })).toBe("ok");
+    expect(s.state.shot?.slot).toBe(1);
+  });
+
+  it("goes to review after the last one", () => {
+    const s = stepped();
+    for (let slot = 1; slot < 4; slot++) s.readyAgain().capture();
+    expect(s.state.phase).toBe("review");
+  });
+
+  it("never stops a Secret Pose, which would show what the other one did", () => {
+    const s = session().toFraming();
+    s.do("host", { type: "set-secret", secret: true });
+    s.both({ type: "set-ready", ready: true });
+    s.do("host", { type: "start" });
+    s.capture();
+    expect(s.state).toMatchObject({ phase: "shooting", shot: { slot: 1, follows: false } });
+  });
+});
+
+describe("one photo after another", () => {
+  it("leaves time to look at the last photo before getting ready for the next", () => {
+    const s = session().toShooting("auto").capture().schedule();
+    expect(s.state.shot).toMatchObject({ slot: 1, follows: true });
+    expect(s.state.shot?.fireAt).toBe(s.now + 3_000 + 3_000 + 3_000);
   });
 });
 

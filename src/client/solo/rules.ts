@@ -1,15 +1,15 @@
 import { choosePrompts } from "@shared/booth/prompts.ts";
 import {
   type CountdownSeconds,
+  LOOK_MS,
   type Mood,
+  type Pace,
+  PREPARE_MS,
   RETAKES_PER_SLOT,
   SHOTS_PER_STRIP,
   type SoloShots,
 } from "@shared/booth/vocabulary.ts";
 import type { SoloLook, SoloSnapshot, Style } from "../booth/contracts.ts";
-
-/** Time to read the pose prompt before the numbers start. */
-const POSE_LEAD_MS = 1800;
 
 export type SoloShot = NonNullable<SoloSnapshot["shot"]>;
 
@@ -19,7 +19,8 @@ export type SoloEvent =
   | { readonly type: "set-group"; readonly group: boolean }
   | { readonly type: "set-shots"; readonly shots: SoloShots }
   | { readonly type: "skip-prompt"; readonly slot: number }
-  | { readonly type: "start" }
+  | { readonly type: "start"; readonly pace: Pace }
+  | { readonly type: "keep" }
   | { readonly type: "pause" }
   | { readonly type: "captured"; readonly shot: SoloShot; readonly photo: Blob }
   | { readonly type: "capture-failed"; readonly shot: SoloShot }
@@ -43,6 +44,7 @@ export function createSoloState(context: SoloContext, style: Partial<Style> = {}
   const settings = { countdown: 3, mood: "sweet", group: false } as const;
   return {
     ...settings,
+    pace: "step",
     ...emptyStrip(SHOTS_PER_STRIP),
     prompts: pickPrompts(settings, SHOTS_PER_STRIP, [], context),
     look: {
@@ -73,12 +75,14 @@ export function reduceSolo(
       return setShots(state, event.shots, context);
     case "skip-prompt":
       return skipPrompt(state, event.slot, context);
-    case "start": {
-      const slot = nextEmptySlot(state.photos);
-      return state.phase === "framing" && slot !== null ? shoot(state, slot, context) : state;
-    }
+    case "start":
+      return state.phase === "framing" && !state.challenger
+        ? shootNext({ ...state, pace: event.pace }, context)
+        : state;
     case "pause":
-      return stopShooting(state);
+      return pause(state);
+    case "keep":
+      return moveOn(state, context);
     case "captured":
       return state.shot === event.shot ? keepPhoto(state, event, context) : state;
     case "capture-failed":
@@ -113,6 +117,7 @@ const emptyStrip = (shots: number) =>
     phase: "framing",
     photos: Array<null>(shots).fill(null),
     shot: null,
+    check: null,
     challenger: null,
     retakesUsed: Array<number>(shots).fill(0),
     captureFailed: false,
@@ -141,35 +146,52 @@ function nextEmptySlot(photos: SoloSnapshot["photos"]): number | null {
 const shoot = (state: SoloSnapshot, slot: number, { now }: SoloContext): SoloSnapshot => ({
   ...state,
   phase: "shooting",
-  shot: { slot, fireAt: now + POSE_LEAD_MS + state.countdown * 1000 },
+  check: null,
+  shot: { slot, fireAt: now + PREPARE_MS + state.countdown * 1000 },
   captureFailed: false,
 });
 
-/** A full strip can only be shooting because of a retake, so it steps back to review. */
-function stopShooting(state: SoloSnapshot): SoloSnapshot {
-  if (state.phase !== "shooting") return state;
-  const phase = nextEmptySlot(state.photos) === null ? "review" : "framing";
-  return { ...state, phase, shot: null };
-}
+/** With a photo in every slot there is nothing left to line up for. */
+const betweenShots = ({ photos }: SoloSnapshot): "review" | "framing" =>
+  nextEmptySlot(photos) === null ? "review" : "framing";
+
+const stopShooting = (state: SoloSnapshot): SoloSnapshot =>
+  state.phase === "shooting" ? { ...state, phase: betweenShots(state), shot: null } : state;
 
 function keepPhoto(
   state: SoloSnapshot,
   { shot: { slot }, photo }: { shot: SoloShot; photo: Blob },
-  context: SoloContext,
+  { now }: SoloContext,
 ): SoloSnapshot {
   if (state.photos[slot]) {
     const retakesUsed = state.retakesUsed.with(slot, (state.retakesUsed[slot] ?? 0) + 1);
-    return { ...state, phase: "review", shot: null, challenger: { slot, photo }, retakesUsed };
+    return { ...stopShooting(state), challenger: { slot, photo }, retakesUsed };
   }
-  const photos = state.photos.with(slot, photo);
-  const next = nextEmptySlot(photos);
-  if (next === null) return { ...state, photos, phase: "review", shot: null };
-  return shoot({ ...state, photos }, next, context);
+  const kept = { ...state, photos: state.photos.with(slot, photo), shot: null };
+  // The last one is looked at together with the rest.
+  if (betweenShots(kept) === "review") return { ...kept, phase: "review" };
+  const until = state.pace === "auto" ? now + LOOK_MS : null;
+  return { ...kept, phase: "framing", check: { slot, until } };
+}
+
+/** Stops a count, or holds the photo on show. */
+const pause = (state: SoloSnapshot): SoloSnapshot =>
+  state.check ? { ...state, check: { ...state.check, until: null } } : stopShooting(state);
+
+function moveOn(state: SoloSnapshot, context: SoloContext): SoloSnapshot {
+  if (!state.check) return state;
+  return state.pace === "auto" ? shootNext(state, context) : { ...state, check: null };
+}
+
+function shootNext(state: SoloSnapshot, context: SoloContext): SoloSnapshot {
+  const slot = nextEmptySlot(state.photos);
+  return slot === null ? state : shoot(state, slot, context);
 }
 
 function retake(state: SoloSnapshot, slot: number, context: SoloContext): SoloSnapshot {
   const hasRetakesLeft = (state.retakesUsed[slot] ?? RETAKES_PER_SLOT) < RETAKES_PER_SLOT;
-  const canRetake = state.phase === "review" && !state.challenger && hasRetakesLeft;
+  const isOnShow = state.phase === "review" || state.check?.slot === slot;
+  const canRetake = isOnShow && !state.challenger && hasRetakesLeft;
   return canRetake ? shoot(state, slot, context) : state;
 }
 

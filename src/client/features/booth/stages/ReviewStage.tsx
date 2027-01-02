@@ -3,8 +3,8 @@ import { Button, ScreenTitle } from "../../../ui/index.ts";
 import { BoothLayout } from "./BoothLayout.tsx";
 import { ChoiceRow } from "./ChoiceRow.tsx";
 import { PartingCurtain } from "./Curtain.tsx";
+import { LargePhoto } from "./LargePhoto.tsx";
 import styles from "./ReviewStage.module.css";
-import { RowPhoto } from "./RowPhoto.tsx";
 import { ShotRow, type SlotPhoto } from "./ShotRow.tsx";
 
 export interface RetakeComparison {
@@ -57,7 +57,8 @@ function LookThrough({
   onRetake,
   onContinue,
 }: ReviewStageProps) {
-  const [selected, setSelected] = useState(0);
+  // The last one is the only one nobody has had a good look at yet.
+  const [selected, setSelected] = useState(unveil ? 0 : photos.length - 1);
   const [seen, setSeen] = useState<readonly number[]>([0]);
   const left = retakesLeft[selected] ?? 0;
   const look = (slot: number) => {
@@ -147,15 +148,6 @@ function CompareRetake({
         </>
       }
     />
-  );
-}
-
-function LargePhoto({ photo, alt }: { readonly photo: SlotPhoto; readonly alt: string }) {
-  if (typeof photo === "object") return <RowPhoto row={photo} alt={alt} />;
-  return (
-    <div className={styles.pending}>
-      {photo === "arriving" && <p role="status">The other half is on its way</p>}
-    </div>
   );
 }
 

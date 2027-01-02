@@ -8,6 +8,7 @@ import { CameraHelp } from "../stages/CameraHelp.tsx";
 import { Doorstep } from "./Doorstep.tsx";
 import { Ending } from "./Ending.tsx";
 import { LineUp } from "./LineUp.tsx";
+import { LiveCheck, usePhotoCheck } from "./LiveCheck.tsx";
 import { LiveDecorate } from "./LiveDecorate.tsx";
 import { LiveKeep } from "./LiveKeep.tsx";
 import { LiveReview } from "./LiveReview.tsx";
@@ -96,6 +97,22 @@ function SeatedStage({
   const shared = { seated, session, reconnecting: snapshot.status.kind === "reconnecting" };
   const { room } = seated;
   const inviteKey = invitation.current?.inviteKey;
+
+  const checking = usePhotoCheck(room);
+  if (room.phase === "framing" && room.slots.some((slot) => slot.challenger)) {
+    return <LiveReview {...shared} booth={booth} onLeave={onLeave} />;
+  }
+  if (checking.slot !== null) {
+    return (
+      <LiveCheck
+        {...shared}
+        booth={booth}
+        slot={checking.slot}
+        onKeep={checking.finish}
+        onLeave={onLeave}
+      />
+    );
+  }
 
   switch (room.phase) {
     case "waiting":

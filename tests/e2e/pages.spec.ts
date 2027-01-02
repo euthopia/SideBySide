@@ -109,7 +109,7 @@ const MAIN_ACTIONS = {
   "/": "Invite someone",
   "/invite": "Create invitation",
   "/code": "Find the booth",
-  "/solo": "Start",
+  "/solo": "I’m ready",
   "/heart": "Take my half",
   "/days": "Start Day by Day",
 } as const;

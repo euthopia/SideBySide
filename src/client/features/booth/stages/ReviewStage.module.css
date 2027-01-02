@@ -23,10 +23,3 @@
   font-size: var(--text-sm);
   text-align: end;
 }
-
-.pending {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  background: var(--blush);
-}

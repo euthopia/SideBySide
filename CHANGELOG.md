@@ -2,6 +2,30 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.25.0 (2027-01-02)
+
+### Added
+
+- One by one: after every photo the booth stops and shows it. Keep it or take it again, for as long as you like. This is how every booth starts, with one phone or two.
+- Auto, on one phone: it goes on by itself, with three seconds to look at each photo. Pause or retake any time.
+- White outlines to step into, for every pose on one phone. Flip them, or turn them off. They are never in the photo.
+- Two new poses, a peace sign by the cheek and showing off the view.
+- A link to the sample booth on the first screen.
+
+### Changed
+
+- Three seconds to find the pose before every countdown, with a ring that fills up.
+- A retake in the middle of a strip is settled before the next photo, and the first take is safe until then.
+- The sample booth has a made-up person in four real poses that match the instructions.
+- The camera stops counting when you leave the page.
+- "Coach me" is in the booth settings on one phone, to leave room for the outline.
+
+### Fixed
+
+- The film and paper chosen in the sample booth, or for a strip on one phone, carry over to an invitation.
+- New stickers always land whole on the print, and Pip and Fig clear of the faces and the lettering.
+- A busy phone no longer throws away a photo for being half a second late when there is no other half to match.
+
 ## 0.24.0 (2027-01-02)
 
 ### Changed

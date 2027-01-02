@@ -34,5 +34,5 @@ export function disconnect(state: RoomState, seat: Seat): TransitionResult {
   if (!person) return reject("wrong-phase");
   if (!person.connected) return accept(state);
   const dropped = withPerson(state, seat, { ...person, connected: false, ready: false });
-  return accept(dropped.shot ? discardShot(dropped, dropped.shot, "partner-dropped") : dropped);
+  return accept(dropped.shot ? discardShot(dropped, "partner-dropped") : dropped);
 }

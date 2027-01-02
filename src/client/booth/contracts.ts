@@ -8,6 +8,7 @@ import type {
   FilmStrength,
   FrameId,
   Mood,
+  Pace,
   Seat,
   SoloShots,
 } from "@shared/booth/vocabulary.ts";
@@ -96,6 +97,9 @@ export interface SoloSnapshot {
   readonly photos: readonly (Blob | null)[];
   /** The slot being shot and the performance.now() time of its shutter. */
   readonly shot: { readonly slot: number; readonly fireAt: number } | null;
+  /** The photo on show between two shots. `until` is when "auto" goes on, or null to wait. */
+  readonly check: { readonly slot: number; readonly until: number | null } | null;
+  readonly pace: Pace;
   /** A retake waiting to be compared with the kept photo in the same slot. */
   readonly challenger: { readonly slot: number; readonly photo: Blob } | null;
   readonly retakesUsed: readonly number[];
@@ -119,8 +123,12 @@ export interface SoloSession extends Observable<SoloSnapshot> {
   /** Only before the first photo. */
   setShots(shots: SoloShots): void;
   skipPrompt(slot: number): void;
-  start(): void;
+  /** Shoots the next photo, and the rest after it when the pace is "auto". */
+  start(pace: Pace): void;
+  /** Stops a count, or keeps the photo on show for as long as somebody wants. */
   pause(): void;
+  /** Keeps the photo on show and moves on. */
+  keep(): void;
   retake(slot: number): void;
   judgeRetake(accept: boolean): void;
   continueToDecorate(): void;

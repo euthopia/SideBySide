@@ -71,6 +71,13 @@
   }
 }
 
+/* The smallest phones give up a little of the picture, so the button stays on the screen. */
+@media (orientation: portrait) and (max-height: 36rem) {
+  .picture {
+    min-width: min(100%, 17.5rem);
+  }
+}
+
 /* Phones on their side, and every larger screen: controls beside the picture, as tall as it is. */
 @media (orientation: landscape) and (min-width: 35rem) {
   .booth {

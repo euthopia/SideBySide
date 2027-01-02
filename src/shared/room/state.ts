@@ -5,6 +5,7 @@ import type {
   FrameId,
   InviteCardId,
   Mood,
+  Pace,
   Seat,
   ShareMedium,
 } from "../booth/vocabulary.ts";
@@ -24,6 +25,8 @@ export interface RoomState {
   readonly knock: Knock | null;
   readonly countdown: CountdownSeconds;
   readonly mood: Mood;
+  /** Secret Pose always goes straight on, because stopping would show what the other one did. */
+  readonly pace: Pace;
   /** Secret Pose. The phones hide the other half while shooting, and show all four in review. */
   readonly secret: boolean;
   /** One pose prompt id per slot. */
@@ -88,6 +91,8 @@ export interface Shot {
   /** Also the id of the resulting take. */
   readonly id: string;
   readonly slot: number;
+  /** The last photo opened this one, so people look at that first. */
+  readonly follows: boolean;
   /** Server-clock time the shot was proposed. Both phones must acknowledge it soon after. */
   readonly openedAt: number;
   readonly acknowledged: readonly Seat[];

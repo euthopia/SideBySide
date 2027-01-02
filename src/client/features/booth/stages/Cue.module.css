@@ -26,6 +26,37 @@
   animation: land 380ms var(--bounce);
 }
 
+/* Fills up over PREPARE_MS, then the numbers start. */
+.prepare {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.prepare svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: var(--candy-butter);
+  stroke-width: 3;
+  transform: rotate(-90deg);
+}
+
+.prepare circle:first-child {
+  opacity: 0.3;
+}
+
+.prepare circle:last-child {
+  stroke-dasharray: 1;
+  animation: fill 3s linear both;
+}
+
+@keyframes fill {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
 .position {
   font-variant-numeric: tabular-nums;
 }

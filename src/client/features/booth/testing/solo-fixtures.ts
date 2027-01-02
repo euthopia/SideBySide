@@ -20,6 +20,8 @@ export function aSoloSession(change: Partial<SoloSnapshot> = {}): FakeSoloSessio
     prompts: ["tiny-wave", "eyes-closed", "chin-on-palm", "blow-a-kiss"],
     photos: [null, null, null, null],
     shot: null,
+    check: null,
+    pace: "step",
     challenger: null,
     retakesUsed: [0, 0, 0, 0],
     look: {
@@ -46,6 +48,7 @@ export function aSoloSession(change: Partial<SoloSnapshot> = {}): FakeSoloSessio
     setGroup: ask("setGroup"),
     skipPrompt: ask("skipPrompt"),
     start: ask("start"),
+    keep: ask("keep"),
     pause: ask("pause"),
     retake: ask("retake"),
     judgeRetake: ask("judgeRetake"),

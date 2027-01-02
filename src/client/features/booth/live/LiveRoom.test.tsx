@@ -91,6 +91,7 @@ describe("Secret Pose", () => {
   const shot = {
     id: "take-1",
     slot: 1,
+    follows: false,
     openedAt: 0,
     acknowledged: [],
     fireAt: null,
@@ -166,6 +167,36 @@ describe("lining up", () => {
   });
 });
 
+describe("between two photos", () => {
+  const between = (change: Partial<RoomState> = {}) =>
+    aRoom({
+      slots: fullSlots().map((slot, index) => (index === 0 ? slot : { ...slot, kept: null })),
+      ...change,
+    });
+
+  it("shows the photo just taken, and lines up again once it is kept", async () => {
+    const session = await enter({ stills: stillsFor() });
+    roomWith(session, { slots: between().slots });
+    expect(screen.getByRole("heading", { name: "How’s this one?" })).toBeTruthy();
+    press("Retake");
+    expect(session.sent).toEqual([{ type: "retake", slot: 0 }]);
+    press("Keep this one");
+    expect(screen.getByText("The next photo starts once you’re both ready.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+  });
+
+  it("goes straight on for somebody who comes back to the room", async () => {
+    await enter({ room: between(), stills: stillsFor() });
+    expect(screen.queryByRole("heading", { name: "How’s this one?" })).toBeNull();
+  });
+
+  it("gives nothing away in a Secret Pose", async () => {
+    const session = await enter({ room: aRoom({ secret: true }), stills: stillsFor() });
+    roomWith(session, { slots: between().slots });
+    expect(screen.queryByRole("heading", { name: "How’s this one?" })).toBeNull();
+  });
+});
+
 describe("a retake", () => {
   const challenged = (votes: readonly ("host" | "guest")[] = []) =>
     aRoom({
@@ -180,6 +211,7 @@ describe("a retake", () => {
       index === 0 ? { ...slot, retakesUsed: 3 } : slot,
     );
     const session = await enter({ room: aRoom({ phase: "review", slots }), stills: stillsFor() });
+    press("Photo 1");
     expect(isDisabled("Take photo 1 again")).toBe(true);
 
     press("Photo 3");

@@ -14,6 +14,18 @@ export const partnerOf = (seat: Seat): Seat => (seat === "host" ? "guest" : "hos
 export const COUNTDOWN_SECONDS = [3, 5, 10] as const;
 export type CountdownSeconds = (typeof COUNTDOWN_SECONDS)[number];
 
+/**
+ * "step" stops after every photo until people say they are ready. "auto" goes on by itself, with a
+ * moment to look at each photo.
+ */
+export const PACES = ["step", "auto"] as const;
+export type Pace = (typeof PACES)[number];
+
+/** Time to get into the pose before the numbers start. */
+export const PREPARE_MS = 3_000;
+/** How long "auto" shows a photo before it goes on. */
+export const LOOK_MS = 3_000;
+
 export const MOODS = ["sweet", "chaotic", "cool", "nostalgic", "surprise"] as const;
 export type Mood = (typeof MOODS)[number];
 

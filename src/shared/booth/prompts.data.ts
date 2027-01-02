@@ -32,6 +32,7 @@ export interface Prompt {
 
 export const PROMPTS: readonly Prompt[] = [
   { id: "chin-on-palm", mood: "sweet", audience: "solo", text: "Rest your chin on your palm" },
+  { id: "peace-by-cheek", mood: "sweet", audience: "solo", text: "Peace sign by your cheek" },
   { id: "blow-a-kiss", mood: "sweet", audience: "solo", text: "Blow a kiss to the camera" },
   { id: "tiny-wave", mood: "sweet", audience: "solo", text: "Give the lens a tiny wave" },
   { id: "eyes-closed", mood: "sweet", audience: "solo", text: "Smile with your eyes closed" },
@@ -134,6 +135,7 @@ export const PROMPTS: readonly Prompt[] = [
   },
   { id: "imaginary-phone", mood: "nostalgic", audience: "solo", text: "Hold an imaginary phone" },
   { id: "childhood-grin", mood: "nostalgic", audience: "solo", text: "Do your childhood grin" },
+  { id: "show-the-view", mood: "nostalgic", audience: "solo", text: "Show us the view" },
   { id: "take-a-photo", mood: "nostalgic", audience: "solo", text: "Pretend to take a photo" },
   { id: "finger-frame", mood: "nostalgic", audience: "solo", text: "Frame the lens with fingers" },
   { id: "school-photo", mood: "nostalgic", audience: "group", text: "Recreate a school photo" },

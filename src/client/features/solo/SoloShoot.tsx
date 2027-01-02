@@ -1,19 +1,24 @@
+import type { Pace } from "@shared/booth/vocabulary.ts";
 import { Pause, Users } from "lucide-react";
+import { PoseOutline } from "../../art/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { Button, ScreenTitle } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
+import type { BoothPreferences } from "../booth/hooks/useBoothPreferences.ts";
 import { usePoseCoach } from "../booth/hooks/usePoseCoach.ts";
 import { useShotCount } from "../booth/hooks/useShotCount.ts";
 import { useShotFeedback } from "../booth/hooks/useShotFeedback.ts";
 import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
+import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
 import { CoachTip } from "../booth/stages/CoachTip.tsx";
 import { Cue, ShotPosition } from "../booth/stages/Cue.tsx";
 import { Dock, Tool } from "../booth/stages/Dock.tsx";
 import { MoodField } from "../booth/stages/MoodField.tsx";
-import { AnotherPose, PoseHelp, Timer } from "../booth/stages/PoseHelp.tsx";
+import { AnotherPose, GuideTool, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
+import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
 import { CameraFeed, HalfMessage, ShutterFlash, WholeView } from "../booth/stages/Viewfinder.tsx";
 import styles from "./SoloShoot.module.css";
 import { soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
@@ -23,19 +28,29 @@ interface SoloShootProps {
   readonly session: SoloSession;
   readonly booth: BoothEquipment;
   readonly onLeave: () => void;
+  /** The outlines stand as tall as the picture, or as wide as it for the photos they were drawn on. */
+  readonly fitsOutline?: OutlineFit;
 }
+
+export type OutlineFit = "height" | "width";
 
 /** The clock the solo session schedules its shutter on. */
 const now = () => performance.now();
 
 /** Lining up and the exposures, with one camera filling the frame. */
-export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps) {
+export function SoloShoot({
+  snapshot,
+  session,
+  booth,
+  onLeave,
+  fitsOutline = "height",
+}: SoloShootProps) {
   const { camera, preferences } = booth;
   const { shot } = snapshot;
   const slot = soloCurrentSlot(snapshot);
   const shotCount = useShotCount(shot?.fireAt ?? null, snapshot.countdown, now);
   const count = shot ? shotCount : null;
-  const hasPhotos = snapshot.photos.some((photo) => photo !== null);
+  const promptId = snapshot.prompts[slot] ?? "";
   const isTaken = count?.kind === "taken";
   useShotFeedback(count, booth.feedback);
   const openCamera = camera.state.status === "ready" ? camera.state.camera : null;
@@ -45,7 +60,7 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
   const coaching = usePoseCoach({
     active: preferences.coach && canCoach && (!count || count.kind === "pose"),
     camera: camera.state,
-    promptId: snapshot.prompts[slot],
+    promptId,
     place: "whole",
   });
 
@@ -56,6 +71,20 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
       tools={
         !shot && (
           <BoothTools booth={booth} onSwitchCamera={camera.switchFacing}>
+            <SwitchRow
+              label="Flip the outline"
+              hint="For using the other hand."
+              checked={preferences.flipGuide}
+              onChange={(flipGuide) => booth.changePreferences({ flipGuide })}
+            />
+            {canCoach && booth.offers.coach && (
+              <SwitchRow
+                label="Coach me"
+                hint="Your camera tells you how to move. Nothing leaves this phone."
+                checked={preferences.coach}
+                onChange={(coach) => booth.changePreferences({ coach })}
+              />
+            )}
             <MoodField mood={snapshot.mood} onChange={session.setMood} />
           </BoothTools>
         )
@@ -66,14 +95,14 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
           <Cue
             slot={slot}
             of={snapshot.photos.length}
-            promptId={snapshot.prompts[slot]}
+            promptId={promptId}
             count={count}
             voice={booth.preferences.voice}
           />
         </>
       }
       picture={
-        <WholeView guide={preferences.guide && !shot}>
+        <WholeView guide={preferences.guide && !shot && snapshot.group}>
           {openCamera ? (
             <CameraFeed
               stream={openCamera.stream}
@@ -82,6 +111,15 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
             />
           ) : (
             <HalfMessage>Your camera is starting</HalfMessage>
+          )}
+          {!isTaken && (
+            <Outline
+              promptId={promptId}
+              fits={fitsOutline}
+              isGroup={snapshot.group}
+              isDim={count?.kind === "count"}
+              preferences={preferences}
+            />
           )}
           {coaching && <CoachTip {...coaching} />}
           {isTaken && <ShutterFlash key={shot?.fireAt} bright={preferences.flash} />}
@@ -102,27 +140,13 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
           </>
         ) : (
           <>
-            <Dock>
-              <AnotherPose onSkip={() => session.skipPrompt(slot)} />
-              <PoseHelp booth={booth} canCoach={canCoach} />
-              <Tool
-                icon={<Users size={20} strokeWidth={1.5} aria-hidden />}
-                label="Group"
-                name="Group, more than one of us"
-                on={snapshot.group}
-                onClick={() => session.setGroup(!snapshot.group)}
-              />
-              {!hasPhotos && (
-                <Tool
-                  icon={snapshot.photos.length}
-                  label="Photos"
-                  name={`${snapshot.photos.length} photos on the print`}
-                  onClick={() => session.setShots(snapshot.photos.length === 4 ? 6 : 4)}
-                />
-              )}
-              <Timer seconds={snapshot.countdown} onChange={session.setCountdown} />
-            </Dock>
-            <StartSolo snapshot={snapshot} session={session} canStart={openCamera !== null} />
+            <SoloDock snapshot={snapshot} session={session} booth={booth} />
+            <StartSolo
+              snapshot={snapshot}
+              session={session}
+              booth={booth}
+              canStart={openCamera !== null}
+            />
           </>
         )
       }
@@ -130,17 +154,82 @@ export function SoloShoot({ snapshot, session, booth, onLeave }: SoloShootProps)
   );
 }
 
+type SoloDockProps = Pick<SoloShootProps, "snapshot" | "session" | "booth">;
+
+function SoloDock({ snapshot, session, booth }: SoloDockProps) {
+  const hasPhotos = snapshot.photos.some((photo) => photo !== null);
+  return (
+    <Dock>
+      <AnotherPose onSkip={() => session.skipPrompt(soloCurrentSlot(snapshot))} />
+      <GuideTool booth={booth} />
+      <TouchUpTool booth={booth} />
+      <Tool
+        icon={<Users size={20} strokeWidth={1.5} aria-hidden />}
+        label="Group"
+        name="Group, more than one of us"
+        on={snapshot.group}
+        onClick={() => session.setGroup(!snapshot.group)}
+      />
+      {!hasPhotos && (
+        <Tool
+          icon={snapshot.photos.length}
+          label="Photos"
+          name={`${snapshot.photos.length} photos on the print`}
+          onClick={() => session.setShots(snapshot.photos.length === 4 ? 6 : 4)}
+        />
+      )}
+      <Timer seconds={snapshot.countdown} onChange={session.setCountdown} />
+    </Dock>
+  );
+}
+
+interface OutlineProps {
+  readonly promptId: string;
+  readonly fits: OutlineFit;
+  readonly isGroup: boolean;
+  /** It steps back for the numbers, when people look at the lens. */
+  readonly isDim: boolean;
+  readonly preferences: BoothPreferences;
+}
+
+/** The pose to step into. Nothing but this screen ever sees it, so it is never in a photo. */
+function Outline({ promptId, fits, isGroup, isDim, preferences }: OutlineProps) {
+  // The coach marks the same place, and the outline of one person is no use to several.
+  if (!preferences.guide || preferences.coach || isGroup) return null;
+  const className = [
+    styles.outline,
+    fits === "width" && styles.wide,
+    preferences.flipGuide && styles.flipped,
+    isDim && styles.dim,
+  ];
+  return <PoseOutline promptId={promptId} className={className.filter(Boolean).join(" ")} />;
+}
+
+const PACE_NAMES: readonly { readonly value: Pace; readonly label: string }[] = [
+  { value: "step", label: "One by one" },
+  { value: "auto", label: "Auto" },
+];
+
 interface StartSoloProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
+  readonly booth: BoothEquipment;
   readonly canStart: boolean;
 }
 
-function StartSolo({ snapshot, session, canStart }: StartSoloProps) {
+function StartSolo({ snapshot, session, booth, canStart }: StartSoloProps) {
+  const { pace } = booth.preferences;
   return (
     <>
-      <Button disabled={!canStart} onClick={session.start}>
-        {snapshot.photos[0] ? "Carry on" : "Start"}
+      <ChoiceRow
+        legend="After each photo"
+        legendHidden
+        options={PACE_NAMES}
+        value={pace}
+        onChange={(next) => booth.changePreferences({ pace: next })}
+      />
+      <Button disabled={!canStart} onClick={() => session.start(pace)}>
+        {pace === "auto" ? "Start auto" : "I’m ready"}
       </Button>
       {snapshot.captureFailed ? (
         <p role="status" className={styles.missed}>

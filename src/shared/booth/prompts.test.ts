@@ -15,8 +15,8 @@ const promptOf = (id: string) => PROMPTS.find((prompt) => prompt.id === id);
 
 describe("the prompt library", () => {
   it("gives every prompt its own id and text", () => {
-    expect(new Set(PROMPTS.map((prompt) => prompt.id)).size).toBe(84);
-    expect(new Set(PROMPTS.map((prompt) => prompt.text)).size).toBe(84);
+    expect(new Set(PROMPTS.map((prompt) => prompt.id)).size).toBe(86);
+    expect(new Set(PROMPTS.map((prompt) => prompt.text)).size).toBe(86);
   });
 
   it("looks up text and seam poses", () => {

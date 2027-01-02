@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { track } from "../../api/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { useObservable } from "../../booth/observable.ts";
-import { soloPath } from "../../style/index.ts";
+import { chosenStyle, soloPath } from "../../style/index.ts";
 import { type BoothEquipment, useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import type { OpenCamera } from "../booth/hooks/useCamera.ts";
 import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
@@ -12,6 +12,7 @@ import { useSessionCamera } from "../booth/hooks/useSessionCamera.ts";
 import { type StripPrints, useStripPrints } from "../booth/hooks/useStripPrints.ts";
 import { CameraHelp } from "../booth/stages/CameraHelp.tsx";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
+import { SoloCheck } from "./SoloCheck.tsx";
 import { SoloDecorate } from "./SoloDecorate.tsx";
 import { SoloKeep } from "./SoloKeep.tsx";
 import { SoloReview } from "./SoloReview.tsx";
@@ -38,6 +39,19 @@ export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
   const camera = booth.camera.state;
   useSessionCamera(session, camera);
   const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null);
+
+  useEffect(() => {
+    // Nobody is posing for a page they have left.
+    const pause = () => document.hidden && session.pause();
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, [session]);
+
+  // What somebody chose for one strip is where the next one starts, with or without a partner.
+  const { film, frame } = snapshot.look;
+  useEffect(() => {
+    if (stripIsShown) chosenStyle.set({ film, frame });
+  }, [stripIsShown, film, frame]);
 
   const hasPhotos = snapshot.photos.some((photo) => photo !== null);
   useConfirmUnload(hasPhotos && !isSample);
@@ -91,6 +105,10 @@ function SoloStage({ snapshot, session, booth, prints, isSample, onLeave }: Solo
     setPictureId(newPictureId());
   };
 
+  // A retake in the middle of the strip is settled before the next photo.
+  if (snapshot.challenger) return <SoloReview {...shared} />;
+  if (snapshot.check) return <SoloCheck {...shared} check={snapshot.check} />;
+
   switch (snapshot.phase) {
     case "framing":
     case "shooting":
@@ -102,7 +120,7 @@ function SoloStage({ snapshot, session, booth, prints, isSample, onLeave }: Solo
           onLeave={onLeave}
         />
       ) : (
-        <SoloShoot {...shared} />
+        <SoloShoot {...shared} fitsOutline={isSample ? "width" : "height"} />
       );
     case "review":
       return <SoloReview {...shared} />;

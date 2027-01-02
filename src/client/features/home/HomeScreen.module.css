@@ -123,6 +123,25 @@
   }
 }
 
+/* Side by side, so the sample booth is on the first screen too. */
+@media (orientation: portrait) and (max-height: 50rem) {
+  .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions > * {
+    padding-inline: var(--space-2);
+  }
+
+  .actions svg {
+    display: none;
+  }
+
+  .print {
+    min-height: 11rem;
+  }
+}
+
 /* Keeps the scroll bar honest until the rest of the page is here. */
 .below {
   min-height: 180rem;
@@ -187,7 +206,8 @@
     width: 19%;
   }
 
-  .actions {
+  .actions,
+  .actions + a {
     width: min(100%, 24rem);
   }
 

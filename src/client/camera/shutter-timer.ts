@@ -1,5 +1,7 @@
-/** A shutter this late, usually because the phone slept, is a failed shot rather than a photo. */
+/** Two halves taken further apart than this are not one moment, so the shot failed. */
 export const MAX_LATENESS_MS = 400;
+/** With nobody to match, a busy phone may be late. This late, it was asleep and so was the pose. */
+export const ASLEEP_MS = 5_000;
 
 const APPROACH_MS = 20;
 

@@ -1,0 +1,33 @@
+.title {
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-style: italic;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--space-3);
+}
+
+.choice button {
+  padding-inline: var(--space-2);
+}
+
+/* Runs out over LOOK_MS. */
+.running {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--candy-butter);
+  transform-origin: left;
+  animation: run-out 3s linear both;
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}

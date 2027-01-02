@@ -30,6 +30,15 @@ export function Cue({ slot, of = SHOTS_PER_STRIP, promptId, count, voice }: CueP
           {count?.kind === "taken" ? "Got it" : pose}
         </p>
       )}
+      {count?.kind === "pose" && (
+        <p key={`get ready ${slot}`} className={styles.prepare}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="10" pathLength="1" />
+          </svg>
+          Find your pose
+        </p>
+      )}
       {count && (
         <p className="visually-hidden" aria-live="assertive">
           {line}

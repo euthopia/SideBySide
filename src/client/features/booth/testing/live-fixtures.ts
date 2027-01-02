@@ -36,6 +36,7 @@ export function aRoom(change: Partial<RoomState> = {}): RoomState {
     },
     knock: null,
     countdown: 3,
+    pace: "step",
     secret: false,
     mood: "sweet",
     prompts: ["half-a-heart", "tiny-wave", "eyes-closed", "chin-on-palm"],

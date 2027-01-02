@@ -23,6 +23,7 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
   const partner = room.people[partnerOf(seat)];
   const bothReady = ready && Boolean(partner?.ready && partner.connected);
 
+  const hasBegun = room.slots.some((slot) => slot.kept);
   const own = (
     <Button
       variant={ready ? "secondary" : "primary"}
@@ -51,11 +52,11 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
         {isHost ? theirs : own}
       </div>
       <div className={styles.go}>
-        {isHost && bothReady ? (
+        {isHost && bothReady && !hasBegun ? (
           <Button onClick={() => session.send({ type: "start" })}>Start</Button>
         ) : (
           <p className={`${styles.soft} ${styles.centred}`} role="status">
-            {(!bothReady && noticeText(seated)) || nextStep({ isHost, bothReady, name })}
+            {(!bothReady && noticeText(seated)) || nextStep({ isHost, bothReady, hasBegun, name })}
           </p>
         )}
       </div>
@@ -64,7 +65,15 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
   );
 }
 
-function nextStep(room: { isHost: boolean; bothReady: boolean; name: string }): string {
+interface NextStep {
+  readonly isHost: boolean;
+  readonly bothReady: boolean;
+  readonly hasBegun: boolean;
+  readonly name: string;
+}
+
+function nextStep(room: NextStep): string {
+  if (room.hasBegun) return "The next photo starts once you’re both ready.";
   if (room.isHost) return "You can start once you’re both ready.";
   return room.bothReady
     ? `You’re both ready. ${room.name} starts the photos.`

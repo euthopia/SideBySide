@@ -2,3 +2,33 @@
   font-size: var(--text-sm);
   text-align: center;
 }
+
+/* Square, standing on the bottom edge. */
+.outline {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity var(--medium) var(--ease);
+}
+
+.wide {
+  inset: -16% auto auto 0;
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+
+.flipped {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+.wide.flipped {
+  transform: scaleX(-1);
+}
+
+.dim {
+  opacity: 0.35;
+}

@@ -185,6 +185,7 @@ export function roomState(overrides: Partial<RoomState> = {}): RoomState {
     people: { host: person("Mina"), guest: person("Theo") },
     knock: null,
     countdown: 3,
+    pace: "step",
     secret: false,
     mood: "sweet",
     prompts: [],

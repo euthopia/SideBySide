@@ -30,7 +30,7 @@ export type TableEvent =
 
 export const EMPTY_TABLE: Table = { stickers: [], past: [], lastId: 0 };
 
-const NEW_SIZE = 0.34;
+export const NEW_SIZE = 0.34;
 const SMALLEST = 0.08;
 const LARGEST = 1.2;
 

@@ -73,3 +73,12 @@ const NOTICES: Readonly<Record<RoomNotice, (partner: string) => string>> = {
 /** Why the booth last stepped back, or null when it hasn't. */
 export const noticeText = (seated: SeatedRoom): string | null =>
   seated.room.notice && NOTICES[seated.room.notice](partnerName(seated));
+
+/** Why a photo can't be taken again right now, or null when it can. */
+export function retakeBlocked(
+  seated: SeatedRoom,
+  now: { readonly cameraReady: boolean; readonly partnerHere: boolean },
+): string | null {
+  if (!now.partnerHere) return `Possible again once ${partnerName(seated)} is back`;
+  return now.cameraReady ? null : "Your camera needs to be on for this";
+}

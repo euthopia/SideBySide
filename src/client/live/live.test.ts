@@ -63,6 +63,7 @@ function synchroniseClock() {
 const shot = (change: Partial<Shot> = {}): Shot => ({
   id: "take-1",
   slot: 0,
+  follows: false,
   openedAt: 0,
   acknowledged: [],
   fireAt: null,

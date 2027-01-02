@@ -5,6 +5,7 @@ import {
   FILM_STRENGTHS,
   FRAME_IDS,
   MOODS,
+  PACES,
   SHARE_MEDIA,
   SHOTS_PER_STRIP,
 } from "../booth/vocabulary.ts";
@@ -21,6 +22,7 @@ export const roomCommandSchema = v.variant("type", [
   v.object({ type: v.literal("admit"), knockId: id }),
   v.object({ type: v.literal("turn-away"), knockId: id }),
   v.object({ type: v.literal("set-countdown"), seconds: v.picklist(COUNTDOWN_SECONDS) }),
+  v.object({ type: v.literal("set-pace"), pace: v.picklist(PACES) }),
   v.object({ type: v.literal("set-mood"), mood: v.picklist(MOODS) }),
   /** Secret Pose: nobody sees the other half until all four are taken. */
   v.object({ type: v.literal("set-secret"), secret: v.boolean() }),

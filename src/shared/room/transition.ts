@@ -64,6 +64,11 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
     phases: ["framing"],
     apply: (state, { secret }) => accept(state.secret === secret ? state : { ...state, secret }),
   },
+  "set-pace": {
+    hostOnly: true,
+    phases: ["waiting", "framing"],
+    apply: (state, { pace }) => accept(state.pace === pace ? state : { ...state, pace }),
+  },
   "set-mood": {
     hostOnly: true,
     phases: ["waiting", "framing"],
@@ -102,7 +107,7 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
 
   "set-ready": {
     phases: ["framing"],
-    apply: (state, { ready }, seat) => setReady(state, seat, ready),
+    apply: (state, { ready }, seat, context) => setReady(state, seat, ready, context),
   },
   "skip-prompt": {
     phases: ["framing", "shooting", "review"],
@@ -123,11 +128,11 @@ const RULES: { readonly [T in RoomCommandType]: Rule<T> } = {
   },
 
   retake: {
-    phases: ["review"],
+    phases: ["framing", "review"],
     apply: (state, { slot }, _seat, context) => retake(state, slot, context),
   },
   "judge-retake": {
-    phases: ["review"],
+    phases: ["framing", "review"],
     apply: (state, command, seat) => judgeRetake(state, seat, command),
   },
   "continue-to-decorate": { phases: ["review"], apply: (state) => continueToDecorate(state) },
@@ -175,6 +180,7 @@ export function createRoomState(
     knock: null,
     countdown: 3,
     mood,
+    pace: "step",
     secret: false,
     prompts: choosePrompts({ audience: "remote", mood, count: SHOTS_PER_STRIP, random }),
     slots: Array.from({ length: SHOTS_PER_STRIP }, () => EMPTY_SLOT),

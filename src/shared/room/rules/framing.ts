@@ -5,10 +5,20 @@ import type { RoomState } from "../state.ts";
 import { everyone, withPerson } from "./people.ts";
 import { isBeforeShutter, openShot } from "./shooting.ts";
 
-export function setReady(state: RoomState, seat: Seat, ready: boolean): TransitionResult {
+/** The host starts the first photo. After that, each one starts as soon as both are ready. */
+export function setReady(
+  state: RoomState,
+  seat: Seat,
+  ready: boolean,
+  context: TransitionContext,
+): TransitionResult {
   const person = state.people[seat];
   if (!person) return reject("wrong-phase");
-  return accept(person.ready === ready ? state : withPerson(state, seat, { ...person, ready }));
+  if (person.ready === ready) return accept(state);
+  const next = withPerson(state, seat, { ...person, ready });
+  const hasBegun = state.slots.some((slot) => slot.kept);
+  const started = hasBegun ? start(next, context) : reject("not-ready");
+  return started.ok ? started : accept(next);
 }
 
 export const setCountdown = (state: RoomState, countdown: CountdownSeconds): TransitionResult =>
@@ -60,6 +70,7 @@ export function skipPrompt(
 export function start(state: RoomState, context: TransitionContext): TransitionResult {
   const firstEmpty = state.slots.findIndex((slot) => !slot.kept);
   const canStart = everyone(state.people, (person) => person.ready && person.connected);
-  if (!canStart || firstEmpty === -1) return reject("not-ready");
+  const isDeciding = state.slots.some((slot) => slot.challenger);
+  if (!canStart || isDeciding || firstEmpty === -1) return reject("not-ready");
   return accept(openShot(state, firstEmpty, context));
 }

@@ -1,5 +1,5 @@
 import { COUNTDOWN_SECONDS, type CountdownSeconds } from "@shared/booth/vocabulary.ts";
-import { RefreshCw, ScanFace, SmilePlus } from "lucide-react";
+import { PersonStanding, RefreshCw, ScanFace, SmilePlus } from "lucide-react";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import type { TouchUp } from "../hooks/useBoothPreferences.ts";
 import { Tool } from "./Dock.tsx";
@@ -36,37 +36,48 @@ const TOUCH_UPS: Readonly<Record<TouchUp, { label: string; name: string; next: T
   more: { label: "More", name: "Touch-up: more", next: "off" },
 };
 
-interface PoseHelpProps {
+interface ForBooth {
   readonly booth: BoothEquipment;
-  /** The coach follows one person, so a group does without it. */
-  readonly canCoach?: boolean;
 }
 
-/** The coach, and the touch-up, which each press takes one step further. */
-export function PoseHelp({ booth, canCoach = true }: PoseHelpProps) {
-  const { preferences, offers, changePreferences } = booth;
-  const { coach, touchUp } = preferences;
-  const { label, name, next } = TOUCH_UPS[touchUp];
+/** Shows or hides the outline to step into. */
+export function GuideTool({ booth: { preferences, changePreferences } }: ForBooth) {
   return (
-    <>
-      {canCoach && offers.coach && (
-        <Tool
-          icon={<ScanFace {...ICON} />}
-          label="Coach"
-          name="Coach me"
-          on={coach}
-          onClick={() => changePreferences({ coach: !coach })}
-        />
-      )}
-      {offers.touchUp && (
-        <Tool
-          icon={<SmilePlus {...ICON} />}
-          label={label}
-          name={name}
-          on={touchUp !== "off"}
-          onClick={() => changePreferences({ touchUp: next })}
-        />
-      )}
-    </>
+    <Tool
+      icon={<PersonStanding {...ICON} />}
+      label="Guide"
+      name="Guide, an outline to step into"
+      on={preferences.guide}
+      onClick={() => changePreferences({ guide: !preferences.guide })}
+    />
+  );
+}
+
+/** Smoother skin. Each press takes it one step further. */
+export function TouchUpTool({ booth: { preferences, offers, changePreferences } }: ForBooth) {
+  if (!offers.touchUp) return null;
+  const { label, name, next } = TOUCH_UPS[preferences.touchUp];
+  return (
+    <Tool
+      icon={<SmilePlus {...ICON} />}
+      label={label}
+      name={name}
+      on={preferences.touchUp !== "off"}
+      onClick={() => changePreferences({ touchUp: next })}
+    />
+  );
+}
+
+/** Advice from this phone's own camera. */
+export function CoachTool({ booth: { preferences, offers, changePreferences } }: ForBooth) {
+  if (!offers.coach) return null;
+  return (
+    <Tool
+      icon={<ScanFace {...ICON} />}
+      label="Coach"
+      name="Coach me"
+      on={preferences.coach}
+      onClick={() => changePreferences({ coach: !preferences.coach })}
+    />
   );
 }

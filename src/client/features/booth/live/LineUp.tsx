@@ -13,7 +13,7 @@ import { Cue, ShotPosition } from "../stages/Cue.tsx";
 import { ClosedCurtain } from "../stages/Curtain.tsx";
 import { Dock } from "../stages/Dock.tsx";
 import { MoodField } from "../stages/MoodField.tsx";
-import { AnotherPose, PoseHelp, Timer } from "../stages/PoseHelp.tsx";
+import { AnotherPose, CoachTool, Timer, TouchUpTool } from "../stages/PoseHelp.tsx";
 import { ShotRow, type SlotPhoto } from "../stages/ShotRow.tsx";
 import { ShutterFlash } from "../stages/Viewfinder.tsx";
 import { FramingControls } from "./FramingControls.tsx";
@@ -122,7 +122,8 @@ export function LineUp({
           <>
             <Dock>
               <AnotherPose onSkip={() => session.send({ type: "skip-prompt", slot })} />
-              <PoseHelp booth={booth} />
+              <CoachTool booth={booth} />
+              <TouchUpTool booth={booth} />
               {seat === "host" && (
                 <>
                   <SecretPose seated={seated} session={session} />

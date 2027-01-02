@@ -6,7 +6,11 @@ import {
   arrange,
   artName,
   artPicture,
+  cornerOf,
   EMPTY_TABLE,
+  mascotIn,
+  middleOf,
+  NEW_SIZE,
   PROP_IDS,
   pasteStickers,
   type Sticker,
@@ -47,10 +51,22 @@ export function StickerTable({ picture, alt, afterwards, onSaved, onLeave }: Sti
   const add = (art: ArtId) => {
     const window = view.current?.getBoundingClientRect();
     const paper = print.current?.getBoundingClientRect();
-    // In the middle of what can be seen, because a strip is longer than most screens.
-    const middle =
-      window && paper ? (window.top + window.height / 2 - paper.top) / paper.height : 0.5;
-    dispatch({ type: "add", art, x: 0.5, y: Math.min(Math.max(middle, 0.05), 0.95) });
+    if (!window || !paper) return;
+    // A strip is longer than most screens, so it lands on the part that can be seen.
+    const seenAt = (edge: number) => (edge - paper.top) / paper.height;
+    const landing = {
+      seen: {
+        top: Math.max(seenAt(window.top), 0),
+        bottom: Math.min(seenAt(window.bottom), 1),
+      },
+      ratio: paper.height / paper.width,
+      size: NEW_SIZE,
+    };
+    const mascot = mascotIn(art);
+    const place = mascot
+      ? cornerOf(landing, mascot === "pip" ? "left" : "right")
+      : middleOf(landing);
+    dispatch({ type: "add", art, ...place });
     setHeldId(table.lastId + 1);
   };
   const adjust = (to: Partial<Sticker>) => {

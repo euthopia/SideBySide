@@ -1,3 +1,4 @@
+import { PACES, type Pace } from "@shared/booth/vocabulary.ts";
 import { useCallback, useState } from "react";
 import * as v from "valibot";
 
@@ -10,6 +11,10 @@ export interface BoothPreferences {
   readonly flash: boolean;
   /** Eye-level marks and the pose outline over the preview. */
   readonly guide: boolean;
+  /** Mirrors the pose outline, for the other hand. */
+  readonly flipGuide: boolean;
+  /** Whether one phone stops after each photo or goes on by itself. */
+  readonly pace: Pace;
   /** Advice from this device's own camera. Off until asked for, because it is a download. */
   readonly coach: boolean;
   /** The phone's own voice reads each pose and number. */
@@ -25,6 +30,8 @@ const storedPreferences = v.object({
   sound: v.exactOptional(v.boolean()),
   flash: v.exactOptional(v.boolean()),
   guide: v.exactOptional(v.boolean()),
+  flipGuide: v.exactOptional(v.boolean()),
+  pace: v.exactOptional(v.picklist(PACES)),
   voice: v.exactOptional(v.boolean()),
   coach: v.exactOptional(v.boolean()),
   touchUp: v.exactOptional(v.picklist(TOUCH_UPS)),
@@ -50,6 +57,8 @@ function readPreferences(): BoothPreferences {
     sound: true,
     flash: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     guide: true,
+    flipGuide: false,
+    pace: "step",
     coach: false,
     voice: false,
     touchUp: "off",

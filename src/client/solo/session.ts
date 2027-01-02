@@ -1,7 +1,7 @@
 import { FRAME_ASPECT } from "@shared/booth/vocabulary.ts";
 import type { Camera, SoloSession, Style } from "../booth/contracts.ts";
 import { Store } from "../booth/observable.ts";
-import { fireAt, MAX_LATENESS_MS } from "../camera/index.ts";
+import { ASLEEP_MS, fireAt } from "../camera/index.ts";
 import { createSoloState, reduceSolo, type SoloEvent, type SoloShot } from "./rules.ts";
 
 const PHOTO_HEIGHT = 1080;
@@ -9,16 +9,20 @@ const PHOTO_HEIGHT = 1080;
 const now = () => performance.now();
 const context = () => ({ now: now(), random: Math.random });
 
-/** The one-phone booth. Photos live only in memory and never leave the device. */
-export function createSoloSession(style?: Style): SoloSession {
-  const store = new Store(createSoloState(context(), style));
+/** The one-phone booth, with poses of its own choosing unless it is given some. Photos live only in memory and never leave the device. */
+export function createSoloSession(style?: Style, prompts?: readonly string[]): SoloSession {
+  const fresh = createSoloState(context(), style);
+  const store = new Store(prompts ? { ...fresh, prompts } : fresh);
   let camera: Camera | null = null;
   let scheduled: SoloShot | null = null;
+  let lookingUntil: number | null = null;
+  let cancelLook = (): void => undefined;
   let cancelShutter = (): void => undefined;
 
   function dispatch(event: SoloEvent): void {
     store.update((state) => reduceSolo(state, event, context()));
     followShot(store.get().shot);
+    followCheck(store.get().check?.until ?? null);
   }
 
   function followShot(shot: SoloShot | null): void {
@@ -28,9 +32,18 @@ export function createSoloSession(style?: Style): SoloSession {
     if (shot) cancelShutter = fireAt(now, shot.fireAt, (lateness) => void expose(shot, lateness));
   }
 
+  function followCheck(until: number | null): void {
+    if (until === lookingUntil) return;
+    cancelLook();
+    lookingUntil = until;
+    if (until === null) return;
+    const timer = setTimeout(() => dispatch({ type: "keep" }), until - now());
+    cancelLook = () => clearTimeout(timer);
+  }
+
   async function expose(shot: SoloShot, lateness: number): Promise<void> {
     try {
-      if (!camera || lateness > MAX_LATENESS_MS) throw new Error("The shutter was missed");
+      if (!camera || lateness > ASLEEP_MS) throw new Error("The shutter was missed");
       const photo = await camera.capture({ aspect: FRAME_ASPECT, height: PHOTO_HEIGHT });
       dispatch({ type: "captured", shot, photo });
     } catch {
@@ -49,7 +62,8 @@ export function createSoloSession(style?: Style): SoloSession {
     setGroup: (group) => dispatch({ type: "set-group", group }),
     setShots: (shots) => dispatch({ type: "set-shots", shots }),
     skipPrompt: (slot) => dispatch({ type: "skip-prompt", slot }),
-    start: () => dispatch({ type: "start" }),
+    start: (pace) => dispatch({ type: "start", pace }),
+    keep: () => dispatch({ type: "keep" }),
     pause: () => dispatch({ type: "pause" }),
     retake: (slot) => dispatch({ type: "retake", slot }),
     judgeRetake: (accept) => dispatch({ type: "judge-retake", accept }),

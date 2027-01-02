@@ -43,6 +43,9 @@ export default function HomeScreen() {
                 Use one phone
               </ButtonLink>
             </div>
+            <ButtonLink to="/sample" variant="quiet">
+              Try a sample booth
+            </ButtonLink>
             <p className={styles.reassurance}>Free, no account, private by default</p>
           </div>
         </section>

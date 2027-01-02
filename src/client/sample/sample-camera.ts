@@ -1,6 +1,6 @@
 import type { Camera } from "../booth/contracts.ts";
 import { createCanvas, toJpeg } from "../strip/index.ts";
-import { samplePhotos } from "./sample-photos.ts";
+import { samplePictures } from "./sample-poses.ts";
 
 const PREVIEW = { width: 960, height: 720 } as const;
 const FRAMES_PER_SECOND = 12;
@@ -8,25 +8,24 @@ const FRAMES_PER_SECOND = 12;
 const SWAY_SECONDS = 7;
 const SWAY = 0.03;
 
-/** A camera that only ever sees our two sample people. Each press of the shutter finds them in a new pose. */
-export async function openSampleCamera(): Promise<Camera> {
-  const poses = await Promise.all(
-    (await samplePhotos()).map(({ left, right }) =>
-      Promise.all([createImageBitmap(left), createImageBitmap(right)]),
-    ),
-  );
-  let taken = 0;
+/**
+ * A camera that only ever sees our sample person, in the pose being asked for. A pose there is no
+ * picture of gets one of the others.
+ */
+export async function openSampleCamera(promptNow: () => string | undefined): Promise<Camera> {
+  const pictures = await samplePictures();
+  const others = [...pictures.values()];
   const { canvas, pen } = createCanvas(PREVIEW.width, PREVIEW.height);
+  let taken = 0;
 
   const paint = (target: HTMLCanvasElement, to: CanvasRenderingContext2D, zoom: number) => {
-    const pose = poses[taken % poses.length];
-    if (!pose) return;
+    const picture = pictures.get(promptNow() ?? "") ?? others[taken % others.length];
+    if (!picture) return;
     const { width, height } = target;
     to.save();
     to.translate(width / 2, height / 2);
     to.scale(zoom, zoom);
-    to.drawImage(pose[0], -width / 2, -height / 2, width / 2, height);
-    to.drawImage(pose[1], 0, -height / 2, width / 2, height);
+    to.drawImage(picture, -width / 2, -height / 2, width, height);
     to.restore();
   };
   const zoomNow = () =>
