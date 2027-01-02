@@ -37,6 +37,7 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Guest pass           | What a party’s link or code carries. It lets anyone give, and nobody look.                                                          |
 | Contributor          | One phone that has given something to a party. It has no name unless it signs one.                                                  |
 | Contribution         | One finished strip, with an optional name and wish, locked to the organiser.                                                        |
+| Small copy           | A strip at the size a wall or a television needs, sealed with the same words. Goes when its strip goes.                             |
 | Dare                 | Something playful a photo asks for instead of a pose, drawn from face-down cards at a party. Always fine to swap.                   |
 | Company              | Who a dare is for: one person, two, or a crowd.                                                                                     |
 | Big screen           | The organiser’s own page on a television, showing the strips whose guests said everybody may see them.                              |

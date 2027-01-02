@@ -4,6 +4,7 @@ import {
   DOOR_STAYS_OPEN_MS,
   MAX_CONTRIBUTIONS_EACH,
   MAX_CONTRIBUTORS,
+  type moveDaySchema,
   PARTY_KEPT_MS,
   type PartyView,
 } from "@shared/party/protocol.ts";
@@ -14,6 +15,7 @@ import { hashSecret, isSameHash } from "../secrets.ts";
 
 /** What the organiser’s phone sends to start one. */
 type CreateParty = v.InferOutput<typeof createPartySchema>;
+type MoveDay = v.InferOutput<typeof moveDaySchema>;
 
 interface PartyRecord {
   readonly keyHashes: Readonly<Record<PartyRole, Uint8Array>>;
@@ -32,13 +34,24 @@ const isOpen = ({ isClosedByOrganiser, closesAt }: PartyRecord): boolean =>
 
 /** A row holds 2 MB at most, and a sharp strip is more. The first piece stays with its contribution. */
 const PIECE_BYTES = 1_900_000;
-const MORE_PIECES = `
+/** What parties had nowhere to put when they first began. */
+const ADDED_SINCE = `
   CREATE TABLE IF NOT EXISTS pieces (
     contribution TEXT NOT NULL,
     ordinal INTEGER NOT NULL,
     sealed BLOB NOT NULL,
     PRIMARY KEY (contribution, ordinal)
+  );
+  CREATE TABLE IF NOT EXISTS small_copies (
+    contribution TEXT PRIMARY KEY,
+    sealed BLOB NOT NULL
   )`;
+
+/** Everything about when a party is follows from when its day is over. */
+const datesFrom = (endsAt: number) => ({
+  closesAt: endsAt + DOOR_STAYS_OPEN_MS,
+  erasedAt: endsAt + PARTY_KEPT_MS,
+});
 
 /** One party. Holds sealed strips it cannot read, for one person, until the day it promised. */
 export class PartyObject extends DurableObject<Env> {
@@ -47,8 +60,7 @@ export class PartyObject extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.#record = ctx.storage.kv.get<PartyRecord>("party") ?? null;
-    // Parties from before strips were this sharp have nowhere to put the rest of one.
-    if (this.#record) ctx.storage.sql.exec(MORE_PIECES);
+    if (this.#record) ctx.storage.sql.exec(ADDED_SINCE);
   }
 
   async create({ organiserKey, guestKey, details, keyring, endsAt }: CreateParty): Promise<void> {
@@ -62,18 +74,15 @@ export class PartyObject extends DurableObject<Env> {
         sealed BLOB NOT NULL
       );
       CREATE TABLE removed (id TEXT PRIMARY KEY);
-      ${MORE_PIECES};
+      ${ADDED_SINCE};
     `);
-    const erasedAt = endsAt + PARTY_KEPT_MS;
-    this.#save({
+    await this.#schedule({
       keyHashes: { organiser, guest },
       details,
       keyring,
-      closesAt: endsAt + DOOR_STAYS_OPEN_MS,
-      erasedAt,
+      ...datesFrom(endsAt),
       isClosedByOrganiser: false,
     });
-    await this.ctx.storage.setAlarm(erasedAt);
   }
 
   async view(key: string): Promise<Answer<PartyView>> {
@@ -84,7 +93,7 @@ export class PartyObject extends DurableObject<Env> {
     const shared = { details, isOpen: isOpen(record), closesAt, erasedAt };
     if (role === "guest") return answer({ role, ...shared });
     const rows = this.#rows();
-    const contributors = contributorsIn(rows);
+    const contributors = numbered(rows);
     return answer({
       role,
       ...shared,
@@ -92,9 +101,9 @@ export class PartyObject extends DurableObject<Env> {
       contributions: rows.map(({ id, at, contributor }) => ({
         id,
         at,
-        contributor: contributors.findIndex(isFrom(new Uint8Array(contributor))) + 1,
+        contributor: contributors.get(nameOf(contributor)) ?? 0,
       })),
-      contributors: contributors.length,
+      contributors: contributors.size,
     });
   }
 
@@ -119,7 +128,7 @@ export class PartyObject extends DurableObject<Env> {
     const given = rows.filter(isFrom(contributor)).length;
     const isNew = given === 0;
     if (given >= MAX_CONTRIBUTIONS_EACH) return refuse("full");
-    if (isNew && contributorsIn(rows).length >= MAX_CONTRIBUTORS) return refuse("full");
+    if (isNew && numbered(rows).size >= MAX_CONTRIBUTORS) return refuse("full");
     this.#keep(id, contributor, sealed);
     return answer(null);
   }
@@ -141,6 +150,39 @@ export class PartyObject extends DurableObject<Env> {
       : refuse("unavailable");
   }
 
+  /** The first one stays, so nothing already on a wall can be swapped for something else. */
+  async addSmallCopy(
+    key: string,
+    contributorKey: string,
+    id: string,
+    sealed: Uint8Array,
+  ): Promise<Answer<null>> {
+    const contributor = await hashSecret(contributorKey);
+    const caller = await this.#identify(key);
+    if (!caller.ok) return caller;
+    if (caller.value.role !== "guest") return refuse("forbidden");
+    // A door that has just closed is no reason to refuse: the strip itself is in.
+    const existing = this.#rows().find((row) => row.id === id);
+    if (!existing) return refuse("unavailable");
+    if (!isFrom(contributor)(existing)) return refuse("forbidden");
+    this.ctx.storage.sql.exec(
+      "INSERT OR IGNORE INTO small_copies (contribution, sealed) VALUES (?, ?)",
+      id,
+      sealed,
+    );
+    return answer(null);
+  }
+
+  async readSmallCopy(key: string, id: string): Promise<Answer<ArrayBuffer>> {
+    const caller = await this.#identify(key);
+    if (!caller.ok) return caller;
+    if (caller.value.role !== "organiser") return refuse("forbidden");
+    const [copy] = this.ctx.storage.sql
+      .exec<{ sealed: ArrayBuffer }>("SELECT sealed FROM small_copies WHERE contribution = ?", id)
+      .toArray();
+    return copy ? answer(copy.sealed) : refuse("unavailable");
+  }
+
   /** Asking twice is fine: what matters is that it is gone. */
   async takeBack(key: string, contributorKey: string, id: string): Promise<Answer<null>> {
     const contributor = await hashSecret(contributorKey);
@@ -150,9 +192,7 @@ export class PartyObject extends DurableObject<Env> {
     if (!existing) return answer(null);
     const mayRemove = caller.value.role === "organiser" || isFrom(contributor)(existing);
     if (!mayRemove) return refuse("forbidden");
-    this.ctx.storage.sql.exec("DELETE FROM contributions WHERE id = ?", id);
-    this.ctx.storage.sql.exec("DELETE FROM pieces WHERE contribution = ?", id);
-    this.ctx.storage.sql.exec("INSERT INTO removed (id) VALUES (?)", id);
+    this.#remove(id);
     return answer(null);
   }
 
@@ -165,6 +205,16 @@ export class PartyObject extends DurableObject<Env> {
     return answer(null);
   }
 
+  /** The links stay as they are. A door the organiser closed by hand is still theirs to open. */
+  async moveDay(key: string, { details, endsAt }: MoveDay): Promise<Answer<null>> {
+    const caller = await this.#identify(key);
+    if (!caller.ok) return caller;
+    const { role, record } = caller.value;
+    if (role !== "organiser") return refuse("forbidden");
+    await this.#schedule({ ...record, details, ...datesFrom(endsAt) });
+    return answer(null);
+  }
+
   async end(key: string): Promise<Answer<null>> {
     const caller = await this.#identify(key);
     if (!caller.ok) return caller;
@@ -174,7 +224,10 @@ export class PartyObject extends DurableObject<Env> {
   }
 
   override async alarm(): Promise<void> {
-    await this.#erase();
+    // The day may have moved just as this went off.
+    const erasedAt = this.#record?.erasedAt ?? 0;
+    if (Date.now() < erasedAt) await this.ctx.storage.setAlarm(erasedAt);
+    else await this.#erase();
   }
 
   /** Everything but the strips, which are too heavy to read just to count them. */
@@ -206,6 +259,17 @@ export class PartyObject extends DurableObject<Env> {
     });
   }
 
+  /** Every trace of it or none. */
+  #remove(id: string): void {
+    const { sql } = this.ctx.storage;
+    this.ctx.storage.transactionSync(() => {
+      sql.exec("DELETE FROM contributions WHERE id = ?", id);
+      sql.exec("DELETE FROM pieces WHERE contribution = ?", id);
+      sql.exec("DELETE FROM small_copies WHERE contribution = ?", id);
+      sql.exec("INSERT INTO removed (id) VALUES (?)", id);
+    });
+  }
+
   #wasRemoved(id: string): boolean {
     return this.ctx.storage.sql.exec("SELECT 1 FROM removed WHERE id = ?", id).toArray().length > 0;
   }
@@ -228,6 +292,12 @@ export class PartyObject extends DurableObject<Env> {
     this.#record = record;
   }
 
+  /** Saves it, and has it erased on the day it now says. */
+  async #schedule(record: PartyRecord): Promise<void> {
+    this.#save(record);
+    await this.ctx.storage.setAlarm(record.erasedAt);
+  }
+
   async #erase(): Promise<void> {
     this.#record = null;
     await this.ctx.storage.deleteAll();
@@ -239,6 +309,15 @@ const isFrom =
   (row: ContributionRow): boolean =>
     isSameHash(new Uint8Array(row.contributor), contributor);
 
-/** One row for each phone. */
-const contributorsIn = (rows: readonly ContributionRow[]): ContributionRow[] =>
-  rows.filter((row, index) => rows.findIndex(isFrom(new Uint8Array(row.contributor))) === index);
+/** A hash as something to look up by. */
+const nameOf = (contributor: ArrayBuffer): string => String(new Uint8Array(contributor));
+
+/** Every phone, counted from 1 in the order they came. */
+function numbered(rows: readonly ContributionRow[]): ReadonlyMap<string, number> {
+  const numbers = new Map<string, number>();
+  for (const { contributor } of rows) {
+    const name = nameOf(contributor);
+    if (!numbers.has(name)) numbers.set(name, numbers.size + 1);
+  }
+  return numbers;
+}

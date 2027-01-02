@@ -19,6 +19,11 @@ organiser can look" a promise by the server instead of a fact.
 - Strips live in the party's own storage and not in object storage, which ADR 1 expected for events.
   A party of 200 phones usually holds a few hundred megabytes and can never reach the 10 GB one object may
   hold. It is erased in one step, so there is nothing to keep in agreement.
+- A strip may have a small copy beside it, with the same words and sealed the same way, so that looking at
+  a whole wall doesn't fetch every strip as sharp as it was printed. It is sent after the strip and apart
+  from it, so it can never be why giving one failed, and it goes whenever its strip does.
+- Strips are kept until thirty days after the party. The organiser can move the day, and then that date
+  moves too, so guests are told the rule and not only the date.
 - The server counts phones and strips, because that is all it can see.
 
 ## A big screen

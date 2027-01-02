@@ -145,7 +145,9 @@ export function PlanParty({ today }: { readonly today: Day }) {
           min={today}
           max={last}
           hint="Guests can add strips until two days after."
-          error={checked && !isDayPossible ? "Choose a day in the next six months." : undefined}
+          error={
+            checked && !isDayPossible ? "Choose a day in the next eighteen months." : undefined
+          }
           onChange={(event) => setDay(event.currentTarget.value)}
         />
         <div className={styles.papers}>
