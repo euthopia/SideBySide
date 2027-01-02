@@ -14,6 +14,8 @@ const EMPTY_CAPTION = { places: [], distance: null, date: null, firstStrip: fals
 
 interface FrameSwatchProps {
   readonly frame: FrameId;
+  /** One person to a photo, and not two halves. */
+  readonly isForOne?: boolean;
   readonly className?: string | undefined;
 }
 
@@ -21,7 +23,7 @@ interface FrameSwatchProps {
  * A thumbnail painted by the frame's own painter, so it cannot drift from the print. Size it with
  * CSS; it keeps the strip's 1:3 shape. It has no text of its own: label it with `frameDetails`.
  */
-export function FrameSwatch({ frame, className }: FrameSwatchProps) {
+export function FrameSwatch({ frame, isForOne = false, className }: FrameSwatchProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -37,7 +39,10 @@ export function FrameSwatch({ frame, className }: FrameSwatchProps) {
         layoutOn(frame, SHOTS_PER_STRIP),
         EMPTY_CAPTION,
         (photoPen, place) => {
-          paintStandIn(photoPen, place);
+          if (isForOne) return paintPerson(photoPen, place, ...PEOPLE[0]);
+          const width = place.width / 2;
+          paintPerson(photoPen, { ...place, width }, ...PEOPLE[0]);
+          paintPerson(photoPen, { ...place, x: place.x + width, width }, ...PEOPLE[1]);
           paintSeam(photoPen, place, painter.seam);
         },
       );
@@ -45,7 +50,7 @@ export function FrameSwatch({ frame, className }: FrameSwatchProps) {
     return () => {
       isCurrent = false;
     };
-  }, [frame]);
+  }, [frame, isForOne]);
 
   return (
     <canvas
@@ -57,21 +62,22 @@ export function FrameSwatch({ frame, className }: FrameSwatchProps) {
   );
 }
 
-/** Two plain head-and-shoulder shapes where the photo will go. */
-function paintStandIn(pen: Pen, place: Rect): void {
-  const half = place.width / 2;
-  for (const [x, wall, person] of [
-    [place.x, COLOURS.oatmeal, "#c9ad94"],
-    [place.x + half, "#d9cfc6", "#a98f7f"],
-  ] as const) {
-    pen.fillStyle = wall;
-    pen.fillRect(x, place.y, half, place.height);
-    pen.fillStyle = person;
-    pen.beginPath();
-    pen.arc(x + half / 2, place.y + place.height * 0.42, 104, 0, Math.PI * 2);
-    pen.fill();
-    pen.beginPath();
-    pen.ellipse(x + half / 2, place.y + place.height, 178, 210, 0, Math.PI, Math.PI * 2);
-    pen.fill();
-  }
+/** The wall and the person in front of it, for whoever is on the left and on the right. */
+const PEOPLE = [
+  [COLOURS.oatmeal, "#c9ad94"],
+  ["#d9cfc6", "#a98f7f"],
+] as const;
+
+/** A plain head-and-shoulder shape where a photo will go. */
+function paintPerson(pen: Pen, { x, y, width, height }: Rect, wall: string, person: string): void {
+  const middle = x + width / 2;
+  pen.fillStyle = wall;
+  pen.fillRect(x, y, width, height);
+  pen.fillStyle = person;
+  pen.beginPath();
+  pen.arc(middle, y + height * 0.42, 104, 0, Math.PI * 2);
+  pen.fill();
+  pen.beginPath();
+  pen.ellipse(middle, y + height, 178, 210, 0, Math.PI, Math.PI * 2);
+  pen.fill();
 }

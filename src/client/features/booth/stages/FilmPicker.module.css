@@ -105,3 +105,10 @@
   color: var(--ink-soft);
   font-size: var(--text-sm);
 }
+
+/* How much of it matters more than what it is like, and there is room for one. */
+@media (orientation: portrait) and (max-height: 44rem) {
+  .character {
+    display: none;
+  }
+}

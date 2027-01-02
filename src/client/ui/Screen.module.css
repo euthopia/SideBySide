@@ -98,6 +98,11 @@
   gap: var(--space-5);
 }
 
+/* Taken to a field, somebody sees it and what is wrong with it, and not the buttons over it. */
+.body :is(input, textarea) {
+  scroll-margin-block: 6rem 11rem;
+}
+
 /* Always within reach of a thumb, however long the page is. */
 .actions {
   position: sticky;

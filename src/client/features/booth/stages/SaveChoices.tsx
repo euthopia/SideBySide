@@ -1,5 +1,5 @@
-import { Download } from "lucide-react";
-import type { ReactNode } from "react";
+import { Check, Download } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button, InlineNotice } from "../../../ui/index.ts";
 import type { SaveAttempt } from "../deliver-files.ts";
 import type { Keepsake, PrintFormat } from "../hooks/useKeepsake.ts";
@@ -23,10 +23,21 @@ interface SaveChoicesProps {
   readonly children?: ReactNode;
 }
 
+/** Long enough to see that something happened. */
+const SAID_MS = 2_500;
+
 /** Saving is always private and never waits for anyone. */
 export function SaveChoices({ keepsake, formats, children }: SaveChoicesProps) {
   const { format, picture, files, attempt } = keepsake;
   const isMaking = files.length === 0;
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = setTimeout(() => setJustSaved(false), SAID_MS);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
+  // A phone’s own menu shows what it did. A download says nothing, so the button does.
+  const save = async () => setJustSaved((await keepsake.save()) === "download");
   return (
     <div className={styles.save}>
       {formats.length > 1 && (
@@ -42,11 +53,17 @@ export function SaveChoices({ keepsake, formats, children }: SaveChoicesProps) {
         </InlineNotice>
       ) : (
         <Button
-          icon={<Download size={20} strokeWidth={1.5} aria-hidden />}
+          icon={
+            justSaved ? (
+              <Check size={20} strokeWidth={2} aria-hidden />
+            ) : (
+              <Download size={20} strokeWidth={1.5} aria-hidden />
+            )
+          }
           busy={isMaking}
-          onClick={() => void keepsake.save()}
+          onClick={() => void save()}
         >
-          {isMaking ? WORDS[format].making : WORDS[format].save}
+          {justSaved ? "Saved" : isMaking ? WORDS[format].making : WORDS[format].save}
         </Button>
       )}
       <SaveResult attempt={attempt} />

@@ -111,10 +111,10 @@ export function SoloShoot({
               label="Your camera"
             />
           ) : (
-            <HalfMessage>Your camera is starting</HalfMessage>
+            <HalfMessage>Your camera is starting. If your phone asks, allow it.</HalfMessage>
           )}
-          {preferences.grid && <GridLines />}
-          {!isTaken && hasGuide && (
+          {openCamera && preferences.grid && <GridLines />}
+          {openCamera && !isTaken && hasGuide && (
             <Outline
               promptId={promptId}
               fits={fitsOutline}

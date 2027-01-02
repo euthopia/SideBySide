@@ -40,7 +40,7 @@
 .table {
   position: relative;
   flex: 1 0 auto;
-  height: max(18rem, calc(100svh - 28rem));
+  height: max(12rem, calc(100svh - 30.5rem));
   margin-inline: var(--space-4);
   border-radius: var(--radius-sheet);
   background: var(--paper);
@@ -76,7 +76,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  min-height: 15rem;
+  min-height: 17.25rem;
   padding: var(--space-3) var(--space-5) var(--space-4);
 }
 
@@ -89,6 +89,19 @@
   margin-top: auto;
   padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
   background: linear-gradient(transparent, var(--paper) var(--space-3));
+}
+
+/* Short phones, and browsers with their bars showing: every choice stays above the button. */
+@media (orientation: portrait) and (max-height: 44rem) {
+  .table {
+    height: max(12rem, calc(100svh - 27.5rem));
+  }
+
+  .choices {
+    gap: var(--space-3);
+    min-height: 15rem;
+    padding-block: var(--space-1) var(--space-2);
+  }
 }
 
 /* The strip on its own side, as tall as the window. Everything to decide on the other. */

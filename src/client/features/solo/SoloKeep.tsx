@@ -1,5 +1,5 @@
 import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { track } from "../../api/index.ts";
 import { AnalyticsConsent } from "../../app/analytics-consent/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
@@ -24,7 +24,7 @@ import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
 import { YourTurn } from "../sample/YourTurn.tsx";
-import { StickerTable } from "../stickers/StickerTable.tsx";
+import { StickerTable, useStickers } from "../stickers/StickerTable.tsx";
 import { SendStyleTool } from "../studio/SendStyleTool.tsx";
 import { CoverChoices } from "./CoverChoices.tsx";
 import { FarAwayOffer } from "./FarAwayOffer.tsx";
@@ -39,6 +39,8 @@ interface SoloKeepProps {
   readonly booth: BoothEquipment;
   /** The same for this strip however often it is edited, and new for the next. Null for a sample. */
   readonly pictureId: string | null;
+  readonly isSaved: boolean;
+  readonly onSaved: () => void;
   readonly onMakeAnother: () => void;
   readonly onLeave: () => void;
   /** Takes the place of our own suggestions. */
@@ -55,6 +57,8 @@ export function SoloKeep({
   onCover,
   booth,
   pictureId,
+  isSaved,
+  onSaved,
   onMakeAnother,
   onLeave,
   afterwards,
@@ -62,28 +66,28 @@ export function SoloKeep({
   const { group } = snapshot;
   const reveal = useReveal(rightAway);
   const isSample = pictureId === null;
-  const [saved, setSaved] = useState(false);
   const formats = useFormats({
     shapes: snapshot.photos.length === SHOTS_PER_STRIP && snapshot.shape === "landscape",
     cover: !group,
   });
   const keepsake = useKeepsake(prints, () => {
-    setSaved(true);
+    onSaved();
     if (!isSample) track({ name: "saved", mode: "solo" });
   });
 
   const newLook = useNewLook(pictureId, !reveal.printing);
-  const [stickering, setStickering] = useState<Blob | null>(null);
-  if (stickering) {
+  const stickers = useStickers();
+  if (stickers.picture) {
     return (
       <StickerTable
-        picture={stickering}
+        picture={stickers.picture}
+        stickers={stickers}
         alt="Your finished strip"
         afterwards={(files) => (
           <ShareAfterAsking label="Share with stickers" group={group} files={files} />
         )}
-        onSaved={() => setSaved(true)}
-        onLeave={() => setStickering(null)}
+        onSaved={onSaved}
+        onLeave={stickers.close}
       />
     );
   }
@@ -105,7 +109,7 @@ export function SoloKeep({
     >
       {!reveal.printing && (
         <>
-          <Ready />
+          <Ready again={stickers.wasOpened} />
           <SaveChoices keepsake={keepsake} formats={formats}>
             {keepsake.format === "cover" && (
               <CoverChoices cover={cover} photos={snapshot.photos.length} onChange={onCover} />
@@ -114,14 +118,14 @@ export function SoloKeep({
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
           {afterwards}
           <NextSteps>
-            <AddStickers keepsake={keepsake} onStart={setStickering} />
+            <AddStickers keepsake={keepsake} onStart={stickers.open} />
             <RetakeTool onClick={session.backToReview} />
             <EditAgainTool onClick={session.editAgain} />
             <MakeAnotherTool onClick={onMakeAnother} />
             <SendStyleTool style={snapshot.look} />
           </NextSteps>
           {newLook && <NewLook look={newLook} />}
-          {isSample ? <YourTurn /> : saved && !afterwards && <FarAwayOffer />}
+          {isSample ? <YourTurn /> : isSaved && !afterwards && <FarAwayOffer />}
           {keepsake.attempt && !isSample && <AnalyticsConsent />}
           <PrivacyNote mode="solo" />
         </>

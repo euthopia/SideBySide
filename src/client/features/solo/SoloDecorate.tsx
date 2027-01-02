@@ -37,7 +37,11 @@ export function SoloDecorate({ snapshot, session, strip, hasCaption = false }: S
         {
           name: "Paper",
           content: (
-            <FramePicker value={look.frame} onChange={(frame) => session.setLook({ frame })} />
+            <FramePicker
+              value={look.frame}
+              onChange={(frame) => session.setLook({ frame })}
+              isForOne
+            />
           ),
         },
         ...(hasFilms && sample
@@ -79,7 +83,7 @@ export function SoloDecorate({ snapshot, session, strip, hasCaption = false }: S
             ]),
       ]}
       action={
-        <Button disabled={strip.status !== "ready"} onClick={session.finish}>
+        <Button disabled={strip.status === "failed"} onClick={session.finish}>
           Print the strip
         </Button>
       }

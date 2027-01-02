@@ -68,7 +68,7 @@
 }
 
 /* Six of them on the smallest phones, and every word whole. */
-@media (max-width: 21.5rem) {
+@media (max-width: 23rem) {
   .label {
     font-size: 0.6875rem;
   }
@@ -77,6 +77,6 @@
 /* Beside the picture on a phone on its side there is no height for words. */
 @media (orientation: landscape) and (max-height: 26rem) {
   .label {
-    display: none;
+    display: var(--tool-words, none);
   }
 }

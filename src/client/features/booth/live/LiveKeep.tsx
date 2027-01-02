@@ -6,7 +6,7 @@ import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
 import { useIsOn } from "../../../switches/index.ts";
 import { Button, ButtonLink, Dialog, InlineNotice } from "../../../ui/index.ts";
-import { StickerTable } from "../../stickers/StickerTable.tsx";
+import { StickerTable, useStickers } from "../../stickers/StickerTable.tsx";
 import { SendStyleTool } from "../../studio/SendStyleTool.tsx";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import { useFormats } from "../hooks/useFormats.ts";
@@ -91,11 +91,12 @@ export function LiveKeep({
     return isAsked && medium !== keepsake.medium && sharing(medium, []);
   };
 
-  const [stickering, setStickering] = useState<Blob | null>(null);
-  if (stickering) {
+  const stickers = useStickers();
+  if (stickers.picture) {
     return (
       <StickerTable
-        picture={stickering}
+        picture={stickers.picture}
+        stickers={stickers}
         alt={`The finished strip of you and ${name}`}
         afterwards={() => (
           <p className={`${styles.soft} ${styles.centred}`}>
@@ -104,7 +105,7 @@ export function LiveKeep({
           </p>
         )}
         onSaved={() => countStep("saved")}
-        onLeave={() => setStickering(null)}
+        onLeave={stickers.close}
       />
     );
   }
@@ -125,7 +126,7 @@ export function LiveKeep({
     >
       {!reveal.printing && (
         <>
-          <Ready />
+          <Ready again={stickers.wasOpened} />
           {ending && (
             <InlineNotice tone="info">
               {ending === "partner-left" ? `${name} has left, and the` : "The"} booth is closed.
@@ -138,7 +139,7 @@ export function LiveKeep({
           <SaveChoices keepsake={keepsake} formats={formats} />
           {sharing(keepsake.medium, keepsake.files)}
           <NextSteps>
-            <AddStickers keepsake={keepsake} onStart={setStickering} />
+            <AddStickers keepsake={keepsake} onStart={stickers.open} />
             {!ending && (
               <EditAgain
                 partnerName={name}

@@ -6,9 +6,11 @@ import styles from "./FramePicker.module.css";
 interface FramePickerProps {
   readonly value: FrameId;
   readonly onChange: (frame: FrameId) => void;
+  /** One person to a photo, and not two halves. */
+  readonly isForOne?: boolean;
 }
 
-export function FramePicker({ value, onChange }: FramePickerProps) {
+export function FramePicker({ value, onChange, isForOne = false }: FramePickerProps) {
   const name = useId();
   return (
     <fieldset className={styles.picker}>
@@ -22,7 +24,7 @@ export function FramePicker({ value, onChange }: FramePickerProps) {
             onChange={() => onChange(frame)}
           />
           <span className={styles.swatch}>
-            <FrameSwatch frame={frame} className={styles.print} />
+            <FrameSwatch frame={frame} isForOne={isForOne} className={styles.print} />
           </span>
           <span className={styles.name}>{frameDetails[frame].name}</span>
         </label>

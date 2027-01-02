@@ -1,6 +1,6 @@
 .keep {
   /* The height left above the Save button decides the width, whatever shape the print is. */
-  --strip-width: min(clamp(18rem, 100dvh - 25rem, 39rem) / var(--print-ratio), 100vw - 5rem);
+  --strip-width: min(clamp(13rem, 100dvh - 25rem, 39rem) / var(--print-ratio), 100vw - 5rem);
   --machine-height: 5.5rem;
 
   min-height: 100dvh;
@@ -21,6 +21,7 @@
 
 .main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: 0;
 }
@@ -106,6 +107,8 @@
 
 .next {
   --tool-face: var(--blush);
+  /* There is room for the words here on a phone on its side too, because this page scrolls. */
+  --tool-words: block;
 
   padding-block: var(--space-4);
   border-block: 1px solid var(--hairline);
@@ -117,12 +120,15 @@
 
 .ready {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
 .title {
+  flex: 1 1 9rem;
+  min-width: 0;
   font-size: clamp(2rem, 9vw, 2.75rem);
   font-style: italic;
   line-height: 1;

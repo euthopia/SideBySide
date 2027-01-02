@@ -95,7 +95,9 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
     if (stripIsShown && !isOccasion) chosenStyle.set({ film, frame });
   }, [stripIsShown, isOccasion, film, frame]);
 
-  const isLosable = !isSample && snapshot.photos.some((photo) => photo !== null);
+  const [saved, setSaved] = useState<SoloSnapshot | null>(null);
+  const isSaved = saved !== null && isSamePrint(saved, snapshot);
+  const isLosable = !isSample && !isSaved && snapshot.photos.some((photo) => photo !== null);
   useMilestone(!isSample && camera.status === "ready", () =>
     track({ name: "solo_camera_ready", mode: "solo" }),
   );
@@ -106,13 +108,15 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
     track({ name: "solo_finished", mode: "solo" }),
   );
 
-  const [leaving, setLeaving] = useState(false);
+  const [asking, setAsking] = useState<"leave" | "start over" | null>(null);
   const [, navigate] = useLocation();
   const leave = occasion?.onLeave ?? (() => navigate("/"));
-  const askToLeave = () => setLeaving(true);
+  const askToLeave = () => setAsking("leave");
   useConfirmLeaving(isLosable, askToLeave);
   // There is a party behind this booth, and it has no address of its own to go back to.
   useBackButton(occasion !== undefined && !isLosable, leave);
+  // The same way the arrow on that screen goes. Nothing is lost on the way.
+  useBackButton(phase === "decorating", session.backToReview);
 
   return (
     <>
@@ -125,10 +129,26 @@ export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
         onCover={(change) => setChosen((current) => ({ ...current, ...change }))}
         isSample={isSample}
         occasion={occasion}
+        isSaved={isSaved}
+        onSaved={() => setSaved(snapshot)}
+        onMakeAnother={isLosable ? () => setAsking("start over") : session.startOver}
         onLeave={isLosable ? askToLeave : leave}
       />
-      <LeaveDialog open={leaving} onStay={() => setLeaving(false)} onLeave={leave}>
+      <LeaveDialog open={asking === "leave"} onStay={() => setAsking(null)} onLeave={leave}>
         Your photos are only on this page. Anything you haven’t saved will be lost.
+      </LeaveDialog>
+      <LeaveDialog
+        open={asking === "start over"}
+        title="Start another strip?"
+        stay="Keep this one"
+        leave="Start another"
+        onStay={() => setAsking(null)}
+        onLeave={() => {
+          setAsking(null);
+          session.startOver();
+        }}
+      >
+        You haven’t saved this strip, and it’s only on this page.
       </LeaveDialog>
     </>
   );
@@ -144,6 +164,10 @@ async function putInStrip(
   await session.addPhotos(files.slice(0, most), slot);
   return files.length > most ? `There was room for ${most}, so we used the first ${most}.` : null;
 }
+
+/** Whether what was saved is still what is on show. */
+const isSamePrint = (a: SoloSnapshot, b: SoloSnapshot): boolean =>
+  a.photos === b.photos && a.look === b.look;
 
 const newPictureId = () => `solo ${crypto.randomUUID()}`;
 
@@ -165,6 +189,9 @@ interface SoloStageProps {
   readonly onCover: (change: Partial<CoverChoice>) => void;
   readonly isSample: boolean;
   readonly occasion: Occasion | undefined;
+  readonly isSaved: boolean;
+  readonly onSaved: () => void;
+  readonly onMakeAnother: () => void;
   readonly onLeave: () => void;
 }
 
@@ -177,6 +204,9 @@ function SoloStage({
   onCover,
   isSample,
   occasion,
+  isSaved,
+  onSaved,
+  onMakeAnother,
   onLeave,
 }: SoloStageProps) {
   const ownPhotos = useOwnPhotos({
@@ -197,6 +227,7 @@ function SoloStage({
       return camera.status === "failed" ? (
         <CameraHelp
           fault={camera.fault}
+          isStillSo={camera.isStillSo}
           onRetry={booth.camera.retry}
           continueAt={occasion?.continueAt ?? soloPath(snapshot.look)}
           onLeave={onLeave}
@@ -224,7 +255,9 @@ function SoloStage({
           cover={cover}
           onCover={onCover}
           pictureId={isSample ? null : pictureId}
-          onMakeAnother={session.startOver}
+          isSaved={isSaved}
+          onSaved={onSaved}
+          onMakeAnother={onMakeAnother}
           afterwards={occasion?.afterwards(
             pictureId,
             prints.strip.status === "ready" ? prints.strip.blob : null,

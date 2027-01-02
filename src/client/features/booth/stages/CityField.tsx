@@ -61,6 +61,13 @@ function CitySearch({ id, hint, onChoose }: CitySearchProps) {
     event.preventDefault();
   };
 
+  /** Typed in full, or as good as. Somebody who goes on from here expects it to be on the strip. */
+  const settle = () => {
+    const meant = results.filter(({ name }) => name.toLowerCase() === query.trim().toLowerCase());
+    const [only] = results.length === 1 ? results : meant;
+    if (only) onChoose(only.id);
+  };
+
   return (
     <>
       <input
@@ -80,6 +87,7 @@ function CitySearch({ id, hint, onChoose }: CitySearchProps) {
           setActive(0);
         }}
         onKeyDown={onKeyDown}
+        onBlur={settle}
       />
       <div id={listId} role="listbox" aria-label="Matching cities" className={styles.results}>
         {results.map((city, index) => (
@@ -90,6 +98,9 @@ function CitySearch({ id, hint, onChoose }: CitySearchProps) {
             role="option"
             tabIndex={-1}
             aria-selected={index === active}
+            // Pressing one is not leaving the field.
+            onPointerDown={(event) => event.preventDefault()}
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => onChoose(city.id)}
           >
             {city.name} <span>{city.country}</span>

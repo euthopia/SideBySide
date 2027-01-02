@@ -25,9 +25,29 @@ import { useStickerHands } from "./useStickerHands.ts";
 
 const ICON = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
 
+/** Whoever opens the table holds what is on it, so it is all still there the next time. */
+export function useStickers() {
+  const [table, dispatch] = useReducer(arrange, EMPTY_TABLE);
+  const [picture, setPicture] = useState<Blob | null>(null);
+  const [wasOpened, setWasOpened] = useState(false);
+  return {
+    table,
+    dispatch,
+    /** The print being decorated, or null while the table is closed. */
+    picture,
+    wasOpened,
+    open: (print: Blob) => {
+      setPicture(print);
+      setWasOpened(true);
+    },
+    close: () => setPicture(null),
+  };
+}
+
 interface StickerTableProps {
   /** The print to decorate. What is made here is a copy. */
   readonly picture: Blob;
+  readonly stickers: ReturnType<typeof useStickers>;
   readonly alt: string;
   /** What may be done with the copy besides saving it. */
   readonly afterwards: (files: readonly File[]) => ReactNode;
@@ -36,9 +56,15 @@ interface StickerTableProps {
 }
 
 /** A print on the table, and a tray of things to put on it. */
-export function StickerTable({ picture, alt, afterwards, onSaved, onLeave }: StickerTableProps) {
+export function StickerTable({
+  picture,
+  stickers: { table, dispatch },
+  alt,
+  afterwards,
+  onSaved,
+  onLeave,
+}: StickerTableProps) {
   useBackButton(true, onLeave);
-  const [table, dispatch] = useReducer(arrange, EMPTY_TABLE);
   const { stickers } = table;
   const [heldId, setHeldId] = useState<number | null>(null);
   const held = stickers.find(({ id }) => id === heldId);

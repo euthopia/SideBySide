@@ -31,6 +31,7 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
   const bothReady = ready && Boolean(partner?.ready && partner.connected);
 
   const hasBegun = room.slots.some((slot) => slot.kept);
+  const canStart = isHost && bothReady && !hasBegun;
   const own = (
     <Button
       variant={ready ? "secondary" : "primary"}
@@ -53,7 +54,8 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
             : `${MOOD_NAMES[room.mood]} poses, ${room.countdown} seconds for each, ${PACE_WORDS[room.pace]}`}
         </p>
       )}
-      {isHost && !hasBegun && !room.secret && (
+      {/* Once they are both ready the pace is settled, and the start needs the room. */}
+      {isHost && !hasBegun && !canStart && !room.secret && (
         <PaceField pace={room.pace} onChange={(pace) => session.send({ type: "set-pace", pace })} />
       )}
       {/* Each person's status sits under their own half of the frame. */}
@@ -62,7 +64,7 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
         {isHost ? theirs : own}
       </div>
       <div className={styles.go}>
-        {isHost && bothReady && !hasBegun ? (
+        {canStart ? (
           <SlideShutter onShoot={() => session.send({ type: "start" })}>
             Slide to start
           </SlideShutter>

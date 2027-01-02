@@ -6,7 +6,8 @@ export type CameraState =
   | { readonly status: "off" }
   | { readonly status: "opening" }
   | { readonly status: "ready"; readonly camera: Camera }
-  | { readonly status: "failed"; readonly fault: CameraFault };
+  /** `isStillSo` when somebody has already tried again. */
+  | { readonly status: "failed"; readonly fault: CameraFault; readonly isStillSo: boolean };
 
 export type OpenCamera = typeof openCamera;
 
@@ -26,7 +27,6 @@ export function useCamera(wanted: boolean, open: OpenCamera = openCamera): Camer
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<CameraState>({ status: wanted ? "opening" : "off" });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt opens the camera again.
   useEffect(() => {
     if (!wanted) {
       setState({ status: "off" });
@@ -42,7 +42,7 @@ export function useCamera(wanted: boolean, open: OpenCamera = openCamera): Camer
         camera = opened;
         // Another app, or the system, can take the camera away while the booth is open.
         opened.stream.getVideoTracks()[0]?.addEventListener("ended", () => {
-          if (!closed) setState({ status: "failed", fault: "busy" });
+          if (!closed) setState({ status: "failed", fault: "busy", isStillSo: false });
         });
         setState({ status: "ready", camera: opened });
       },
@@ -51,6 +51,7 @@ export function useCamera(wanted: boolean, open: OpenCamera = openCamera): Camer
         setState({
           status: "failed",
           fault: error instanceof CameraError ? error.fault : "unsupported",
+          isStillSo: attempt > 0,
         });
       },
     );

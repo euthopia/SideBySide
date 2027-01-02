@@ -20,9 +20,15 @@ interface KeepStageProps {
   readonly onLeave: () => void;
 }
 
+interface ReadyProps {
+  /** They have seen this page before, and it is no longer news. */
+  readonly again?: boolean;
+}
+
 /** The good news, with the two who came to see it. */
-export function Ready() {
-  useEffect(celebrate, []);
+export function Ready({ again = false }: ReadyProps) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only as the page opens.
+  useEffect(() => (again ? undefined : celebrate()), []);
   return (
     <div className={styles.ready}>
       <ScreenTitle title="Your strip is ready" className={styles.title} />

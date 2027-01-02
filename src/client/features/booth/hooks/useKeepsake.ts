@@ -22,7 +22,7 @@ export interface Keepsake {
   readonly files: readonly File[];
   readonly attempt: SaveAttempt | null;
   choose(format: PrintFormat): void;
-  save(): Promise<void>;
+  save(): Promise<SaveAttempt>;
 }
 
 /** The chosen print format, its files, and how the last save went. */
@@ -49,6 +49,7 @@ export function useKeepsake(prints: StripPrints, onSaved: () => void): Keepsake 
       const result = await saveFiles(files);
       setAttempt(result);
       if (result === "menu" || result === "download") onSaved();
+      return result;
     },
   };
 }

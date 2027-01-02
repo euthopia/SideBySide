@@ -28,7 +28,7 @@ import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
 import { ShareAfterAsking } from "../solo/ShareAfterAsking.tsx";
-import { StickerTable } from "../stickers/StickerTable.tsx";
+import { StickerTable, useStickers } from "../stickers/StickerTable.tsx";
 
 const FIRST_STYLE: Style = { film: "original", frame: "blue-hour" };
 
@@ -136,19 +136,20 @@ function TripKeep({ stops, prints, ratio, onEdit, onLeave, onStartAnother }: Tri
   const keepsake = useKeepsake(prints, () => track({ name: "saved", mode: "solo" }));
   // The same trip is one picture, however many times it is printed along the way.
   const newLook = useNewLook(`trip ${stops[0]?.photo.size}`, !reveal.printing);
-  const [stickering, setStickering] = useState<Blob | null>(null);
+  const stickers = useStickers();
   const [clearing, setClearing] = useState(false);
 
-  if (stickering) {
+  if (stickers.picture) {
     return (
       <StickerTable
-        picture={stickering}
+        picture={stickers.picture}
+        stickers={stickers}
         alt="Your trip"
         afterwards={(files) => (
           <ShareAfterAsking label="Share with stickers" group={false} files={files} />
         )}
         onSaved={() => undefined}
-        onLeave={() => setStickering(null)}
+        onLeave={stickers.close}
       />
     );
   }
@@ -168,11 +169,11 @@ function TripKeep({ stops, prints, ratio, onEdit, onLeave, onStartAnother }: Tri
     >
       {!reveal.printing && (
         <>
-          <Ready />
+          <Ready again={stickers.wasOpened} />
           <SaveChoices keepsake={keepsake} formats={formats} />
           <ShareAfterAsking label="Share" group={false} files={keepsake.files} />
           <NextSteps>
-            <AddStickers keepsake={keepsake} onStart={setStickering} />
+            <AddStickers keepsake={keepsake} onStart={stickers.open} />
             <EditAgainTool onClick={onEdit} />
             <MakeAnotherTool onClick={() => setClearing(true)} />
           </NextSteps>
