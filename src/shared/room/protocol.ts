@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { INVITE_CARD_IDS, type InviteCardId, type Seat } from "../booth/vocabulary.ts";
+import { ROOM_STEPS } from "../ledger/protocol.ts";
 import { type Rejection, roomCommandSchema } from "./commands.ts";
 import type { RoomState } from "./state.ts";
 
@@ -97,8 +98,6 @@ export const FUNNEL_EVENTS = [
   "camera_ready",
   "camera_failed",
   "guest_knocked",
-  "both_present",
-  "live_finished",
   "solo_camera_ready",
   "solo_finished",
   "solo_to_invite",
@@ -114,6 +113,9 @@ export const funnelEventSchema = v.object({
   mode: v.picklist(["live", "solo", "none"]),
 });
 export type FunnelEvent = v.InferOutput<typeof funnelEventSchema>;
+
+/** POST /api/rooms/:roomId/steps, sent by a phone whose owner agreed to counting. */
+export const roomStepSchema = v.object({ step: v.picklist(ROOM_STEPS) });
 
 /* ------------------------------------------------- WebSocket, /api/rooms/:roomId/socket */
 

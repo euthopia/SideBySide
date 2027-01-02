@@ -1,6 +1,7 @@
 import type { Knock, RoomState } from "@shared/room/state.ts";
 import { Share } from "lucide-react";
 import { useEffect } from "react";
+import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import { Button, CopyButton, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
 import { INVITE_CARDS } from "../../invite/cards.ts";
 import { InviteTicket } from "../../invite/InviteTicket.tsx";
@@ -83,7 +84,10 @@ export function Lobby({
         knock ? (
           <Answer knock={knock} onAdmit={onAdmit} onTurnAway={onTurnAway} />
         ) : (
-          <InvitationControls room={room} invitation={invitation} />
+          <>
+            <InvitationControls room={room} invitation={invitation} />
+            <AnalyticsConsent />
+          </>
         )
       }
     />

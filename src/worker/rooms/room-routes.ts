@@ -1,4 +1,4 @@
-import { createRoomSchema, MAX_STILL_BYTES } from "@shared/room/protocol.ts";
+import { createRoomSchema, MAX_STILL_BYTES, roomStepSchema } from "@shared/room/protocol.ts";
 import { unwrap } from "../http/answer.ts";
 import { HttpError, json } from "../http/errors.ts";
 import { bearerToken, readBody, readJson } from "../http/request.ts";
@@ -37,6 +37,13 @@ async function getIceServers(context: RouteContext): Promise<Response> {
   return json({ iceServers: await iceServers(context.env) });
 }
 
+async function countStep(context: RouteContext): Promise<Response> {
+  const room = roomAt(context);
+  const { step } = await readJson(context.request, roomStepSchema);
+  unwrap(await room.countStep(bearerToken(context.request), step));
+  return new Response(null, { status: 202 });
+}
+
 async function putStill(context: RouteContext): Promise<Response> {
   const { request, params } = context;
   const room = roomAt(context);
@@ -66,6 +73,7 @@ export const roomRoutes: readonly Route[] = [
   route("POST", "/api/rooms/:roomId/invite", rotateInvite, "CREATE_LIMITER"),
   route("GET", "/api/rooms/:roomId/socket", openSocket),
   route("GET", "/api/rooms/:roomId/ice", getIceServers, "EVENT_LIMITER"),
+  route("POST", "/api/rooms/:roomId/steps", countStep, "EVENT_LIMITER"),
   route("PUT", "/api/rooms/:roomId/stills/:takeId", putStill),
   route("GET", "/api/rooms/:roomId/stills/:takeId", getStill),
 ];

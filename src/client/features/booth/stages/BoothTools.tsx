@@ -14,7 +14,7 @@ interface BoothToolsProps {
 /** The camera switch and the comfort settings, kept at the edge of the screen. */
 export function BoothTools({ booth, onSwitchCamera, children }: BoothToolsProps) {
   const [open, setOpen] = useState(false);
-  const { preferences, changePreferences } = booth;
+  const { preferences, offers, changePreferences } = booth;
 
   return (
     <>
@@ -43,12 +43,14 @@ export function BoothTools({ booth, onSwitchCamera, children }: BoothToolsProps)
           checked={preferences.guide}
           onChange={(guide) => changePreferences({ guide })}
         />
-        <SwitchRow
-          label="Pose coach"
-          hint="Watches your own camera and says how to line up. It runs on this phone and nothing is kept."
-          checked={preferences.coach}
-          onChange={(coach) => changePreferences({ coach })}
-        />
+        {offers.coach && (
+          <SwitchRow
+            label="Pose coach"
+            hint="Watches your own camera and says how to line up. It runs on this phone and nothing is kept."
+            checked={preferences.coach}
+            onChange={(coach) => changePreferences({ coach })}
+          />
+        )}
         <SwitchRow
           label="Spoken count"
           hint="Reads each pose and number aloud, for when you step back from the phone."

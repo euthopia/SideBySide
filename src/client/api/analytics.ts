@@ -1,6 +1,7 @@
-import type { FunnelEvent } from "@shared/room/protocol.ts";
+import type { RoomStep } from "@shared/ledger/protocol.ts";
+import type { FunnelEvent, RoomCredentials } from "@shared/room/protocol.ts";
 import { deviceStorage } from "./device-storage.ts";
-import { request } from "./http.ts";
+import { asSeat, request, roomPath } from "./http.ts";
 
 export type AnalyticsConsent = "granted" | "declined";
 
@@ -17,12 +18,18 @@ export const analyticsConsent = {
 };
 
 /** Counts a funnel step, only for someone who agreed to it. Never delays or fails the caller. */
-export function track(event: FunnelEvent): void {
+export const track = (event: FunnelEvent): void => count("/api/events", event);
+
+/** The same for a step the two people take together. The room counts it once for both phones. */
+export const trackRoom = (room: RoomCredentials, step: RoomStep): void =>
+  count(roomPath(room, "steps"), { step }, asSeat(room));
+
+function count(path: string, body: unknown, headers: Record<string, string> = {}): void {
   if (analyticsConsent.get() !== "granted") return;
-  request("/api/events", {
+  request(path, {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(event),
+    headers: { ...headers, "content-type": "application/json" },
+    body: JSON.stringify(body),
     keepalive: true,
   }).catch(() => undefined);
 }

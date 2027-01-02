@@ -200,7 +200,12 @@ describe("the finished strip", () => {
       slots: fullSlots(),
       // Long enough ago that the printer has already run.
       revealAt: Date.now() - 60_000,
-      sharing: { strip: { status: "private" }, gif: { status: "private" }, ...sharing },
+      sharing: {
+        strip: { status: "private" },
+        gif: { status: "private" },
+        reveal: { status: "private" },
+        ...sharing,
+      },
     });
   const keep = (sharing?: Partial<RoomState["sharing"]>, change: Partial<LiveSnapshot> = {}) =>
     enter({ room: finished(sharing), stills: stillsFor(), ...change });

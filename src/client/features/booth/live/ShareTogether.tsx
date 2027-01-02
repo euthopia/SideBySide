@@ -20,9 +20,13 @@ interface ShareTogetherProps {
   readonly onShared: () => void;
 }
 
-const THING: Readonly<Record<ShareMedium, string>> = { strip: "the strip", gif: "the GIF" };
+const THING: Readonly<Record<ShareMedium, string>> = {
+  strip: "the strip",
+  gif: "the GIF",
+  reveal: "the video",
+};
 
-/** Posting needs a yes from both people, for the strip and the GIF separately. */
+/** Posting needs a yes from both people, for each way of keeping the strip separately. */
 export function ShareTogether(props: ShareTogetherProps) {
   const { medium, agreement, seat, partnerName, canAsk, send } = props;
   const thing = THING[medium];

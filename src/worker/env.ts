@@ -5,7 +5,7 @@ declare global {
       /** Cloudflare Realtime TURN. Without both, calls fall back to STUN only. */
       TURN_KEY_ID?: string;
       TURN_KEY_API_TOKEN?: string;
-      /** Opens GET /api/admin/ledger. Without it the route does not exist. */
+      /** Opens the owner's desk. Missing or under 20 characters, and the desk does not exist. */
       ADMIN_TOKEN?: string;
     }
   }

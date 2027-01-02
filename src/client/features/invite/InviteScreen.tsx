@@ -3,6 +3,7 @@ import { type SubmitEvent, useId, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { createRoom, savedSeat, track } from "../../api/index.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
+import { useIsOn } from "../../switches/index.ts";
 import { Button, InlineNotice, Screen } from "../../ui/index.ts";
 import { CardPicker } from "./CardPicker.tsx";
 import { FirstNameField } from "./FirstNameField.tsx";
@@ -10,6 +11,7 @@ import { FirstNameField } from "./FirstNameField.tsx";
 export default function InviteScreen() {
   const [, navigate] = useLocation();
   const formId = useId();
+  const hasHearts = useIsOn("hearts");
   const [card, setCard] = useState<InviteCardId>("classic");
   const [name, setName] = useState("");
   const [nameMissing, setNameMissing] = useState(false);
@@ -51,10 +53,12 @@ export default function InviteScreen() {
           onChange={setName}
         />
       </form>
-      <p>
-        Not free at the same time? <Link href="/heart">Finish a heart in turns</Link> instead. You
-        take half now, and they have seven days to take theirs.
-      </p>
+      {hasHearts && (
+        <p>
+          Not free at the same time? <Link href="/heart">Finish a heart in turns</Link> instead. You
+          take half now, and they have seven days to take theirs.
+        </p>
+      )}{" "}
       {problem && <InlineNotice tone="problem">{problem}</InlineNotice>}
     </Screen>
   );

@@ -34,7 +34,7 @@ export const INVITE_CARD_IDS = [
 export type InviteCardId = (typeof INVITE_CARD_IDS)[number];
 
 /** What both people must separately agree to before the product offers to share it. */
-export const SHARE_MEDIA = ["strip", "gif"] as const;
+export const SHARE_MEDIA = ["strip", "gif", "reveal"] as const;
 export type ShareMedium = (typeof SHARE_MEDIA)[number];
 
 /**

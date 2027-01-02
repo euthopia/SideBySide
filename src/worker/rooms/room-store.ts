@@ -1,4 +1,6 @@
 import type { Seat } from "@shared/booth/vocabulary.ts";
+import type { RoomStep } from "@shared/ledger/protocol.ts";
+import { ALL_PRIVATE } from "@shared/room/rules/decorating.ts";
 import type { RoomState } from "@shared/room/state.ts";
 import { stillStatus } from "./stills.ts";
 
@@ -18,7 +20,15 @@ export interface RoomRecord {
   /** The last key refused at the door, so its owner hears why even if their socket opens late. */
   readonly refusedKeyHash: Uint8Array | null;
   readonly invitation: { readonly tokenHash: Uint8Array; readonly code: string };
+  /** Funnel steps already counted for this room, so a second phone or a reload adds nothing. */
+  readonly countedSteps?: readonly RoomStep[];
 }
+
+/** A room opened before a release may not know every kind of sharing that release added. */
+const upToDate = (record: RoomRecord): RoomRecord => ({
+  ...record,
+  state: { ...record.state, sharing: { ...ALL_PRIVATE, ...record.state.sharing } },
+});
 
 /**
  * Everything a room remembers. Nothing is written until `create`, and nothing is left after
@@ -30,7 +40,8 @@ export class RoomStore {
 
   constructor(storage: DurableObjectStorage) {
     this.#storage = storage;
-    this.#record = storage.kv.get<RoomRecord>("room") ?? null;
+    const record = storage.kv.get<RoomRecord>("room");
+    this.#record = record ? upToDate(record) : null;
   }
 
   get record(): RoomRecord | null {

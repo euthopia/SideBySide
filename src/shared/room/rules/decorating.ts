@@ -1,14 +1,15 @@
 import { SEATS, type Seat } from "../../booth/vocabulary.ts";
 import { accept, reject, type TransitionContext, type TransitionResult } from "../events.ts";
-import type { Look, RoomPhase, RoomState, ShareAgreement } from "../state.ts";
+import type { Look, RoomPhase, RoomState } from "../state.ts";
 import { withSeat } from "./people.ts";
 
 /** Long enough for both phones to hear about the agreement before the printer starts. */
 const REVEAL_LEAD_MS = 1_500;
 
-export const ALL_PRIVATE: Readonly<Record<"strip" | "gif", ShareAgreement>> = {
+export const ALL_PRIVATE: RoomState["sharing"] = {
   strip: { status: "private" },
   gif: { status: "private" },
+  reveal: { status: "private" },
 };
 
 /** Approval is for one exact composition, so reopening or changing it starts approval over. */

@@ -12,6 +12,7 @@ export default defineConfig({
         test: {
           name: "client",
           environment: "happy-dom",
+          setupFiles: ["src/client/testing/offline.ts"],
           include: ["src/client/**/*.test.{ts,tsx}"],
         },
       },

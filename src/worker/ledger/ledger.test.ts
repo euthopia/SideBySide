@@ -1,12 +1,12 @@
 import { createExecutionContext, runDurableObjectAlarm } from "cloudflare:test";
 import { env } from "cloudflare:workers";
+import type { LedgerSummary } from "@shared/ledger/protocol.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../index.ts";
 import { ledgerObject } from "../objects.ts";
 import { bearer, post, request } from "../testing/api.ts";
-import type { LedgerSummary } from "./ledger-object.ts";
 
-const ADMIN_TOKEN = "test-admin-token";
+const ADMIN_TOKEN = "a-long-enough-test-token";
 
 const readLedger = (token: string, secrets = { ADMIN_TOKEN }) =>
   worker.fetch(

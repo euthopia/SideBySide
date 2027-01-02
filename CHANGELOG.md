@@ -2,6 +2,18 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.10.0 (2027-01-02)
+
+### Added
+
+- The owner’s desk, at `/desk`, behind a password. It shows whether live rooms are finished and shared often enough to grow, and every report.
+- A switch on the desk for each extra: Finish My Heart, Day by Day, GIFs, the pose coach and touch-up. Turning one off needs no release, and leaves whatever people have already started alone.
+- The server side of sharing a video of the strip. Its screens follow in the next version.
+
+### Fixed
+
+- A live room is counted once, not once for each phone, and the question about counting comes while people wait instead of after they save. Before, everyone who gave up was missing from the numbers.
+
 ## 0.9.1 (2027-01-02)
 
 ### Added

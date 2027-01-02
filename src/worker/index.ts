@@ -6,6 +6,7 @@ import { createRouter } from "./http/router.ts";
 import { inviteRoutes } from "./invites/invite-routes.ts";
 import { ledgerRoutes } from "./ledger/ledger-routes.ts";
 import { roomRoutes } from "./rooms/room-routes.ts";
+import { switchRoutes } from "./switches/switch-routes.ts";
 
 export { DuoObject } from "./days/duo-object.ts";
 export { HeartObject } from "./hearts/heart-object.ts";
@@ -20,6 +21,7 @@ export default {
     ...heartRoutes,
     ...duoRoutes,
     ...ledgerRoutes,
+    ...switchRoutes,
     ...healthRoutes,
   ]),
 } satisfies ExportedHandler<Env>;

@@ -49,7 +49,11 @@ export function aRoom(change: Partial<RoomState> = {}): RoomState {
     approvals: [],
     compositionRevision: 1,
     revealAt: null,
-    sharing: { strip: { status: "private" }, gif: { status: "private" } },
+    sharing: {
+      strip: { status: "private" },
+      gif: { status: "private" },
+      reveal: { status: "private" },
+    },
     notice: null,
     ...change,
   };

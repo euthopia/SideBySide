@@ -1,8 +1,9 @@
+import type { RoomStep } from "@shared/ledger/protocol.ts";
 import type { InviteDetails, RoomCredentials } from "@shared/room/protocol.ts";
 import type { RoomPhase } from "@shared/room/state.ts";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { savedSeat } from "../../../api/index.ts";
+import { savedSeat, trackRoom } from "../../../api/index.ts";
 import type { LiveSession, LiveSnapshot } from "../../../booth/contracts.ts";
 import { useObservable } from "../../../booth/observable.ts";
 import { useBoothEquipment } from "../hooks/useBoothEquipment.ts";
@@ -38,7 +39,8 @@ export function LiveRoom({ session, credentials, invite, hostName, onReopen }: L
   useSessionCamera(session, booth.camera.state);
   const prints = useStripPrints(seated && stripIsShown ? liveStripContent(seated) : null);
   const invitation = useInvitation(credentials, invite);
-  useLiveMilestones(snapshot, booth.camera.state);
+  const countStep = (step: RoomStep) => trackRoom(credentials, step);
+  useLiveMilestones(snapshot, booth.camera.state, countStep);
   useClearSeatWhenOver(status);
   useConfirmUnload(!isOver && Boolean(seated?.room.slots.some((slot) => slot.kept)));
 
@@ -62,6 +64,7 @@ export function LiveRoom({ session, credentials, invite, hostName, onReopen }: L
         hostName={hostName}
         booth={booth}
         prints={prints}
+        countStep={countStep}
         onReopen={onReopen}
         onCancelKnock={() => leaveFor("/")}
         onLeave={() => (isOver ? navigate("/") : setLeaving("to-start"))}

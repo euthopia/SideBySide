@@ -1,5 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
-import type { FunnelEvent, reportSchema } from "@shared/room/protocol.ts";
+import type { DailyCount, FiledReport, LedgerSummary } from "@shared/ledger/protocol.ts";
+import type { reportSchema } from "@shared/room/protocol.ts";
+import type { SwitchName } from "@shared/switches.ts";
 import type { InferOutput } from "valibot";
 import type { Env } from "../env.ts";
 
@@ -7,21 +9,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const REPORT_RETENTION_MS = 180 * DAY_MS;
 
 type Report = InferOutput<typeof reportSchema>;
-export type DailyCount = { day: string; name: string; mode: string; count: number };
-export type FiledReport = {
-  id: number;
-  filedAt: number;
-  reason: string;
-  details: string;
-  contact: string;
-  invite: string;
-};
-export interface LedgerSummary {
-  readonly counts: DailyCount[];
-  readonly reports: FiledReport[];
-}
+/** SQLite rows are typed by an index signature, which interfaces do not have. */
+type Row<T> = { [Column in keyof T]: T[Column] };
 
-/** Anonymous daily counters, and the reports people send us. Never any media. */
+/**
+ * What the owner keeps: anonymous daily counters, the reports people send us, and which extras are
+ * switched off. Never any media.
+ */
 export class LedgerObject extends DurableObject<Env> {
   readonly #sql: SqlStorage;
 
@@ -44,10 +38,11 @@ export class LedgerObject extends DurableObject<Env> {
         contact TEXT NOT NULL,
         invite TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS switched_off (name TEXT PRIMARY KEY) WITHOUT ROWID;
     `);
   }
 
-  count({ name, mode }: FunnelEvent): void {
+  count({ name, mode }: Pick<DailyCount, "name" | "mode">): void {
     const day = new Date().toISOString().slice(0, 10);
     this.#sql.exec(
       `INSERT INTO daily_counts (day, name, mode, count) VALUES (?, ?, ?, 1)
@@ -70,15 +65,31 @@ export class LedgerObject extends DurableObject<Env> {
     await this.#schedulePurge();
   }
 
+  switchedOff(): SwitchName[] {
+    return this.#sql
+      .exec<{ name: SwitchName }>("SELECT name FROM switched_off ORDER BY name")
+      .toArray()
+      .map(({ name }) => name);
+  }
+
+  setSwitch(name: SwitchName, on: boolean): void {
+    this.#sql.exec(
+      on
+        ? "DELETE FROM switched_off WHERE name = ?"
+        : "INSERT OR IGNORE INTO switched_off (name) VALUES (?)",
+      name,
+    );
+  }
+
   summary(): LedgerSummary {
     return {
       counts: this.#sql
-        .exec<DailyCount>(
+        .exec<Row<DailyCount>>(
           "SELECT day, name, mode, count FROM daily_counts ORDER BY day, name, mode",
         )
         .toArray(),
       reports: this.#sql
-        .exec<FiledReport>(
+        .exec<Row<FiledReport>>(
           `SELECT id, filed_at AS filedAt, reason, details, contact, invite
            FROM reports ORDER BY filed_at`,
         )

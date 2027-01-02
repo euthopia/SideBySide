@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { partnerOf, type Seat } from "@shared/booth/vocabulary.ts";
+import { ROOM_MODE, type RoomStep, STEP_BEFORE } from "@shared/ledger/protocol.ts";
 import type { RoomCommand } from "@shared/room/commands.ts";
 import {
   type ClientMessage,
@@ -19,7 +20,7 @@ import { type Answer, answer, refuse } from "../http/answer.ts";
 import { parseJson } from "../http/request.ts";
 import { issueInvitation } from "../invites/invitation.ts";
 import { displayShortCode } from "../invites/short-code.ts";
-import { inviteCodeObject } from "../objects.ts";
+import { inviteCodeObject, ledgerObject } from "../objects.ts";
 import { hashSecret, isSameHash, randomToken } from "../secrets.ts";
 import { type CloseReason, Connections, type Standing } from "./connections.ts";
 import { RoomSession, seatHeldBy, transitionContext } from "./room-session.ts";
@@ -122,6 +123,24 @@ export class RoomObject extends DurableObject<Env> {
     if (!record) return refuse("unavailable");
     const seat = seatHeldBy(record, keyHash);
     return seat ? answer(seat) : refuse("unauthorized");
+  }
+
+  /** Counts a step for the whole room, the first time either phone reports it and if it is true. */
+  async countStep(seatKey: string, step: RoomStep): Promise<Answer<null>> {
+    const permission = await this.authorize(seatKey);
+    if (!permission.ok) return permission;
+    const record = this.#store.record;
+    if (!record) return refuse("unavailable");
+
+    const { state, countedSteps = [] } = record;
+    const before = STEP_BEFORE[step];
+    const isNext = !countedSteps.includes(step) && (!before || countedSteps.includes(before));
+    const hasHappened = step === "both_present" ? state.people.guest : state.phase === "finished";
+    if (isNext && hasHappened) {
+      this.#store.save({ ...record, countedSteps: [...countedSteps, step] });
+      this.ctx.waitUntil(ledgerObject().count({ name: step, mode: ROOM_MODE }));
+    }
+    return answer(null);
   }
 
   async putStill(seatKey: string, takeId: string, jpeg: Uint8Array): Promise<Answer<null>> {

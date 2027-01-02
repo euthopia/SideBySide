@@ -6,6 +6,7 @@ import { type Route, type RouteContext, route } from "../http/router.ts";
 import { sealedResponse } from "../http/sealed-response.ts";
 import { heartObject } from "../objects.ts";
 import { randomToken } from "../secrets.ts";
+import { assertSwitchedOn } from "../switches/switches.ts";
 
 const HEART_ID = /^[\w-]{22}$/;
 const done = (): Response => new Response(null, { status: 204 });
@@ -18,6 +19,7 @@ function heartAt({ params }: RouteContext) {
 }
 
 async function create({ request }: RouteContext): Promise<Response> {
+  await assertSwitchedOn("hearts");
   const packet = await readSealed(request, MAX_SEALED_BYTES);
   const heartId = randomToken(128);
   return json(await heartObject(heartId).create(heartId, packet), 201);

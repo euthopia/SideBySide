@@ -5,6 +5,7 @@ import { Link, Redirect, useLocation } from "wouter";
 import { track } from "../../api/index.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
 import { savedDuos, startDuo } from "../../days/index.ts";
+import { RestingScreen, useIsOn } from "../../switches/index.ts";
 import { Button, InlineNotice, Screen } from "../../ui/index.ts";
 import { FirstNameField } from "../invite/FirstNameField.tsx";
 import styles from "./days.module.css";
@@ -15,9 +16,10 @@ export default function DaysScreen() {
   const [duos] = useState(() => savedDuos.all());
   const [adding, setAdding] = useState(duos.length === 0);
   const [only] = duos;
+  const canStart = useIsOn("days");
 
   if (!adding && duos.length === 1 && only) return <Redirect to={`/days/${only.id}`} replace />;
-  if (adding) return <StartDays />;
+  if (adding) return canStart ? <StartDays /> : <RestingScreen what="Day by Day" />;
   return (
     <Screen
       title="Day by Day"

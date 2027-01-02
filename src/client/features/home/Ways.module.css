@@ -97,6 +97,11 @@
     grid-row: span 2;
   }
 
+  /* Left alone when the owner has switched the others off. */
+  .way:only-child {
+    grid-column: 1 / -1;
+  }
+
   .way[data-look="days"] .words {
     align-content: end;
     padding: var(--space-6);

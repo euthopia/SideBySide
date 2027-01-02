@@ -1,0 +1,46 @@
+.section {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+
+.section h2 {
+  font-size: var(--text-title);
+  font-style: italic;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.measures {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.measures dt {
+  font-weight: 500;
+}
+
+.measures dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.measures strong {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+}
+
+.reports {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}

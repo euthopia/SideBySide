@@ -1,4 +1,4 @@
-export { type AnalyticsConsent, analyticsConsent, track } from "./analytics.ts";
+export { type AnalyticsConsent, analyticsConsent, track, trackRoom } from "./analytics.ts";
 export { ApiError } from "./http.ts";
 export {
   createRoom,

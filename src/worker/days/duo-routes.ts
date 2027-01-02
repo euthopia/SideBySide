@@ -12,6 +12,7 @@ import { type Route, type RouteContext, route } from "../http/router.ts";
 import { sealedResponse } from "../http/sealed-response.ts";
 import { duoObject } from "../objects.ts";
 import { randomToken } from "../secrets.ts";
+import { assertSwitchedOn } from "../switches/switches.ts";
 
 const DUO_ID = /^[\w-]{22}$/;
 const done = (): Response => new Response(null, { status: 204 });
@@ -36,6 +37,7 @@ function seatIn({ params }: RouteContext): DuoSeat {
 }
 
 async function create({ request }: RouteContext): Promise<Response> {
+  await assertSwitchedOn("days");
   const { name } = await readJson(request, createDuoSchema);
   const duoId = randomToken(128);
   return json(await duoObject(duoId).create(duoId, name), 201);

@@ -10,6 +10,7 @@ const PAGES = [
   "/report",
   "/heart",
   "/days",
+  "/desk",
   "/nowhere",
 ];
 const SIZES = [

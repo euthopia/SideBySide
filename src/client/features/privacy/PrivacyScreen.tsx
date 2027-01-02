@@ -102,6 +102,7 @@ export default function PrivacyScreen() {
         <p>
           If you allow it, we count how many people reach a step such as “strip finished”. We store
           the name of the step and a daily total. There are no photos, names, cities or codes in it.
+          A live booth also remembers which steps it has counted, until it is deleted.
         </p>
         <AnalyticsConsent revisable />
       </Topic>

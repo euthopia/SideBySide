@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { track } from "../../api/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { useObservable } from "../../booth/observable.ts";
 import { type BoothEquipment, useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
@@ -28,9 +29,9 @@ export function SoloRoom({ session }: { readonly session: SoloSession }) {
 
   const hasPhotos = snapshot.photos.some((photo) => photo !== null);
   useConfirmUnload(hasPhotos);
-  useMilestone(camera.status === "ready", "solo_camera_ready", "solo");
-  useMilestone(camera.status === "failed", "camera_failed", "solo");
-  useMilestone(phase === "finished", "solo_finished", "solo");
+  useMilestone(camera.status === "ready", () => track({ name: "solo_camera_ready", mode: "solo" }));
+  useMilestone(camera.status === "failed", () => track({ name: "camera_failed", mode: "solo" }));
+  useMilestone(phase === "finished", () => track({ name: "solo_finished", mode: "solo" }));
 
   const [leaving, setLeaving] = useState(false);
   const [, navigate] = useLocation();

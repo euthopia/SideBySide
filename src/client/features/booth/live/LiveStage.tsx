@@ -1,3 +1,4 @@
+import type { RoomStep } from "@shared/ledger/protocol.ts";
 import type { LiveSession, LiveSnapshot } from "../../../booth/contracts.ts";
 import { Screen } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
@@ -22,6 +23,7 @@ interface LiveStageProps {
   readonly hostName: string | null;
   readonly booth: BoothEquipment;
   readonly prints: StripPrints;
+  readonly countStep: (step: RoomStep) => void;
   readonly onReopen: () => void;
   readonly onCancelKnock: () => void;
   readonly onLeave: () => void;
@@ -42,6 +44,7 @@ export function LiveStage(props: LiveStageProps) {
         session={session}
         prints={prints}
         booth={booth}
+        countStep={props.countStep}
         reconnecting={status.kind === "reconnecting"}
         ending={status.kind === "ended" ? status.because : null}
         onLeave={onLeave}

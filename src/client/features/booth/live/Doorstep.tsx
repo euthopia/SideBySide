@@ -1,3 +1,4 @@
+import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import type { CameraState } from "../hooks/useCamera.ts";
 import { BoothLayout } from "../stages/BoothLayout.tsx";
@@ -40,6 +41,7 @@ export function Doorstep({ camera, hostName, onCancel }: DoorstepProps) {
             Cancel
           </Button>
           <PrivacyNote mode="live" />
+          <AnalyticsConsent />
         </>
       }
     />

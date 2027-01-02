@@ -73,6 +73,9 @@ Versions follow [semver](https://semver.org): the last number for fixes, the mid
   pnpm rollback production <version id>    # a particular one
   ```
 
+- **Only one extra misbehaves.** Turn it off at `/desk`. New visitors stop seeing it within a minute, and
+  live rooms, hearts and pairs that exist carry on. The booth itself has no switch.
+
 - **Then fix the cause.** A rollback leaves the branch alone, so the next promotion would bring the
   problem back. Revert or fix it on `main` and promote as usual.
 
@@ -85,9 +88,9 @@ Set these on each Worker that should have them. Everything works without them.
 | Secret                              | Effect                                                                                                                                                                    |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` | Cloudflare Realtime TURN, for smooth video on networks that block direct connections. Without it those pairs see about one still a second, and photos go through the room |
-| `ADMIN_TOKEN`                       | Opens `GET /api/admin/ledger`: daily funnel counts and reports                                                                                                            |
+| `ADMIN_TOKEN`                       | At least 20 characters, no spaces. The password to `/desk`: reports, the Gate 1 numbers, and a switch for each extra                                                      |
 
-Reports only reach someone who reads the ledger. Name that person before inviting the public.
+Reports only reach someone who opens the desk. Name that person before inviting the public.
 
 Each environment has its own TURN key, named after its Worker. Cloudflare's first 1,000 GB a month are free,
 then $0.05 per GB. After adding or replacing a key, run the **Check the video relay** workflow.

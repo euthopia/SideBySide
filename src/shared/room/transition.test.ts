@@ -469,6 +469,7 @@ describe("sharing", () => {
     expect(s.state.sharing).toEqual({
       strip: { status: "approved" },
       gif: { status: "private" },
+      reveal: { status: "private" },
     });
   });
 
@@ -498,6 +499,7 @@ describe("sharing", () => {
     expect(s.state.sharing).toEqual({
       strip: { status: "declined", by: "guest" },
       gif: { status: "declined", by: "guest" },
+      reveal: { status: "declined", by: "guest" },
     });
     expect(s.do("host", request)).toBe("not-allowed");
     expect(s.do("guest", request)).toBe("ok");

@@ -1,8 +1,9 @@
 import { partnerOf, type ShareMedium } from "@shared/booth/vocabulary.ts";
+import type { RoomStep } from "@shared/ledger/protocol.ts";
 import { type ReactNode, useCallback, useState } from "react";
-import { track } from "../../../api/index.ts";
 import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
+import { useIsOn } from "../../../switches/index.ts";
 import { Button, ButtonLink, Dialog, InlineNotice, ScreenTitle } from "../../../ui/index.ts";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
 import { useKeepsake } from "../hooks/useKeepsake.ts";
@@ -24,6 +25,7 @@ interface LiveKeepProps {
   readonly session: LiveSession;
   readonly prints: StripPrints;
   readonly booth: BoothEquipment;
+  readonly countStep: (step: RoomStep) => void;
   readonly reconnecting: boolean;
   /** Set when the room has closed but the strip is still on this device. */
   readonly ending: LiveEnding | null;
@@ -38,6 +40,7 @@ export function LiveKeep({
   session,
   prints,
   booth,
+  countStep,
   reconnecting,
   ending,
   inviteKey,
@@ -50,7 +53,9 @@ export function LiveKeep({
   const reveal = useReveal(
     useCallback(() => (revealAt ?? 0) - session.serverNow(), [revealAt, session]),
   );
-  const keepsake = useKeepsake(prints, () => track({ name: "saved", mode: "live" }));
+  const canMakeGif = useIsOn("gif");
+  const canDoDays = useIsOn("days");
+  const keepsake = useKeepsake(prints, () => countStep("saved"));
   const canAsk = !ending && !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected);
 
   const sharing = (medium: ShareMedium, files: readonly File[]): ReactNode => (
@@ -62,7 +67,7 @@ export function LiveKeep({
       files={files}
       canAsk={canAsk}
       send={session.send}
-      onShared={() => track({ name: "share_sheet_opened", mode: "live" })}
+      onShared={() => countStep("share_sheet_opened")}
     />
   );
 
@@ -92,12 +97,14 @@ export function LiveKeep({
           <SaveChoices keepsake={keepsake} />
           {sharing("strip", keepsake.files)}
           {keepsake.attempt && <AnalyticsConsent />}
-          <GifKeepsake
-            gif={prints.gif}
-            onRequest={() => prints.request("gif")}
-            onSave={(files) => void keepsake.save(files)}
-            sharing={(files) => sharing("gif", files)}
-          />
+          {canMakeGif && (
+            <GifKeepsake
+              gif={prints.gif}
+              onRequest={() => prints.request("gif")}
+              onSave={(files) => void keepsake.save(files)}
+              sharing={(files) => sharing("gif", files)}
+            />
+          )}
           <div className={styles.afterwards}>
             <Button variant="quiet" onClick={reveal.replay}>
               Print it again
@@ -113,12 +120,14 @@ export function LiveKeep({
               Make another
             </Button>
           </div>
-          <div className={styles.everyDay}>
-            <p>Want to see {name} every day? Take half a photo each, whenever you’re free.</p>
-            <ButtonLink to="/days" variant="quiet">
-              Try Day by Day
-            </ButtonLink>
-          </div>
+          {canDoDays && (
+            <div className={styles.everyDay}>
+              <p>Want to see {name} every day? Take half a photo each, whenever you’re free.</p>
+              <ButtonLink to="/days" variant="quiet">
+                Try Day by Day
+              </ButtonLink>
+            </div>
+          )}
           <div>
             <PrivacyNote mode="live" />
             <p className={`${styles.soft} ${styles.centred}`}>
