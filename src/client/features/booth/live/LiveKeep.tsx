@@ -1,23 +1,29 @@
 import { partnerOf, type ShareMedium } from "@shared/booth/vocabulary.ts";
 import type { RoomStep } from "@shared/ledger/protocol.ts";
-import { type ReactNode, useCallback, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useState } from "react";
 import { savedSeat } from "../../../api/index.ts";
 import { AnalyticsConsent } from "../../../app/analytics-consent/index.ts";
 import type { LiveEnding, LiveSession } from "../../../booth/contracts.ts";
 import { useIsOn } from "../../../switches/index.ts";
 import { Button, ButtonLink, Dialog, InlineNotice } from "../../../ui/index.ts";
 import { StickerTable } from "../../stickers/StickerTable.tsx";
-import { SendStyle } from "../../studio/SendStyle.tsx";
+import { SendStyleTool } from "../../studio/SendStyleTool.tsx";
 import type { BoothEquipment } from "../hooks/useBoothEquipment.ts";
+import { useFormats } from "../hooks/useFormats.ts";
 import { useKeepsake } from "../hooks/useKeepsake.ts";
 import { useReveal } from "../hooks/useReveal.ts";
 import type { StripPrints } from "../hooks/useStripPrints.ts";
 import { SoundToggle } from "../stages/BoothTools.tsx";
-import { GifKeepsake } from "../stages/GifKeepsake.tsx";
-import { AddStickers, Extras, KeepStage, Ready } from "../stages/KeepStage.tsx";
+import {
+  AddStickers,
+  EditAgainTool,
+  KeepStage,
+  MakeAnotherTool,
+  NextSteps,
+  Ready,
+} from "../stages/KeepStage.tsx";
 import { NewLook, useNewLook } from "../stages/NewLook.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
-import { RevealKeepsake } from "../stages/RevealKeepsake.tsx";
 import { RevealPrint } from "../stages/RevealPrint.tsx";
 import { SaveChoices } from "../stages/SaveChoices.tsx";
 import styles from "./live.module.css";
@@ -61,6 +67,7 @@ export function LiveKeep({
   const [pictureId] = useState(() => `room ${savedSeat.load()?.roomId ?? revealAt}`);
   const newLook = useNewLook(pictureId, !reveal.printing);
   const canDoDays = useIsOn("days");
+  const formats = useFormats({ film: true });
   const keepsake = useKeepsake(prints, () => countStep("saved"));
   const canAsk = !ending && !reconnecting && Boolean(room.people[partnerOf(seat)]?.connected);
 
@@ -77,11 +84,11 @@ export function LiveKeep({
     />
   );
 
-  /** A partner may ask about something this person never made, and still needs an answer. */
-  const unansweredQuestion = (medium: "gif" | "reveal"): ReactNode => {
+  /** A partner may ask about something this person isn’t looking at, and still needs an answer. */
+  const questionElsewhere = (medium: ShareMedium): ReactNode => {
     const agreement = room.sharing[medium];
     const isAsked = agreement.status === "requested" && agreement.by !== seat;
-    return isAsked && !prints[medium].blob && sharing(medium, []);
+    return isAsked && medium !== keepsake.medium && sharing(medium, []);
   };
 
   const [stickering, setStickering] = useState<Blob | null>(null);
@@ -125,24 +132,13 @@ export function LiveKeep({
               Save your strip before you close this page.
             </InlineNotice>
           )}
-          <SaveChoices keepsake={keepsake} />
-          {newLook && <NewLook look={newLook} />}
-          {sharing("strip", keepsake.files)}
-          {keepsake.attempt && <AnalyticsConsent />}
-          {unansweredQuestion("reveal")}
-          {unansweredQuestion("gif")}
-          <Extras>
+          {(["strip", "reveal", "gif"] as const).map((medium) => (
+            <Fragment key={medium}>{questionElsewhere(medium)}</Fragment>
+          ))}
+          <SaveChoices keepsake={keepsake} formats={formats} />
+          {sharing(keepsake.medium, keepsake.files)}
+          <NextSteps>
             <AddStickers keepsake={keepsake} onStart={setStickering} />
-            <RevealKeepsake
-              prints={prints}
-              onSave={(files) => void keepsake.save(files)}
-              sharing={(files) => sharing("reveal", files)}
-            />
-            <GifKeepsake
-              prints={prints}
-              onSave={(files) => void keepsake.save(files)}
-              sharing={(files) => sharing("gif", files)}
-            />
             {!ending && (
               <EditAgain
                 partnerName={name}
@@ -150,19 +146,11 @@ export function LiveKeep({
                 onConfirm={() => session.send({ type: "edit-again" })}
               />
             )}
-            <Button variant="secondary" onClick={onMakeAnother}>
-              Make another
-            </Button>
-            <SendStyle style={room.look} />
-          </Extras>
-          {canDoDays && (
-            <div className={styles.everyDay}>
-              <p>Want to see {name} every day? Take half a photo each, whenever you’re free.</p>
-              <ButtonLink to="/days" variant="quiet">
-                Try Day by Day
-              </ButtonLink>
-            </div>
-          )}
+            <MakeAnotherTool onClick={onMakeAnother} />
+            <SendStyleTool style={room.look} />
+          </NextSteps>
+          {newLook ? <NewLook look={newLook} /> : canDoDays && <EveryDay partnerName={name} />}
+          {keepsake.attempt && <AnalyticsConsent />}
           <div>
             <PrivacyNote mode="live" />
             <p className={`${styles.soft} ${styles.centred}`}>
@@ -176,6 +164,20 @@ export function LiveKeep({
   );
 }
 
+/** A way to keep going once this booth is closed. */
+function EveryDay({ partnerName: name }: { readonly partnerName: string }) {
+  return (
+    <aside className={styles.everyDay}>
+      <p>
+        <strong>See {name} every day.</strong> Take half a photo each, whenever you’re free.
+      </p>
+      <ButtonLink to="/days" variant="quiet">
+        Try Day by Day
+      </ButtonLink>
+    </aside>
+  );
+}
+
 interface EditAgainProps {
   readonly partnerName: string;
   readonly disabled: boolean;
@@ -186,10 +188,8 @@ interface EditAgainProps {
 function EditAgain({ partnerName: name, disabled, onConfirm }: EditAgainProps) {
   const [asking, setAsking] = useState(false);
   return (
-    <div>
-      <Button variant="secondary" disabled={disabled} onClick={() => setAsking(true)}>
-        Edit again
-      </Button>
+    <>
+      <EditAgainTool disabled={disabled} onClick={() => setAsking(true)} />
       <Dialog
         open={asking}
         title="Change the strip?"
@@ -208,6 +208,6 @@ function EditAgain({ partnerName: name, disabled, onConfirm }: EditAgainProps) {
           sharing again.
         </p>
       </Dialog>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,46 @@
+.formats {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--blush);
+}
+
+.formats label {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  place-content: center;
+  place-items: center;
+  min-height: 3.75rem;
+  border-radius: calc(var(--radius-control) - var(--space-1));
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.formats input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.formats label:has(:checked) {
+  background: var(--paper-raised);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.formats label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

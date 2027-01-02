@@ -1,10 +1,13 @@
-import { X } from "lucide-react";
+import { Camera, Pencil, Sticker, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect } from "react";
 import { PipAndFig } from "../../../mascots/index.ts";
 import { celebrate } from "../../../stickers/index.ts";
-import { Button, IconButton, ScreenTitle } from "../../../ui/index.ts";
+import { IconButton, ScreenTitle } from "../../../ui/index.ts";
 import type { Keepsake } from "../hooks/useKeepsake.ts";
+import { Dock, Tool } from "./Dock.tsx";
 import styles from "./KeepStage.module.css";
+
+const ICON = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
 
 interface KeepStageProps {
   /** The printer, or the strip at rest. */
@@ -28,28 +31,45 @@ export function Ready() {
   );
 }
 
-/** The smaller things to do next, in pairs. */
-export function Extras({ children }: { readonly children: ReactNode }) {
-  return <div className={styles.extras}>{children}</div>;
+/** What else to do with it, smaller than saving and sharing and always on one line. */
+export function NextSteps({ children }: { readonly children: ReactNode }) {
+  return (
+    <div className={styles.next}>
+      <Dock>{children}</Dock>
+    </div>
+  );
 }
 
 interface AddStickersProps {
   readonly keepsake: Keepsake;
-  /** Takes the print in the format on show. */
+  /** Takes the print in the shape on show. */
   readonly onStart: (picture: Blob) => void;
 }
 
-export function AddStickers({ keepsake: { picture }, onStart }: AddStickersProps) {
-  const { blob, status } = picture;
+export function AddStickers({ keepsake: { still }, onStart }: AddStickersProps) {
+  const { blob, status } = still;
   return (
-    <Button
-      variant="secondary"
+    <Tool
+      icon={<Sticker {...ICON} />}
+      label="Stickers"
+      name="Add stickers"
       disabled={!blob || status !== "ready"}
       onClick={() => blob && onStart(blob)}
-    >
-      Add stickers
-    </Button>
+    />
   );
+}
+
+interface StepProps {
+  readonly disabled?: boolean;
+  readonly onClick: () => void;
+}
+
+export function EditAgainTool(props: StepProps) {
+  return <Tool icon={<Pencil {...ICON} />} label="Edit" name="Edit again" {...props} />;
+}
+
+export function MakeAnotherTool(props: StepProps) {
+  return <Tool icon={<Camera {...ICON} />} label="Another" name="Make another" {...props} />;
 }
 
 /** The finished strip in the dark, and a sheet of paper with what to do next. */

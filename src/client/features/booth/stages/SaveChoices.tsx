@@ -2,40 +2,30 @@ import { Download } from "lucide-react";
 import { Button, InlineNotice } from "../../../ui/index.ts";
 import type { SaveAttempt } from "../deliver-files.ts";
 import type { Keepsake, PrintFormat } from "../hooks/useKeepsake.ts";
-import { ChoiceRow } from "./ChoiceRow.tsx";
+import { FormatPicker } from "./FormatPicker.tsx";
 import styles from "./SaveChoices.module.css";
 
-const FORMATS: readonly { readonly value: PrintFormat; readonly label: string }[] = [
-  { value: "strip", label: "One strip" },
-  { value: "sheet", label: "Two strips" },
-  { value: "square", label: "Square" },
-];
-
-const SAVE_LABELS: Readonly<Record<PrintFormat, string>> = {
-  strip: "Save strip",
-  sheet: "Save two strips",
-  square: "Save square",
+const WORDS: Readonly<Record<PrintFormat, { readonly save: string; readonly making: string }>> = {
+  strip: { save: "Save strip", making: "Save strip" },
+  sheet: { save: "Save two strips", making: "Making two strips" },
+  square: { save: "Save square", making: "Making the square" },
+  gif: { save: "Save GIF", making: "Making the GIF" },
+  reveal: { save: "Save video", making: "Making the video" },
 };
 
-/** Saving is always private and never waits for anyone. */
 interface SaveChoicesProps {
   readonly keepsake: Keepsake;
-  /** Six photos come one way only, two by three. */
-  readonly hasShapes?: boolean;
+  readonly formats: readonly PrintFormat[];
 }
 
-export function SaveChoices({ keepsake, hasShapes = true }: SaveChoicesProps) {
+/** Saving is always private and never waits for anyone. */
+export function SaveChoices({ keepsake, formats }: SaveChoicesProps) {
   const { format, picture, files, attempt } = keepsake;
+  const isMaking = files.length === 0;
   return (
     <div className={styles.save}>
-      {hasShapes && (
-        <ChoiceRow
-          legend="How to keep it"
-          legendHidden
-          options={FORMATS}
-          value={format}
-          onChange={keepsake.choose}
-        />
+      {formats.length > 1 && (
+        <FormatPicker formats={formats} value={format} onChange={keepsake.choose} />
       )}
       {picture.status === "failed" ? (
         <InlineNotice tone="problem">
@@ -47,10 +37,10 @@ export function SaveChoices({ keepsake, hasShapes = true }: SaveChoicesProps) {
       ) : (
         <Button
           icon={<Download size={20} strokeWidth={1.5} aria-hidden />}
-          busy={files.length === 0}
-          onClick={() => void keepsake.save(files)}
+          busy={isMaking}
+          onClick={() => void keepsake.save()}
         >
-          {SAVE_LABELS[format]}
+          {isMaking ? WORDS[format].making : WORDS[format].save}
         </Button>
       )}
       <SaveResult attempt={attempt} />

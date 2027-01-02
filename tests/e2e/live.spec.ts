@@ -116,7 +116,7 @@ test("the two of them can keep a video of the strip", async ({ browser }) => {
   await approve(host.page);
   await approve(guest.page);
 
-  await host.page.getByRole("button", { name: "Make a video" }).click();
+  await host.page.getByRole("radio", { name: "Video" }).click({ force: true });
   const save = host.page.getByRole("button", { name: "Save video" });
   await expect(save).toBeVisible({ timeout: 150_000 });
   const film = await host.page

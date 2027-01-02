@@ -1,13 +1,18 @@
-/* Room for the machine is kept, so nothing jumps when it slides away. */
+/* Room for the machine and the tallest print is kept, so nothing jumps as either changes. */
 .rest {
+  --print-height: calc(var(--strip-width) * var(--print-ratio));
+
   display: grid;
-  justify-items: center;
+  grid-template-rows: minmax(var(--print-height), auto);
+  place-items: center;
   padding-top: calc(var(--machine-height) - var(--space-3) - 0.4375rem);
 }
 
 .strip,
 .sheet,
-.square {
+.square,
+.gif,
+.reveal {
   height: auto;
   box-shadow: var(--shadow-print);
   transform: rotate(-2deg);
@@ -23,8 +28,15 @@
   width: calc(var(--strip-width) * 2);
 }
 
-.square {
+.square,
+.gif {
   width: min(100%, calc(var(--strip-width) * 2));
+}
+
+.reveal {
+  height: var(--print-height);
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-photo);
 }
 
 @keyframes lay-down {

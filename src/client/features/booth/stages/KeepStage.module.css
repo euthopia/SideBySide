@@ -1,6 +1,6 @@
 .keep {
-  /* The height available decides the width, whatever shape the print is. */
-  --strip-width: min(clamp(18rem, 100dvh - 21rem, 39rem) / var(--print-ratio), 100vw - 5rem);
+  /* The height left above the Save button decides the width, whatever shape the print is. */
+  --strip-width: min(clamp(18rem, 100dvh - 25rem, 39rem) / var(--print-ratio), 100vw - 5rem);
   --machine-height: 5.5rem;
 
   min-height: 100dvh;
@@ -98,26 +98,15 @@
   }
 }
 
-/* More ways to keep it, two to a row. One that has been made takes the whole width. */
-.extras {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+.next {
+  --tool-face: var(--blush);
+
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--hairline);
 }
 
-.extras > section,
-.extras > p,
-.extras > :only-child {
-  grid-column: 1 / -1;
-}
-
-.extras button {
-  width: 100%;
-  padding-inline: var(--space-2);
-}
-
-.extras > :nth-child(odd):last-child {
-  grid-column: 1 / -1;
+.next > div {
+  justify-content: stretch;
 }
 
 .ready {

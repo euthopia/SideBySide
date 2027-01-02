@@ -25,9 +25,11 @@ test("one phone makes a touched-up strip without uploading a photo", async ({ pa
   expect(download.suggestedFilename()).toMatch(/\.jpe?g$/);
   await expect(page.getByText("Take one with someone far away").first()).toBeVisible();
 
-  // The same photos two by two, and a copy with something on it.
+  // The same photos two by two, as a GIF, and a copy with something on it.
   await page.getByRole("radio", { name: "Square" }).click({ force: true });
   await expect(page.getByRole("button", { name: "Save square" })).toBeEnabled({ timeout: 15_000 });
+  await page.getByRole("radio", { name: "GIF" }).click({ force: true });
+  await expect(page.getByRole("button", { name: "Save GIF" })).toBeEnabled({ timeout: 30_000 });
   await page.getByRole("button", { name: "Add stickers" }).click();
   await page.getByRole("button", { name: "Add Kitten ears" }).click();
   await page.getByRole("button", { name: "Bigger" }).click();

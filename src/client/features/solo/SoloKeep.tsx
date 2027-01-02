@@ -4,21 +4,27 @@ import { track } from "../../api/index.ts";
 import { AnalyticsConsent } from "../../app/analytics-consent/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import { printRatio } from "../../strip/index.ts";
-import { Button } from "../../ui/index.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
+import { useFormats } from "../booth/hooks/useFormats.ts";
 import { useKeepsake } from "../booth/hooks/useKeepsake.ts";
 import { useReveal } from "../booth/hooks/useReveal.ts";
 import type { StripPrints } from "../booth/hooks/useStripPrints.ts";
 import { SoundToggle } from "../booth/stages/BoothTools.tsx";
-import { GifKeepsake } from "../booth/stages/GifKeepsake.tsx";
-import { AddStickers, Extras, KeepStage, Ready } from "../booth/stages/KeepStage.tsx";
+import {
+  AddStickers,
+  EditAgainTool,
+  KeepStage,
+  MakeAnotherTool,
+  NextSteps,
+  Ready,
+} from "../booth/stages/KeepStage.tsx";
 import { NewLook, useNewLook } from "../booth/stages/NewLook.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { RevealPrint } from "../booth/stages/RevealPrint.tsx";
 import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
 import { YourTurn } from "../sample/YourTurn.tsx";
 import { StickerTable } from "../stickers/StickerTable.tsx";
-import { SendStyle } from "../studio/SendStyle.tsx";
+import { SendStyleTool } from "../studio/SendStyleTool.tsx";
 import { FarAwayOffer } from "./FarAwayOffer.tsx";
 import { ShareAfterAsking } from "./ShareAfterAsking.tsx";
 
@@ -48,6 +54,7 @@ export function SoloKeep({
   const reveal = useReveal(rightAway);
   const isSample = pictureId === null;
   const [saved, setSaved] = useState(false);
+  const formats = useFormats({ shapes: snapshot.photos.length === SHOTS_PER_STRIP });
   const keepsake = useKeepsake(prints, () => {
     setSaved(true);
     if (!isSample) track({ name: "saved", mode: "solo" });
@@ -87,28 +94,17 @@ export function SoloKeep({
       {!reveal.printing && (
         <>
           <Ready />
-          <SaveChoices keepsake={keepsake} hasShapes={snapshot.photos.length === SHOTS_PER_STRIP} />
-          {newLook && <NewLook look={newLook} />}
+          <SaveChoices keepsake={keepsake} formats={formats} />
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
+          <NextSteps>
+            <AddStickers keepsake={keepsake} onStart={setStickering} />
+            <EditAgainTool onClick={session.editAgain} />
+            <MakeAnotherTool onClick={onMakeAnother} />
+            <SendStyleTool style={snapshot.look} />
+          </NextSteps>
+          {newLook && <NewLook look={newLook} />}
           {isSample ? <YourTurn /> : saved && <FarAwayOffer />}
           {keepsake.attempt && !isSample && <AnalyticsConsent />}
-          <Extras>
-            <AddStickers keepsake={keepsake} onStart={setStickering} />
-            <GifKeepsake
-              prints={prints}
-              onSave={(files) => void keepsake.save(files)}
-              sharing={(files) => (
-                <ShareAfterAsking label="Share GIF" group={group} files={files} />
-              )}
-            />
-            <Button variant="secondary" onClick={session.editAgain}>
-              Edit again
-            </Button>
-            <Button variant="secondary" onClick={onMakeAnother}>
-              Make another
-            </Button>
-            <SendStyle style={snapshot.look} />
-          </Extras>
           <PrivacyNote mode="solo" />
         </>
       )}

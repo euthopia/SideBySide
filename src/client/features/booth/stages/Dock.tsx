@@ -12,16 +12,18 @@ interface ToolProps {
   readonly label: string;
   readonly name: string;
   readonly on?: boolean;
+  readonly disabled?: boolean;
   readonly onClick: () => void;
 }
 
-export function Tool({ icon, label, name, on, onClick }: ToolProps) {
+export function Tool({ icon, label, name, on, disabled, onClick }: ToolProps) {
   return (
     <button
       type="button"
       className={styles.tool}
       aria-label={name}
       aria-pressed={on}
+      disabled={disabled}
       onClick={onClick}
     >
       <span className={styles.face}>{icon}</span>

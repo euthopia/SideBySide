@@ -7,6 +7,7 @@ import { type Duo, rememberDuo, stripProgress } from "../../days/index.ts";
 import { InlineNotice, Screen, ScreenTitle } from "../../ui/index.ts";
 import { useBoothFeedback } from "../booth/hooks/useBoothFeedback.ts";
 import { useBoothPreferences } from "../booth/hooks/useBoothPreferences.ts";
+import { useFormats } from "../booth/hooks/useFormats.ts";
 import { useKeepsake } from "../booth/hooks/useKeepsake.ts";
 import { useReveal } from "../booth/hooks/useReveal.ts";
 import { useStripPrints } from "../booth/hooks/useStripPrints.ts";
@@ -43,6 +44,7 @@ export function DuoStrip({ duo, seat, days, onLeave }: DuoStripProps) {
     [photos, days],
   );
   const prints = useStripPrints(content);
+  const formats = useFormats({});
   const keepsake = useKeepsake(prints, () => track({ name: "saved", mode: "none" }));
   const reveal = useReveal(useCallback(() => 0, []));
   const { preferences } = useBoothPreferences();
@@ -77,7 +79,7 @@ export function DuoStrip({ duo, seat, days, onLeave }: DuoStripProps) {
       {prints.strip.url && !reveal.printing && (
         <>
           <ScreenTitle title="Four days, one strip" className={styles.stripTitle} />
-          <SaveChoices keepsake={keepsake} />
+          <SaveChoices keepsake={keepsake} formats={formats} />
           <ShareOnceAgreed
             files={keepsake.files}
             partnerAgrees={photos?.every(({ partnerAgrees }) => partnerAgrees) ?? false}

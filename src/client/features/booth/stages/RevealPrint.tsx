@@ -13,7 +13,12 @@ interface RevealPrintProps {
   readonly playSound: () => () => void;
 }
 
-const SHAPES = { sheet: "twice on one sheet", square: "two by two" } as const;
+const SHAPES = {
+  sheet: "twice on one sheet",
+  square: "two by two",
+  gif: "one photo after another",
+  reveal: "two halves coming together",
+} as const;
 
 export function RevealPrint({ reveal, stripUrl, keepsake, alt, playSound }: RevealPrintProps) {
   if (!stripUrl) return <Developing />;

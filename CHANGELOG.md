@@ -2,6 +2,16 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.24.0 (2027-01-02)
+
+### Changed
+
+- The finished strip has one row to choose from: strip, two strips, square, GIF or video. The picture above changes with it, and there is one Save button and one Share button for whatever is chosen.
+- Stickers, editing, making another and sharing the look are small tools on one line.
+- One suggestion at a time under them, not two.
+- The Save button is on screen without scrolling on most phones.
+- A GIF can be made from a Day by Day strip too.
+
 ## 0.23.0 (2027-01-02)
 
 ### Added

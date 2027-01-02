@@ -119,7 +119,7 @@ export default function Studio({ style, onChange }: StudioProps) {
           <Button variant="secondary" onClick={() => startWith("/solo")}>
             Use it on this phone
           </Button>
-          <SendStyle style={look} variant="quiet" />
+          <SendStyle style={look} />
         </div>
       </div>
     </div>

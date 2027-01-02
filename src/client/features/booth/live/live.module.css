@@ -108,6 +108,13 @@
 
 .everyDay {
   display: grid;
-  justify-items: center;
-  text-align: center;
+  justify-items: start;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--candy-sky);
+  color: #211c1b;
+}
+
+.everyDay a {
+  margin-left: calc(var(--space-3) * -1);
 }
