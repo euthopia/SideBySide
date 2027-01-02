@@ -23,6 +23,9 @@ importers:
       '@mediapipe/pose':
         specifier: ^0.5.1675469404
         version: 0.5.1675469404
+      client-zip:
+        specifier: ^2.6.0
+        version: 2.6.0
       gifenc:
         specifier: ^1.0.3
         version: 1.0.3
@@ -961,6 +964,9 @@ packages:
 
   cjs-module-lexer@1.2.3:
     resolution: {integrity: sha512-0TNiGstbQmCFwt4akjjBg5pLRTSyj/PkWQ1ZoO2zntmg9yLqSRxwEa4iCfQLGjqhiqBfOJa7W/E8wfGrTDmlZQ==}
+
+  client-zip@2.6.0:
+    resolution: {integrity: sha512-+JDh9eDN24rK1Bk/5zR8jQsiHV7NODTBXgJlvZIdAHGQzZdx9YS3zQegT8i/0Enf0gYIoHABIoaq4FCZzf+/+g==}
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
@@ -2033,6 +2039,8 @@ snapshots:
   chai@6.3.0: {}
 
   cjs-module-lexer@1.2.3: {}
+
+  client-zip@2.6.0: {}
 
   convert-source-map@2.0.0: {}
 

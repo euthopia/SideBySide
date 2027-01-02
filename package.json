@@ -1,6 +1,6 @@
 {
   "name": "side-by-side",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "private": true,
   "type": "module",
   "description": "The photobooth for people who are apart.",
@@ -32,6 +32,7 @@
     "@fontsource/reenie-beanie": "^6.0.0",
     "@fontsource/shrikhand": "^6.0.0",
     "@mediapipe/pose": "^0.5.1675469404",
+    "client-zip": "^2.6.0",
     "gifenc": "^1.0.3",
     "lucide-react": "^1.98.0",
     "mediabunny": "1.66.8",

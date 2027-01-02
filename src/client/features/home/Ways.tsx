@@ -1,9 +1,10 @@
 import { promptText } from "@shared/booth/prompts.ts";
 import { dayOn } from "@shared/days/calendar.ts";
 import { poseOf } from "@shared/days/daily-pose.ts";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Link } from "wouter";
 import { PipAndFig } from "../../mascots/index.ts";
+import { organisedParties } from "../../party/saved-parties.ts";
 import { artPicture } from "../../stickers/index.ts";
 import { useIsOn } from "../../switches/index.ts";
 import styles from "./Ways.module.css";
@@ -12,6 +13,8 @@ import styles from "./Ways.module.css";
 export function Ways() {
   const hasDays = useIsOn("days");
   const hasHearts = useIsOn("hearts");
+  const canPlan = useIsOn("parties");
+  const [hasParty] = useState(() => organisedParties.current().length > 0);
   const pose = promptText(poseOf(dayOn(new Date())));
   return (
     <section className={styles.ways} aria-labelledby="ways-title">
@@ -51,6 +54,14 @@ export function Ways() {
           what="One pose in four places. You stay still and the world changes behind you."
           picture={<img src={artPicture("camera")} alt="" loading="lazy" />}
         />
+        {(canPlan || hasParty) && (
+          <Way
+            to="/party"
+            when="At a party"
+            what="One sign on the table. Guests take strips on their own phones, and give you copies."
+            picture={<img src={artPicture("cake")} alt="" loading="lazy" />}
+          />
+        )}
       </ul>
     </section>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { formatDeadline } from "../../app/deadline.ts";
 import { returnHeart } from "../../heart/index.ts";
 import { type Access, linkTo } from "../../sealed/index.ts";
 import { CheckHalf } from "../booth/halves/CheckHalf.tsx";
@@ -9,7 +10,7 @@ import { useBoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
 import { FinishedHeart } from "./FinishedHeart.tsx";
-import { formatDeadline, HEART_POSE } from "./words.ts";
+import { HEART_POSE } from "./words.ts";
 
 interface FinishHeartProps {
   readonly access: Access;

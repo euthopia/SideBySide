@@ -1,0 +1,110 @@
+/* Every size follows the width of the sign, so it reads the same on a phone and on a sheet of paper. */
+.sign {
+  width: var(--sign-width, min(18rem, 78cqi));
+  container-type: inline-size;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5cqi;
+  padding: 10cqi 9cqi 8cqi;
+  border: 2.2cqi solid #ab0627;
+  border-radius: 7cqi;
+  background: #fffdf8;
+  color: #211c1b;
+  text-align: center;
+  print-color-adjust: exact;
+}
+
+.title {
+  padding-inline: 8cqi;
+  color: #ab0627;
+  font-family: var(--font-display);
+  font-size: 12.5cqi;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.title[data-long] {
+  padding-inline: 2cqi;
+  font-size: 9.5cqi;
+}
+
+.code {
+  display: grid;
+  width: 62cqi;
+  aspect-ratio: 1;
+  place-items: center;
+  background: #fff;
+}
+
+.code svg {
+  width: 100%;
+}
+
+.code p {
+  display: grid;
+  width: 84%;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 6cqi;
+  border: 0.8cqi dashed #ab0627;
+  border-radius: 4cqi;
+  font-size: max(var(--text-xs), 5cqi);
+}
+
+.steps {
+  display: grid;
+  gap: 2cqi;
+  padding: 0;
+  font-size: max(0.75rem, 5.2cqi);
+  font-weight: 600;
+  line-height: 1.25;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  text-wrap: balance;
+}
+
+.promise {
+  font-size: max(0.6875rem, 3.9cqi);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+@media (max-width: 61.99rem) {
+  .sign[data-brief] {
+    --sign-width: 12.5rem;
+  }
+
+  .sign[data-brief] :is(.steps, .promise) {
+    display: none;
+  }
+
+  .sign[data-brief] .cake {
+    bottom: 4cqi;
+  }
+}
+
+.cake,
+.bow {
+  position: absolute;
+  width: 24cqi;
+}
+
+.cake {
+  right: -5cqi;
+  bottom: 31cqi;
+  transform: rotate(9deg);
+}
+
+.bow {
+  top: -7cqi;
+  left: -6cqi;
+  transform: rotate(-16deg);
+}

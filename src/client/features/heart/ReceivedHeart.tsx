@@ -1,11 +1,11 @@
 import { useLocation } from "wouter";
+import { formatDeadline } from "../../app/deadline.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
 import { acceptHeart, endHeart } from "../../heart/index.ts";
 import { type Access, isTurnedAway } from "../../sealed/index.ts";
 import { Button, InlineNotice, Screen } from "../../ui/index.ts";
 import { ReportLink } from "../booth/live/ReportLink.tsx";
 import { HeartTicket } from "./HeartTicket.tsx";
-import { formatDeadline } from "./words.ts";
 
 interface ReceivedHeartProps {
   readonly access: Access;

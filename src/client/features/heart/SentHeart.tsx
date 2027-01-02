@@ -1,6 +1,7 @@
 import type { HeartStatus } from "@shared/heart/protocol.ts";
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { formatDeadline } from "../../app/deadline.ts";
 import { useSubmission } from "../../app/hooks/index.ts";
 import { endHeart, type SavedHeart } from "../../heart/index.ts";
 import { linkTo } from "../../sealed/index.ts";
@@ -8,7 +9,7 @@ import { Button, CopyButton, Dialog, InlineNotice, Screen } from "../../ui/index
 import { SendLink } from "../booth/stages/SendLink.tsx";
 import { HeartTicket } from "./HeartTicket.tsx";
 import styles from "./heart.module.css";
-import { formatDeadline, INVITATION } from "./words.ts";
+import { INVITATION } from "./words.ts";
 
 interface SentHeartProps {
   readonly heart: SavedHeart;

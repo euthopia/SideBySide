@@ -54,6 +54,10 @@ li:nth-child(5) .way {
   background: var(--candy-pink);
 }
 
+li:nth-child(6) .way {
+  background: var(--candy-butter);
+}
+
 .way > :first-child {
   align-self: start;
 }
@@ -111,7 +115,8 @@ li:not(:first-child) .picture {
     gap: var(--space-4);
   }
 
-  .ways li:first-child {
+  .ways li:first-child,
+  .ways li:last-child:nth-child(even) {
     grid-column: span 2;
   }
 

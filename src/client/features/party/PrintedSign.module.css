@@ -1,0 +1,18 @@
+.paper {
+  display: none;
+}
+
+@media print {
+  :global(body):has(.paper) > :not(.paper) {
+    display: none;
+  }
+
+  .paper {
+    --sign-width: min(86vw, 46vh);
+
+    display: grid;
+    min-height: 96vh;
+    place-items: center;
+    break-inside: avoid;
+  }
+}

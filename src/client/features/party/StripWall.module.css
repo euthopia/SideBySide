@@ -1,0 +1,61 @@
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: var(--space-4) var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.pinned {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--medium) var(--bounce);
+}
+
+/* Nobody pins anything up perfectly straight. */
+.wall li:nth-child(3n + 1) {
+  transform: rotate(-1.5deg);
+}
+
+.wall li:nth-child(3n) {
+  transform: rotate(1.2deg);
+}
+
+.pinned:active {
+  transform: scale(0.96);
+}
+
+.print {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1 / 2.6;
+  place-items: center;
+  border-radius: var(--radius-photo);
+  background: var(--blush);
+  box-shadow: var(--shadow-print);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  overflow: clip;
+}
+
+.print img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.from {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

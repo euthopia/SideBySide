@@ -4,11 +4,12 @@ import {
   endParty,
   findParty,
   type GuestParty,
-  giftsFrom,
   give,
+  givenTo,
   guestLink,
   type OrganisersParty,
   openContribution,
+  organisedParties,
   organiserLink,
   startParty,
   takeBack,
@@ -126,11 +127,11 @@ describe("a party, from both sides", () => {
   it("remembers what this phone gave, and only it can take that back", async () => {
     const guest = await asGuestOf(await asOrganiser());
     await give(guest, { strip: strip(), from: "", wish: "" });
-    const [gift] = giftsFrom(guest.access.id);
+    const [gift] = givenTo(guest.access.id);
     if (!gift) throw new Error("The gift should be remembered");
     expect(server.kept.get(gift)?.contributor).toMatch(/^[\w-]{43}$/);
     await takeBack(guest, gift);
-    expect(giftsFrom(guest.access.id)).toEqual([]);
+    expect(givenTo(guest.access.id)).toEqual([]);
     expect(server.kept.size).toBe(0);
   });
 
@@ -139,7 +140,7 @@ describe("a party, from both sides", () => {
     const gift = { strip: strip(), from: "", wish: "" };
     await Promise.all([give(guest, gift), give(guest, gift)]);
     expect(new Set([...server.kept.values()].map(({ contributor }) => contributor)).size).toBe(1);
-    expect(giftsFrom(guest.access.id).toSorted()).toEqual([...server.kept.keys()].toSorted());
+    expect(givenTo(guest.access.id).toSorted()).toEqual([...server.kept.keys()].toSorted());
   });
 
   it("doesn’t count a strip that was turned away, and keeps one whose answer was lost", async () => {
@@ -147,13 +148,13 @@ describe("a party, from both sides", () => {
     const gift = { strip: strip(), from: "", wish: "" };
     server.answers.PUT = () => refusal(409);
     await expect(give(guest, gift)).rejects.toThrow();
-    expect(giftsFrom(guest.access.id)).toEqual([]);
+    expect(givenTo(guest.access.id)).toEqual([]);
 
     server.answers.PUT = () => {
       throw new TypeError("The connection dropped");
     };
     await expect(give(guest, gift)).rejects.toThrow();
-    expect(giftsFrom(guest.access.id)).toHaveLength(1);
+    expect(givenTo(guest.access.id)).toHaveLength(1);
   });
 
   it("can still take a strip back where the browser keeps nothing", async () => {
@@ -164,7 +165,7 @@ describe("a party, from both sides", () => {
     vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked, clear: () => undefined });
     const guest = await asGuestOf(found);
     await give(guest, { strip: strip(), from: "", wish: "" });
-    const [gift = ""] = giftsFrom(guest.access.id);
+    const [gift = ""] = givenTo(guest.access.id);
     await takeBack(guest, gift);
     expect(server.kept.size).toBe(0);
   });
@@ -172,5 +173,21 @@ describe("a party, from both sides", () => {
   it("is forgotten on this phone once it has ended", async () => {
     await endParty(await asOrganiser());
     expect(await findParty(PARTY_ID, "")).toBeNull();
+  });
+
+  it("is forgotten when it was ended somewhere else", async () => {
+    await asOrganiser();
+    server.party.body = null;
+    expect(await findParty(PARTY_ID, "")).toBeNull();
+    expect(organisedParties.find(PARTY_ID)).toBeNull();
+  });
+
+  it("has nothing left to take back once it is over", async () => {
+    const guest = await asGuestOf(await asOrganiser());
+    await give(guest, { strip: strip(), from: "", wish: "" });
+    server.party.body = null;
+    const [id = ""] = givenTo(PARTY_ID);
+    await takeBack(guest, id);
+    expect(givenTo(PARTY_ID)).toEqual([]);
   });
 });

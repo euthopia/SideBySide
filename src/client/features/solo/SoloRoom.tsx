@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { track } from "../../api/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
@@ -24,14 +24,27 @@ import { SoloReview } from "./SoloReview.tsx";
 import { SoloShoot } from "./SoloShoot.tsx";
 import { coverWords, soloStripContent } from "./solo-view.ts";
 
+/** Why somebody is in this booth, when it is not just for themselves. */
+export interface Occasion {
+  /** What brings them back here in another browser. */
+  readonly continueAt: string;
+  readonly onLeave: () => void;
+  /**
+   * Comes after they have been offered their own copy. The id stays the same however often the strip is
+   * edited, and the strip is null until it is drawn.
+   */
+  readonly afterwards: (pictureId: string, strip: Blob | null) => ReactNode;
+}
+
 /** One person runs the whole booth. Photos stay in this page's memory. */
 interface SoloRoomProps {
   readonly session: SoloSession;
   /** Given for the sample booth: its own camera, and nothing that happens there is counted. */
   readonly sampleCamera?: OpenCamera;
+  readonly occasion?: Occasion;
 }
 
-export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
+export function SoloRoom({ session, sampleCamera, occasion }: SoloRoomProps) {
   const isSample = sampleCamera !== undefined;
   const snapshot = useObservable(session);
   const { phase, mood } = snapshot;
@@ -78,6 +91,7 @@ export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
 
   const [leaving, setLeaving] = useState(false);
   const [, navigate] = useLocation();
+  const leave = occasion?.onLeave ?? (() => navigate("/"));
 
   return (
     <>
@@ -89,9 +103,10 @@ export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
         cover={cover}
         onCover={(change) => setChosen((current) => ({ ...current, ...change }))}
         isSample={isSample}
-        onLeave={() => (hasPhotos && !isSample ? setLeaving(true) : navigate("/"))}
+        occasion={occasion}
+        onLeave={() => (hasPhotos && !isSample ? setLeaving(true) : leave())}
       />
-      <LeaveDialog open={leaving} onStay={() => setLeaving(false)} onLeave={() => navigate("/")}>
+      <LeaveDialog open={leaving} onStay={() => setLeaving(false)} onLeave={leave}>
         Your photos are only on this page. Anything you haven’t saved will be lost.
       </LeaveDialog>
     </>
@@ -108,6 +123,7 @@ interface SoloStageProps {
   readonly cover: CoverChoice;
   readonly onCover: (change: Partial<CoverChoice>) => void;
   readonly isSample: boolean;
+  readonly occasion: Occasion | undefined;
   readonly onLeave: () => void;
 }
 
@@ -119,6 +135,7 @@ function SoloStage({
   cover,
   onCover,
   isSample,
+  occasion,
   onLeave,
 }: SoloStageProps) {
   const shared = { snapshot, session, booth, onLeave };
@@ -140,7 +157,7 @@ function SoloStage({
         <CameraHelp
           fault={camera.fault}
           onRetry={booth.camera.retry}
-          continueAt={soloPath(snapshot.look)}
+          continueAt={occasion?.continueAt ?? soloPath(snapshot.look)}
           onLeave={onLeave}
         />
       ) : (
@@ -159,6 +176,7 @@ function SoloStage({
           onCover={onCover}
           pictureId={isSample ? null : pictureId}
           onMakeAnother={makeAnother}
+          afterwards={occasion?.afterwards(pictureId, prints.strip.blob)}
         />
       );
   }

@@ -22,6 +22,8 @@ const StartHeartScreen = lazy(() => import("../features/heart/StartHeartScreen.t
 const HeartScreen = lazy(() => import("../features/heart/HeartScreen.tsx"));
 const DaysScreen = lazy(() => import("../features/days/DaysScreen.tsx"));
 const DuoScreen = lazy(() => import("../features/days/DuoScreen.tsx"));
+const PartiesScreen = lazy(() => import("../features/party/PartiesScreen.tsx"));
+const PartyScreen = lazy(() => import("../features/party/PartyScreen.tsx"));
 const TripScreen = lazy(() => import("../features/trip/TripScreen.tsx"));
 const SampleBooth = lazy(() => import("../features/sample/SampleBooth.tsx"));
 const StudioScreen = lazy(() => import("../features/studio/StudioScreen.tsx"));
@@ -56,6 +58,10 @@ export function App() {
             <Route path="/days" component={DaysScreen} />
             <Route path="/days/:duoId">
               {({ duoId }) => <DuoScreen key={duoId} duoId={duoId} />}
+            </Route>
+            <Route path="/party" component={PartiesScreen} />
+            <Route path="/party/:partyId">
+              {({ partyId }) => <PartyScreen key={partyId} partyId={partyId} />}
             </Route>
             <Route path="/trip" component={TripScreen} />
             <Route path="/sample" component={SampleBooth} />

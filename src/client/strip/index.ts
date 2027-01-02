@@ -7,3 +7,4 @@ export { printRatio } from "./frames/index.ts";
 export { developRow } from "./photos.ts";
 export { createStripRenderer } from "./renderer.ts";
 export { canFilmReveal } from "./reveal/support.ts";
+export { jpegWithin, thumbnail } from "./within.ts";

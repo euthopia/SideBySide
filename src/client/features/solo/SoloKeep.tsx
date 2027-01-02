@@ -1,5 +1,5 @@
 import { SHOTS_PER_STRIP } from "@shared/booth/vocabulary.ts";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { track } from "../../api/index.ts";
 import { AnalyticsConsent } from "../../app/analytics-consent/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
@@ -40,6 +40,8 @@ interface SoloKeepProps {
   readonly pictureId: string | null;
   readonly onMakeAnother: () => void;
   readonly onLeave: () => void;
+  /** Takes the place of our own suggestions. */
+  readonly afterwards?: ReactNode;
 }
 
 const rightAway = () => 0;
@@ -54,6 +56,7 @@ export function SoloKeep({
   pictureId,
   onMakeAnother,
   onLeave,
+  afterwards,
 }: SoloKeepProps) {
   const { group } = snapshot;
   const reveal = useReveal(rightAway);
@@ -108,6 +111,7 @@ export function SoloKeep({
             )}
           </SaveChoices>
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
+          {afterwards}
           <NextSteps>
             <AddStickers keepsake={keepsake} onStart={setStickering} />
             <EditAgainTool onClick={session.editAgain} />
@@ -115,7 +119,7 @@ export function SoloKeep({
             <SendStyleTool style={snapshot.look} />
           </NextSteps>
           {newLook && <NewLook look={newLook} />}
-          {isSample ? <YourTurn /> : saved && <FarAwayOffer />}
+          {isSample ? <YourTurn /> : saved && !afterwards && <FarAwayOffer />}
           {keepsake.attempt && !isSample && <AnalyticsConsent />}
           <PrivacyNote mode="solo" />
         </>

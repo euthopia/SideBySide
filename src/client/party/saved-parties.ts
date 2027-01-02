@@ -21,21 +21,29 @@ const visitedSchema = v.object({
 export type VisitedParty = v.InferOutput<typeof visitedSchema>;
 
 /** Parties this device organises. Losing these and the link loses the party. */
-export const organisedParties = savedList<OrganisedParty>("side-by-side.parties", organisedSchema);
+const organised = savedList<OrganisedParty>("side-by-side.parties", organisedSchema);
+export const organisedParties = {
+  save: organised.save,
+  find: organised.find,
+  forget: organised.forget,
+  /** Ones that have not been erased yet, newest first. */
+  current: (): readonly OrganisedParty[] =>
+    organised.all().filter(({ erasedAt }) => erasedAt > Date.now()),
+};
 /** Parties somebody gave something to from this device. */
 export const visitedParties = savedList<VisitedParty>("side-by-side.party-visits", visitedSchema);
 
 /** Nothing is waited for between looking and saving, so two gifts at once come from one guest. */
-export function rememberGift(access: Access, giftId: string): VisitedParty {
+export function rememberContribution(access: Access, contributionId: string): VisitedParty {
   const visit = visitedParties.find(access.id) ?? { contributorKey: newKey(), given: [] };
-  const given = [...new Set([...visit.given, giftId])];
+  const given = [...new Set([...visit.given, contributionId])];
   const remembered = { ...visit, ...access, given };
   visitedParties.save(remembered);
   return remembered;
 }
 
-export function forgetGift(partyId: string, giftId: string): void {
+export function forgetContribution(partyId: string, contributionId: string): void {
   const visit = visitedParties.find(partyId);
   if (!visit) return;
-  visitedParties.save({ ...visit, given: visit.given.filter((id) => id !== giftId) });
+  visitedParties.save({ ...visit, given: visit.given.filter((id) => id !== contributionId) });
 }

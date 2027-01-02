@@ -64,6 +64,16 @@ export default function PrivacyScreen() {
         </p>
       </Topic>
 
+      <Topic title="If you’re at a party">
+        <p>
+          Your strip stays on your phone unless you choose to give the host a copy. Anything you
+          give, with your name and your words, is locked on your phone first, and only the host’s
+          own link can open it. Other guests can’t, and neither can we. We know how many strips and
+          phones there are, and nothing else about them. You can take yours back from the same
+          phone. We delete everything 30 days after the party, or as soon as the host ends it.
+        </p>
+      </Topic>
+
       <Topic title="If you ask for coaching">
         <p>
           The pose coach looks at your own camera to see where your head and hands are, so it can

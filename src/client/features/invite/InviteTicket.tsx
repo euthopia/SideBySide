@@ -11,6 +11,7 @@ interface InviteTicketProps {
   readonly message?: string;
   /** Printed on the stub in place of who it is from. */
   readonly stub?: string;
+  readonly admits?: "one" | "everyone";
 }
 
 /** The invitation as a paper photobooth ticket: a picture, a message and a tear-off stub. */
@@ -19,6 +20,7 @@ export function InviteTicket({
   from,
   message = INVITE_CARDS[card].message,
   stub,
+  admits = "one",
 }: InviteTicketProps) {
   return (
     <div className={styles.shadow}>
@@ -27,7 +29,7 @@ export function InviteTicket({
         <p className={styles.message}>{message}</p>
         <div className={styles.stub}>
           <p className={styles.from}>{stub ?? (from ? `From ${from}` : "From")}</p>
-          <p>Admits one</p>
+          <p>Admits {admits}</p>
         </div>
       </div>
     </div>

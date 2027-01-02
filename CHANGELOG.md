@@ -2,6 +2,16 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.29.0 (2027-01-02)
+
+### Added
+
+- A photobooth for a party. Name it, print the sign for the table, and guests take strips on their own phones. No app, no account.
+- Guests keep their own strip first. Then they can give the host a copy with their name and a few words, and take it back whenever they like.
+- Only the host can open what guests give. Everything is locked on the guest’s phone, and we can’t look either.
+- The host sees every strip on one page, and can save all of them with the wishes in one file.
+- Guests can add strips until two days after the party, and everything is deleted after thirty. The host can stop or delete it sooner.
+
 ## 0.28.0 (2027-01-02)
 
 ### Changed

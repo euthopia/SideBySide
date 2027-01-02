@@ -2,12 +2,13 @@ import {
   CONTRIBUTOR_HEADER,
   type ContributionEntry,
   type CreatePartyResponse,
+  MAX_SEALED_CONTRIBUTION_BYTES,
   PARTY_KEPT_MS,
   type PartyTimes,
   type PartyView,
 } from "@shared/party/protocol.ts";
 import * as v from "valibot";
-import { postJson, readJson, request } from "../api/http.ts";
+import { ApiError, postJson, readJson, request } from "../api/http.ts";
 import {
   type Access,
   accessFromLink,
@@ -25,8 +26,15 @@ import {
   sealText,
   unpack,
 } from "../sealed/index.ts";
-import { forgetGift, organisedParties, rememberGift, visitedParties } from "./saved-parties.ts";
+import { jpegWithin } from "../strip/index.ts";
+import {
+  forgetContribution,
+  organisedParties,
+  rememberContribution,
+  visitedParties,
+} from "./saved-parties.ts";
 
+export { type Album, createAlbum } from "./album.ts";
 export { type OrganisedParty, organisedParties } from "./saved-parties.ts";
 
 /** Parties, for the screens. Everything is locked on the way out and opened on the way in. */
@@ -78,6 +86,8 @@ const wordsSchema = v.object({ from: v.string(), wish: v.string() });
 
 /** A strip is heavy, and a room full of phones shares one connection. */
 const STRIP_TIMEOUT_MS = 60_000;
+/** What is left for the strip itself once there are words and a seal around it. */
+const MAX_STRIP_BYTES = MAX_SEALED_CONTRIBUTION_BYTES - 4_000;
 
 export async function startParty({ title, organiser, endsAt }: PartyPlan): Promise<Access> {
   const [organiserKey, organiserSecret, guestKey, guestSecret, letterbox] = await Promise.all([
@@ -116,7 +126,11 @@ export async function findParty(
     async (access) =>
       readJson<PartyView>(await request(path(access), { headers: asHolder(access) })),
   );
-  if (!located) return null;
+  if (!located) {
+    // Ended from another device, perhaps. Nothing here leads to it any more.
+    organisedParties.forget(id);
+    return null;
+  }
   const { view } = located;
   const access = { id, key: located.access.key, secret: located.access.secret };
   const { isOpen, closesAt, erasedAt } = view;
@@ -156,34 +170,42 @@ export async function give(
 ): Promise<void> {
   const { access, address } = party;
   // Kept before asking, or a lost answer would leave a strip nobody could take back.
-  const { contributorKey } = rememberGift(access, id);
+  const { contributorKey } = rememberContribution(access, id);
   try {
     await request(
       path(access, `/contributions/${id}`),
       {
         method: "PUT",
         headers: { ...asHolder(access), [CONTRIBUTOR_HEADER]: contributorKey },
-        body: await sealLetter(await pack({ from, wish }, [strip]), address),
+        body: await sealLetter(
+          await pack({ from, wish }, [await jpegWithin(strip, MAX_STRIP_BYTES)]),
+          address,
+        ),
       },
       STRIP_TIMEOUT_MS,
     );
   } catch (error) {
-    if (isTurnedAway(error)) forgetGift(access.id, id);
+    if (isTurnedAway(error)) forgetContribution(access.id, id);
     throw error;
   }
 }
 
-export const giftsFrom = (partyId: string): readonly string[] =>
+export const givenTo = (partyId: string): readonly string[] =>
   visitedParties.find(partyId)?.given ?? [];
 
 export async function takeBack({ access }: GuestParty, id: string): Promise<void> {
   const visit = visitedParties.find(access.id);
   if (!visit) throw new Error("This phone gave nothing to this party");
-  await request(path(access, `/contributions/${id}`), {
-    method: "DELETE",
-    headers: { ...asHolder(access), [CONTRIBUTOR_HEADER]: visit.contributorKey },
-  });
-  forgetGift(access.id, id);
+  try {
+    await request(path(access, `/contributions/${id}`), {
+      method: "DELETE",
+      headers: { ...asHolder(access), [CONTRIBUTOR_HEADER]: visit.contributorKey },
+    });
+  } catch (error) {
+    // When the whole party is gone, so is the strip.
+    if (!isGone(error)) throw error;
+  }
+  forgetContribution(access.id, id);
 }
 
 export async function openContribution(
@@ -221,6 +243,10 @@ export async function endParty({ access }: OrganisersParty): Promise<void> {
   await request(path(access), { method: "DELETE", headers: asHolder(access) });
   organisedParties.forget(access.id);
 }
+
+/** The party has ended, or what was asked for was taken back. */
+export const isGone = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 404;
 
 const openJson = async <T>(
   sealed: string,
