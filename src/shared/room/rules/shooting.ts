@@ -1,4 +1,10 @@
-import { LOOK_MS, PREPARE_MS, partnerOf, SEATS, type Seat } from "../../booth/vocabulary.ts";
+import {
+  LOOK_TOGETHER_MS,
+  PREPARE_MS,
+  partnerOf,
+  SEATS,
+  type Seat,
+} from "../../booth/vocabulary.ts";
 import { accept, reject, type TransitionContext, type TransitionResult } from "../events.ts";
 import type { RoomNotice, RoomPhase, RoomState, Shot, Take } from "../state.ts";
 import { withoutReadiness, withSeat } from "./people.ts";
@@ -49,7 +55,7 @@ export function acknowledgeShot(
   const acknowledged = withSeat(shot.acknowledged, seat);
   if (acknowledged === shot.acknowledged) return accept(state);
   const everyoneKnows = acknowledged.length === SEATS.length;
-  const lead = (shot.follows ? LOOK_MS : 0) + PREPARE_MS;
+  const lead = (shot.follows ? LOOK_TOGETHER_MS : 0) + PREPARE_MS;
   const fireAt = everyoneKnows ? now + lead + state.countdown * 1_000 : null;
   return accept({ ...state, shot: { ...shot, acknowledged, fireAt } });
 }

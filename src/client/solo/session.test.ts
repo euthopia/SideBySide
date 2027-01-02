@@ -1,3 +1,4 @@
+import { PROMPTS } from "@shared/booth/prompts.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Camera, SoloSession } from "../booth/contracts.ts";
 import { createSoloSession } from "./index.ts";
@@ -258,6 +259,27 @@ describe("six photos", () => {
     session.pause();
     session.setShots(6);
     expect(session.get().photos).toEqual([taken[0], null, null, null]);
+  });
+});
+
+describe("four sides of somebody", () => {
+  const sides = () =>
+    session.get().prompts.map((id) => PROMPTS.find((prompt) => prompt.id === id)?.mood);
+
+  beforeEach(() => session.setMood("four-sides"));
+
+  it("asks for a different side in each photo, and starts round again for six", () => {
+    expect(sides()).toEqual(["sweet", "cool", "chaotic", "nostalgic"]);
+    session.setShots(6);
+    expect(sides()).toEqual(["sweet", "cool", "chaotic", "nostalgic", "sweet", "cool"]);
+    expect(new Set(session.get().prompts).size).toBe(6);
+  });
+
+  it("offers another pose of the same side", () => {
+    const [, before] = session.get().prompts;
+    session.skipPrompt(1);
+    expect(session.get().prompts[1]).not.toBe(before);
+    expect(sides()[1]).toBe("cool");
   });
 });
 

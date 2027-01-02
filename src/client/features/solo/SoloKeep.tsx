@@ -8,7 +8,7 @@ import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { useFormats } from "../booth/hooks/useFormats.ts";
 import { useKeepsake } from "../booth/hooks/useKeepsake.ts";
 import { useReveal } from "../booth/hooks/useReveal.ts";
-import type { StripPrints } from "../booth/hooks/useStripPrints.ts";
+import type { CoverChoice, StripPrints } from "../booth/hooks/useStripPrints.ts";
 import { SoundToggle } from "../booth/stages/BoothTools.tsx";
 import {
   AddStickers,
@@ -25,6 +25,7 @@ import { SaveChoices } from "../booth/stages/SaveChoices.tsx";
 import { YourTurn } from "../sample/YourTurn.tsx";
 import { StickerTable } from "../stickers/StickerTable.tsx";
 import { SendStyleTool } from "../studio/SendStyleTool.tsx";
+import { CoverChoices } from "./CoverChoices.tsx";
 import { FarAwayOffer } from "./FarAwayOffer.tsx";
 import { ShareAfterAsking } from "./ShareAfterAsking.tsx";
 
@@ -32,6 +33,8 @@ interface SoloKeepProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
   readonly prints: StripPrints;
+  readonly cover: CoverChoice;
+  readonly onCover: (change: Partial<CoverChoice>) => void;
   readonly booth: BoothEquipment;
   /** The same for this strip however often it is edited, and new for the next. Null for a sample. */
   readonly pictureId: string | null;
@@ -45,6 +48,8 @@ export function SoloKeep({
   snapshot,
   session,
   prints,
+  cover,
+  onCover,
   booth,
   pictureId,
   onMakeAnother,
@@ -54,7 +59,10 @@ export function SoloKeep({
   const reveal = useReveal(rightAway);
   const isSample = pictureId === null;
   const [saved, setSaved] = useState(false);
-  const formats = useFormats({ shapes: snapshot.photos.length === SHOTS_PER_STRIP });
+  const formats = useFormats({
+    shapes: snapshot.photos.length === SHOTS_PER_STRIP,
+    cover: !group,
+  });
   const keepsake = useKeepsake(prints, () => {
     setSaved(true);
     if (!isSample) track({ name: "saved", mode: "solo" });
@@ -94,7 +102,11 @@ export function SoloKeep({
       {!reveal.printing && (
         <>
           <Ready />
-          <SaveChoices keepsake={keepsake} formats={formats} />
+          <SaveChoices keepsake={keepsake} formats={formats}>
+            {keepsake.format === "cover" && (
+              <CoverChoices cover={cover} photos={snapshot.photos.length} onChange={onCover} />
+            )}
+          </SaveChoices>
           <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
           <NextSteps>
             <AddStickers keepsake={keepsake} onStart={setStickering} />

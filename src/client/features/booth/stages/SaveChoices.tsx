@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button, InlineNotice } from "../../../ui/index.ts";
 import type { SaveAttempt } from "../deliver-files.ts";
 import type { Keepsake, PrintFormat } from "../hooks/useKeepsake.ts";
@@ -9,6 +10,7 @@ const WORDS: Readonly<Record<PrintFormat, { readonly save: string; readonly maki
   strip: { save: "Save strip", making: "Save strip" },
   sheet: { save: "Save two strips", making: "Making two strips" },
   square: { save: "Save square", making: "Making the square" },
+  cover: { save: "Save cover", making: "Making the cover" },
   gif: { save: "Save GIF", making: "Making the GIF" },
   reveal: { save: "Save video", making: "Making the video" },
 };
@@ -16,10 +18,12 @@ const WORDS: Readonly<Record<PrintFormat, { readonly save: string; readonly maki
 interface SaveChoicesProps {
   readonly keepsake: Keepsake;
   readonly formats: readonly PrintFormat[];
+  /** Choices that go with the format on show. */
+  readonly children?: ReactNode;
 }
 
 /** Saving is always private and never waits for anyone. */
-export function SaveChoices({ keepsake, formats }: SaveChoicesProps) {
+export function SaveChoices({ keepsake, formats, children }: SaveChoicesProps) {
   const { format, picture, files, attempt } = keepsake;
   const isMaking = files.length === 0;
   return (
@@ -27,6 +31,7 @@ export function SaveChoices({ keepsake, formats }: SaveChoicesProps) {
       {formats.length > 1 && (
         <FormatPicker formats={formats} value={format} onChange={keepsake.choose} />
       )}
+      {children}
       {picture.status === "failed" ? (
         <InlineNotice tone="problem">
           That didn’t come together. Your photos are safe.{" "}

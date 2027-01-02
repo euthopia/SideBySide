@@ -14,6 +14,11 @@ export const partnerOf = (seat: Seat): Seat => (seat === "host" ? "guest" : "hos
 export const COUNTDOWN_SECONDS = [3, 5, 10] as const;
 export type CountdownSeconds = (typeof COUNTDOWN_SECONDS)[number];
 
+/** One photo of each, for one person on one phone. "nostalgic" poses are the unposed ones. */
+export const SIDES = ["sweet", "cool", "chaotic", "nostalgic"] as const satisfies readonly Mood[];
+/** One phone can also be asked for four sides of the same person. */
+export type SoloMood = Mood | "four-sides";
+
 /**
  * "step" stops after every photo until people say they are ready. "auto" goes on by itself, with a
  * moment to look at each photo.
@@ -25,6 +30,8 @@ export type Pace = (typeof PACES)[number];
 export const PREPARE_MS = 3_000;
 /** How long "auto" shows a photo before it goes on. */
 export const LOOK_MS = 3_000;
+/** With two phones, which first have to send each other their halves. */
+export const LOOK_TOGETHER_MS = 5_000;
 
 export const MOODS = ["sweet", "chaotic", "cool", "nostalgic", "surprise"] as const;
 export type Mood = (typeof MOODS)[number];

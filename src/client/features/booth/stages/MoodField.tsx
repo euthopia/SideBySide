@@ -1,6 +1,5 @@
 import { MOODS, type Mood } from "@shared/booth/vocabulary.ts";
-import { ChevronDown } from "lucide-react";
-import styles from "./MoodField.module.css";
+import { SelectField } from "../../../ui/index.ts";
 
 export const MOOD_NAMES: Readonly<Record<Mood, string>> = {
   sweet: "Sweet",
@@ -10,32 +9,23 @@ export const MOOD_NAMES: Readonly<Record<Mood, string>> = {
   surprise: "Surprise me",
 };
 
-interface MoodFieldProps {
-  readonly mood: Mood;
-  readonly onChange: (mood: Mood) => void;
+interface MoodFieldProps<T extends string> {
+  readonly mood: T | Mood;
+  /** More to choose from, in a booth that has more. */
+  readonly extra?: Readonly<Record<T, string>>;
+  readonly onChange: (mood: T | Mood) => void;
 }
 
 /** Which kind of poses the booth suggests. It sits with the other settings. */
-export function MoodField({ mood, onChange }: MoodFieldProps) {
+export function MoodField<T extends string = never>({ mood, extra, onChange }: MoodFieldProps<T>) {
+  const names = { ...extra, ...MOOD_NAMES } as Readonly<Record<T | Mood, string>>;
+  const extras = Object.keys(extra ?? {}) as T[];
   return (
-    <label className={styles.mood}>
-      <span>Mood of the poses</span>
-      <span className={styles.choice}>
-        <select
-          value={mood}
-          onChange={(event) => {
-            const chosen = MOODS.find((option) => option === event.currentTarget.value);
-            if (chosen) onChange(chosen);
-          }}
-        >
-          {MOODS.map((option) => (
-            <option key={option} value={option}>
-              {MOOD_NAMES[option]}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
-      </span>
-    </label>
+    <SelectField
+      label="Mood of the poses"
+      options={[...extras, ...MOODS].map((value) => ({ value, label: names[value] }))}
+      value={mood}
+      onChange={onChange}
+    />
   );
 }

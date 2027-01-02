@@ -2,6 +2,18 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.26.0 (2027-01-02)
+
+### Added
+
+- Auto for two phones. The host chooses, and you both get a look at each photo before the next one.
+- Four sides of me, for one person: sweet, cool, chaotic and off guard. It is on the home page under “Just me”.
+- A magazine cover from any strip of one person. Choose the photo on the front and a title, or write your own.
+
+### Changed
+
+- With two phones, your own half shows at once while the other one is on its way.
+
 ## 0.25.0 (2027-01-02)
 
 ### Added

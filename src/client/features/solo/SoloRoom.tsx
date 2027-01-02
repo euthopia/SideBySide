@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { track } from "../../api/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
@@ -9,15 +9,20 @@ import type { OpenCamera } from "../booth/hooks/useCamera.ts";
 import { useConfirmUnload } from "../booth/hooks/useConfirmUnload.ts";
 import { useMilestone } from "../booth/hooks/useMilestone.ts";
 import { useSessionCamera } from "../booth/hooks/useSessionCamera.ts";
-import { type StripPrints, useStripPrints } from "../booth/hooks/useStripPrints.ts";
+import {
+  type CoverChoice,
+  type StripPrints,
+  useStripPrints,
+} from "../booth/hooks/useStripPrints.ts";
 import { CameraHelp } from "../booth/stages/CameraHelp.tsx";
 import { LeaveDialog } from "../booth/stages/LeaveDialog.tsx";
+import { FIRST_COVER } from "./CoverChoices.tsx";
 import { SoloCheck } from "./SoloCheck.tsx";
 import { SoloDecorate } from "./SoloDecorate.tsx";
 import { SoloKeep } from "./SoloKeep.tsx";
 import { SoloReview } from "./SoloReview.tsx";
 import { SoloShoot } from "./SoloShoot.tsx";
-import { soloStripContent } from "./solo-view.ts";
+import { coverWords, soloStripContent } from "./solo-view.ts";
 
 /** One person runs the whole booth. Photos stay in this page's memory. */
 interface SoloRoomProps {
@@ -29,7 +34,8 @@ interface SoloRoomProps {
 export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
   const isSample = sampleCamera !== undefined;
   const snapshot = useObservable(session);
-  const { phase } = snapshot;
+  const { phase, mood } = snapshot;
+  const shots = snapshot.photos.length;
   const stripIsShown = phase === "decorating" || phase === "finished";
 
   const booth = useBoothEquipment({
@@ -38,7 +44,12 @@ export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
   });
   const camera = booth.camera.state;
   useSessionCamera(session, camera);
-  const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null);
+  const [chosen, setChosen] = useState<Partial<CoverChoice>>(FIRST_COVER);
+  const cover = useMemo<CoverChoice>(
+    () => ({ ...FIRST_COVER, ...chosen, words: coverWords(mood, shots) }),
+    [chosen, mood, shots],
+  );
+  const prints = useStripPrints(stripIsShown ? soloStripContent(snapshot) : null, cover);
 
   useEffect(() => {
     // Nobody is posing for a page they have left.
@@ -75,6 +86,8 @@ export function SoloRoom({ session, sampleCamera }: SoloRoomProps) {
         session={session}
         booth={booth}
         prints={prints}
+        cover={cover}
+        onCover={(change) => setChosen((current) => ({ ...current, ...change }))}
         isSample={isSample}
         onLeave={() => (hasPhotos && !isSample ? setLeaving(true) : navigate("/"))}
       />
@@ -92,11 +105,22 @@ interface SoloStageProps {
   readonly session: SoloSession;
   readonly booth: BoothEquipment;
   readonly prints: StripPrints;
+  readonly cover: CoverChoice;
+  readonly onCover: (change: Partial<CoverChoice>) => void;
   readonly isSample: boolean;
   readonly onLeave: () => void;
 }
 
-function SoloStage({ snapshot, session, booth, prints, isSample, onLeave }: SoloStageProps) {
+function SoloStage({
+  snapshot,
+  session,
+  booth,
+  prints,
+  cover,
+  onCover,
+  isSample,
+  onLeave,
+}: SoloStageProps) {
   const shared = { snapshot, session, booth, onLeave };
   const camera = booth.camera.state;
   const [pictureId, setPictureId] = useState(newPictureId);
@@ -131,6 +155,8 @@ function SoloStage({ snapshot, session, booth, prints, isSample, onLeave }: Solo
         <SoloKeep
           {...shared}
           prints={prints}
+          cover={cover}
+          onCover={onCover}
           pictureId={isSample ? null : pictureId}
           onMakeAnother={makeAnother}
         />

@@ -16,6 +16,7 @@ interface RevealPrintProps {
 const SHAPES = {
   sheet: "twice on one sheet",
   square: "two by two",
+  cover: "on the front of a magazine",
   gif: "one photo after another",
   reveal: "two halves coming together",
 } as const;

@@ -47,6 +47,7 @@ export function App() {
             <Route path="/booth" component={BoothRoute} />
             <Route path="/continue" component={ContinueScreen} />
             <Route path="/solo" component={SoloBooth} />
+            <Route path="/solo/four-sides" component={SoloBooth} />
             <Route path="/heart" component={StartHeartScreen} />
             <Route path="/heart/:heartId">
               {({ heartId }) => <HeartScreen key={heartId} heartId={heartId} />}

@@ -1,4 +1,4 @@
-import { FRAME_ASPECT } from "@shared/booth/vocabulary.ts";
+import { FRAME_ASPECT, type SoloMood } from "@shared/booth/vocabulary.ts";
 import type { Camera, SoloSession, Style } from "../booth/contracts.ts";
 import { Store } from "../booth/observable.ts";
 import { ASLEEP_MS, fireAt } from "../camera/index.ts";
@@ -9,9 +9,15 @@ const PHOTO_HEIGHT = 1080;
 const now = () => performance.now();
 const context = () => ({ now: now(), random: Math.random });
 
+interface SoloOptions {
+  readonly style?: Style | undefined;
+  readonly mood?: SoloMood | undefined;
+  readonly prompts?: readonly string[];
+}
+
 /** The one-phone booth, with poses of its own choosing unless it is given some. Photos live only in memory and never leave the device. */
-export function createSoloSession(style?: Style, prompts?: readonly string[]): SoloSession {
-  const fresh = createSoloState(context(), style);
+export function createSoloSession({ style, mood, prompts }: SoloOptions = {}): SoloSession {
+  const fresh = createSoloState(context(), style, mood);
   const store = new Store(prompts ? { ...fresh, prompts } : fresh);
   let camera: Camera | null = null;
   let scheduled: SoloShot | null = null;

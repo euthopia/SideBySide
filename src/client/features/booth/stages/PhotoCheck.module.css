@@ -17,7 +17,7 @@
   padding-inline: var(--space-2);
 }
 
-/* Runs out over LOOK_MS. */
+/* How long it runs is set where it is used. */
 .running {
   height: 4px;
   border-radius: 2px;

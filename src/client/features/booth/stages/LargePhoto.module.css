@@ -1,6 +1,28 @@
 .pending {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
   background: var(--blush);
+}
+
+/* The message waits in the empty half. */
+.pending[data-half] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.pending p {
+  padding: var(--space-3);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pending img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pending[data-half="right"] img {
+  order: 2;
 }

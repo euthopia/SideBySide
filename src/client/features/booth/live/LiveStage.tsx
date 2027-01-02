@@ -98,7 +98,7 @@ function SeatedStage({
   const { room } = seated;
   const inviteKey = invitation.current?.inviteKey;
 
-  const checking = usePhotoCheck(room);
+  const checking = usePhotoCheck(room, session.serverNow);
   if (room.phase === "framing" && room.slots.some((slot) => slot.challenger)) {
     return <LiveReview {...shared} booth={booth} onLeave={onLeave} />;
   }
@@ -108,6 +108,7 @@ function SeatedStage({
         {...shared}
         booth={booth}
         slot={checking.slot}
+        isRunning={checking.isRunning}
         onKeep={checking.finish}
         onLeave={onLeave}
       />

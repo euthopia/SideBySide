@@ -11,7 +11,10 @@ import styles from "./sample.module.css";
 export default function SampleBooth() {
   const [session, setSession] = useState<SoloSession | null>(null);
   useEffect(() => {
-    const created = createSoloSession(chosenStyle.get() ?? undefined, SAMPLE_PROMPTS);
+    const created = createSoloSession({
+      style: chosenStyle.get() ?? undefined,
+      prompts: SAMPLE_PROMPTS,
+    });
     setSession(created);
     return () => created.dispose();
   }, []);

@@ -12,6 +12,7 @@
 .sheet,
 .square,
 .gif,
+.cover,
 .reveal {
   height: auto;
   box-shadow: var(--shadow-print);
@@ -31,6 +32,10 @@
 .square,
 .gif {
   width: min(100%, calc(var(--strip-width) * 2));
+}
+
+.cover {
+  width: min(100%, calc(var(--print-height) * 3 / 4));
 }
 
 .reveal {

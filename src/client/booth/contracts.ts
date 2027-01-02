@@ -7,9 +7,9 @@ import type {
   FilmId,
   FilmStrength,
   FrameId,
-  Mood,
   Pace,
   Seat,
+  SoloMood,
   SoloShots,
 } from "@shared/booth/vocabulary.ts";
 import type { Rejection, RoomCommand } from "@shared/room/commands.ts";
@@ -90,7 +90,7 @@ export type SoloPhase = "framing" | "shooting" | "review" | "decorating" | "fini
 export interface SoloSnapshot {
   readonly phase: SoloPhase;
   readonly countdown: CountdownSeconds;
-  readonly mood: Mood;
+  readonly mood: SoloMood;
   /** Group prompts are offered only when this is on. */
   readonly group: boolean;
   readonly prompts: readonly string[];
@@ -118,7 +118,7 @@ export interface SoloLook {
 export interface SoloSession extends Observable<SoloSnapshot> {
   useCamera(camera: Camera): void;
   setCountdown(seconds: CountdownSeconds): void;
-  setMood(mood: Mood): void;
+  setMood(mood: SoloMood): void;
   setGroup(group: boolean): void;
   /** Only before the first photo. */
   setShots(shots: SoloShots): void;
@@ -174,6 +174,15 @@ export interface MonthContent {
   readonly rows: readonly StripRow[];
 }
 
+/** What makes the front of a magazine out of a strip. */
+export interface CoverContent extends StripContent {
+  readonly title: string;
+  /** Which photo is the front. */
+  readonly front: number;
+  /** A word for each photo, or none. */
+  readonly words: readonly string[];
+}
+
 export interface StripRenderer {
   /** 1080 x 3240 JPEG for four photos. Six are printed two by three, and are shorter. */
   strip(content: StripContent): Promise<Blob>;
@@ -183,6 +192,8 @@ export interface StripRenderer {
   sheet(content: StripContent): Promise<Blob>;
   /** The four photos two by two, 1620 pixels wide. */
   square(content: StripContent): Promise<Blob>;
+  /** One photo as the front of a magazine, with the others along the bottom. 1080 x 1440. */
+  cover(content: CoverContent): Promise<Blob>;
   /** Up to 31 pictures on one sheet, 1080 pixels wide. */
   month(content: MonthContent): Promise<Blob>;
   /** A silent loop of the four stills inside the chosen frame. Loaded on demand. */

@@ -46,6 +46,10 @@ li:nth-child(3) .way {
   background: var(--candy-butter);
 }
 
+li:nth-child(4) .way {
+  background: var(--candy-mint);
+}
+
 .way > :first-child {
   align-self: start;
 }
@@ -103,7 +107,8 @@ li:not(:first-child) .picture {
     gap: var(--space-4);
   }
 
-  .ways li:first-child {
+  .ways li:first-child,
+  .ways li:nth-child(4) {
     grid-column: span 2;
   }
 
@@ -137,7 +142,11 @@ li:not(:first-child) .picture {
 
   .ways li:first-child {
     grid-column: auto;
-    grid-row: span 2;
+    grid-row: span 3;
+  }
+
+  .ways li:nth-child(4) {
+    grid-column: auto;
   }
 
   /* The quick way is the big one, with the two of them at full height. */

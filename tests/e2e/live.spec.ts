@@ -1,6 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
-import { createInvitation, knockWithCode, openPhone, takeFourShots } from "./booth.ts";
+import {
+  createInvitation,
+  knockWithCode,
+  openPhone,
+  takeFourInARow,
+  takeFourShots,
+} from "./booth.ts";
 
 test.describe.configure({ mode: "parallel" });
 
@@ -111,7 +117,7 @@ test("the two of them can keep a video of the strip", async ({ browser }) => {
   const { code } = await createInvitation(host.page, "Mia");
   await knockWithCode(guest.page, code, "Jay");
   await host.page.getByRole("button", { name: "Let in" }).click();
-  await takeFourShots(host.page, guest.page);
+  await takeFourInARow(host.page, guest.page);
   await host.page.getByRole("button", { name: "Choose a frame" }).click();
   await approve(host.page);
   await approve(guest.page);

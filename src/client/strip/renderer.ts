@@ -27,6 +27,10 @@ export function createStripRenderer(): StripRenderer {
     async square(content) {
       return toJpeg(await printRows(content, squareOn(content.frame), PAIRS_SCALE));
     },
+    async cover(content) {
+      const { printCover } = await import("./cover.ts");
+      return toJpeg(await printCover(content));
+    },
     async month(content) {
       return toJpeg(await printMonth(content));
     },

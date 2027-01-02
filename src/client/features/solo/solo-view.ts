@@ -1,5 +1,5 @@
 import { findCity } from "@shared/booth/cities.ts";
-import { RETAKES_PER_SLOT } from "@shared/booth/vocabulary.ts";
+import { RETAKES_PER_SLOT, SIDES } from "@shared/booth/vocabulary.ts";
 import type { SoloSnapshot, StripContent } from "../../booth/contracts.ts";
 import { formatPrintDate } from "../booth/print-date.ts";
 import type { SlotPhoto } from "../booth/stages/ShotRow.tsx";
@@ -34,3 +34,19 @@ export function soloStripContent({ photos, look }: SoloSnapshot): StripContent |
     firstStrip: false,
   };
 }
+
+const SIDE_NAMES: Readonly<Record<(typeof SIDES)[number], string>> = {
+  sweet: "Sweet",
+  cool: "Cool",
+  chaotic: "Chaotic",
+  nostalgic: "Off guard",
+};
+
+/** Which side of somebody a photo is of, when that is what they are taking. */
+export function sideOf({ mood }: Pick<SoloSnapshot, "mood">, slot: number): string | null {
+  const side = SIDES[slot % SIDES.length];
+  return mood === "four-sides" && side ? SIDE_NAMES[side] : null;
+}
+
+export const coverWords = (mood: SoloSnapshot["mood"], photos: number): string[] =>
+  Array.from({ length: photos }, (_, slot) => sideOf({ mood }, slot) ?? "");

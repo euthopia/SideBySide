@@ -33,6 +33,25 @@ export async function knockWithCode(guest: Page, code: string, name: string): Pr
   await guest.getByRole("button", { name: "Ask to join" }).click();
 }
 
+/** The host lets the booth go on by itself. */
+export async function takeFourInARow(host: Page, guest: Page): Promise<void> {
+  await host.getByRole("radio", { name: "Auto" }).click({ force: true });
+  await expect(guest.getByText(/one after another/)).toBeVisible();
+  await host.getByRole("button", { name: "I’m ready" }).click();
+  await guest.getByRole("button", { name: "I’m ready" }).click();
+  await host.getByRole("button", { name: "Start" }).click();
+  for (const phone of [host, guest]) {
+    await expect(phone.getByRole("heading", { name: "How’s this one?" })).toBeVisible({
+      timeout: 20_000,
+    });
+  }
+  for (const phone of [host, guest]) {
+    await expect(phone.getByRole("button", { name: "Choose a frame" })).toBeEnabled({
+      timeout: 70_000,
+    });
+  }
+}
+
 export async function takeFourShots(host: Page, guest: Page): Promise<void> {
   await host.getByRole("button", { name: "I’m ready" }).click();
   await guest.getByRole("button", { name: "I’m ready" }).click();

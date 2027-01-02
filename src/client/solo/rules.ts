@@ -7,6 +7,8 @@ import {
   PREPARE_MS,
   RETAKES_PER_SLOT,
   SHOTS_PER_STRIP,
+  SIDES,
+  type SoloMood,
   type SoloShots,
 } from "@shared/booth/vocabulary.ts";
 import type { SoloLook, SoloSnapshot, Style } from "../booth/contracts.ts";
@@ -15,7 +17,7 @@ export type SoloShot = NonNullable<SoloSnapshot["shot"]>;
 
 export type SoloEvent =
   | { readonly type: "set-countdown"; readonly seconds: CountdownSeconds }
-  | { readonly type: "set-mood"; readonly mood: Mood }
+  | { readonly type: "set-mood"; readonly mood: SoloMood }
   | { readonly type: "set-group"; readonly group: boolean }
   | { readonly type: "set-shots"; readonly shots: SoloShots }
   | { readonly type: "skip-prompt"; readonly slot: number }
@@ -40,8 +42,12 @@ export interface SoloContext {
   readonly random: () => number;
 }
 
-export function createSoloState(context: SoloContext, style: Partial<Style> = {}): SoloSnapshot {
-  const settings = { countdown: 3, mood: "sweet", group: false } as const;
+export function createSoloState(
+  context: SoloContext,
+  style: Partial<Style> = {},
+  mood: SoloMood = "sweet",
+): SoloSnapshot {
+  const settings = { countdown: 3, mood, group: false } as const;
   return {
     ...settings,
     pace: "step",
@@ -127,8 +133,9 @@ const emptyStrip = (shots: number) =>
 function setShots(state: SoloSnapshot, shots: SoloShots, context: SoloContext): SoloSnapshot {
   const hasBegun = state.phase !== "framing" || state.photos.some((photo) => photo !== null);
   if (hasBegun || shots === state.photos.length) return state;
-  const added = pickPrompts(state, shots, state.prompts, context);
-  const prompts = [...state.prompts, ...added].slice(0, shots);
+  const held = state.prompts.slice(0, shots);
+  const added = pickPrompts(state, shots - held.length, held, context, held.length);
+  const prompts = [...held, ...added];
   return { ...state, ...emptyStrip(shots), prompts };
 }
 
@@ -202,13 +209,27 @@ function judgeRetake(state: SoloSnapshot, accept: boolean): SoloSnapshot {
   return { ...state, photos, challenger: null };
 }
 
+/** Sweet, cool, chaotic, then off guard, and round again for six photos. */
+const sideAt = (slot: number): Mood => SIDES[slot % SIDES.length] ?? "sweet";
+
+/** New prompts for `count` slots, beginning at `from`. */
 function pickPrompts(
   { mood, group }: Pick<SoloSnapshot, "mood" | "group">,
   count: number,
   exclude: readonly string[],
   { random }: SoloContext,
+  from = 0,
 ): string[] {
-  return choosePrompts({ audience: group ? "group" : "solo", mood, count, exclude, random });
+  const audience = group ? "group" : "solo";
+  if (mood !== "four-sides") return choosePrompts({ audience, mood, count, exclude, random });
+  const picked: string[] = [];
+  for (let slot = from; slot < from + count; slot++) {
+    const taken = [...exclude, ...picked];
+    picked.push(
+      ...choosePrompts({ audience, mood: sideAt(slot), count: 1, exclude: taken, random }),
+    );
+  }
+  return picked;
 }
 
 /** New prompts for the slots still to be shot; finished photos keep the prompt they were shot with. */
@@ -230,6 +251,6 @@ function withFreshPrompts(
 function skipPrompt(state: SoloSnapshot, slot: number, context: SoloContext): SoloSnapshot {
   const canSkip = state.phase === "framing" || state.phase === "review";
   if (!canSkip || state.prompts[slot] === undefined) return state;
-  const [replacement] = pickPrompts(state, 1, state.prompts, context);
+  const [replacement] = pickPrompts(state, 1, state.prompts, context, slot);
   return replacement ? { ...state, prompts: state.prompts.with(slot, replacement) } : state;
 }

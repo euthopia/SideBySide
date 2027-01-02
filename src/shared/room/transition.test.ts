@@ -382,7 +382,7 @@ describe("one photo after another", () => {
   it("leaves time to look at the last photo before getting ready for the next", () => {
     const s = session().toShooting("auto").capture().schedule();
     expect(s.state.shot).toMatchObject({ slot: 1, follows: true });
-    expect(s.state.shot?.fireAt).toBe(s.now + 3_000 + 3_000 + 3_000);
+    expect(s.state.shot?.fireAt).toBe(s.now + 5_000 + 3_000 + 3_000);
   });
 });
 

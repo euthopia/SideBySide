@@ -8,12 +8,15 @@ interface FormatsOptions {
   readonly shapes?: boolean;
   /** Two rooms becoming one strip, so it takes two people. */
   readonly film?: boolean;
+  /** The front of a magazine is about one person. */
+  readonly cover?: boolean;
 }
 
 /** The ways this browser can keep this print. */
 export function useFormats({
   shapes = true,
   film = false,
+  cover = false,
 }: FormatsOptions): readonly PrintFormat[] {
   const hasGif = useIsOn("gif");
   const hasFilm = useIsOn("reveal");
@@ -21,6 +24,7 @@ export function useFormats({
   return [
     "strip",
     ...(shapes ? (["sheet", "square"] as const) : []),
+    ...(cover ? (["cover"] as const) : []),
     ...(hasGif ? (["gif"] as const) : []),
     ...(film && hasFilm && canFilm ? (["reveal"] as const) : []),
   ];

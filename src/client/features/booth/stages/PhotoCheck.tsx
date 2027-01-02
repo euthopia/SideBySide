@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Button, ScreenTitle } from "../../../ui/index.ts";
 import { BoothLayout } from "./BoothLayout.tsx";
 import { ShotPosition } from "./Cue.tsx";
-import { LargePhoto } from "./LargePhoto.tsx";
+import { LargePhoto, type OwnHalf } from "./LargePhoto.tsx";
 import styles from "./PhotoCheck.module.css";
 import { ShotRow, type SlotPhoto } from "./ShotRow.tsx";
 
@@ -14,8 +14,10 @@ interface PhotoCheckProps {
   readonly retakesLeft: number;
   /** Why retaking isn't possible right now. */
   readonly retakeBlocked?: string | null;
-  /** Given while the next photo will start by itself. */
-  readonly onPause?: (() => void) | undefined;
+  /** This person’s own half, for while the other one is on its way. */
+  readonly ownHalf?: OwnHalf | undefined;
+  /** Given while the next photo will start by itself, and how long it waits. */
+  readonly running?: { readonly ms: number; readonly pause: () => void } | undefined;
   readonly tools?: ReactNode;
   readonly offline?: boolean;
   readonly onRetake: () => void;
@@ -29,14 +31,15 @@ export function PhotoCheck({
   slot,
   retakesLeft,
   retakeBlocked = null,
-  onPause,
+  ownHalf,
+  running,
   tools,
   offline = false,
   onRetake,
   onKeep,
   onLeave,
 }: PhotoCheckProps) {
-  const standing = onPause ? "The next one starts by itself." : "Take as long as you like.";
+  const standing = running ? "The next one starts by itself." : "Take as long as you like.";
   return (
     <BoothLayout
       onLeave={onLeave}
@@ -49,11 +52,24 @@ export function PhotoCheck({
           <p role="status">{retakeBlocked ?? standing}</p>
         </>
       }
-      picture={<LargePhoto photo={photos[slot] ?? "empty"} alt={`Photo ${slot + 1}, just taken`} />}
+      picture={
+        <LargePhoto
+          photo={photos[slot] ?? "empty"}
+          alt={`Photo ${slot + 1}, just taken`}
+          ownHalf={ownHalf}
+        />
+      }
       controls={
         <>
           <ShotRow photos={photos} current={slot} />
-          {onPause && <div key={slot} className={styles.running} aria-hidden />}
+          {running && (
+            <div
+              key={slot}
+              className={styles.running}
+              style={{ animationDuration: `${running.ms}ms` }}
+              aria-hidden
+            />
+          )}
           <div className={styles.choice}>
             <Button
               variant="secondary"
@@ -64,11 +80,11 @@ export function PhotoCheck({
             </Button>
             <Button onClick={onKeep}>Keep this one</Button>
           </div>
-          {onPause && (
+          {running && (
             <Button
               variant="quiet"
               icon={<Pause size={20} strokeWidth={1.5} aria-hidden />}
-              onClick={onPause}
+              onClick={running.pause}
             >
               Pause to look longer
             </Button>

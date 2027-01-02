@@ -51,12 +51,15 @@ export function Cue({ slot, of = SHOTS_PER_STRIP, promptId, count, voice }: CueP
 interface ShotPositionProps {
   readonly slot: number;
   readonly of?: number;
+  /** Which side of somebody this photo is of. */
+  readonly side?: string | null;
 }
 
-export function ShotPosition({ slot, of = SHOTS_PER_STRIP }: ShotPositionProps) {
+export function ShotPosition({ slot, of = SHOTS_PER_STRIP, side }: ShotPositionProps) {
   return (
     <p className={styles.position}>
       {slot + 1} of {of}
+      {side && `, ${side.toLowerCase()}`}
     </p>
   );
 }

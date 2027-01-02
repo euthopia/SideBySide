@@ -1,3 +1,4 @@
+import { LOOK_MS } from "@shared/booth/vocabulary.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
 import type { BoothEquipment } from "../booth/hooks/useBoothEquipment.ts";
 import { PhotoCheck } from "../booth/stages/PhotoCheck.tsx";
@@ -20,7 +21,7 @@ export function SoloCheck({ snapshot, session, booth, check, onLeave }: SoloChec
       retakeBlocked={
         booth.camera.state.status === "ready" ? null : "Your camera needs to be on for another one"
       }
-      onPause={check.until === null ? undefined : session.pause}
+      running={check.until === null ? undefined : { ms: LOOK_MS, pause: session.pause }}
       onRetake={() => session.retake(check.slot)}
       onKeep={session.keep}
       onLeave={onLeave}

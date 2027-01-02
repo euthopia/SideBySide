@@ -1,4 +1,3 @@
-import type { Pace } from "@shared/booth/vocabulary.ts";
 import { Pause, Users } from "lucide-react";
 import { PoseOutline } from "../../art/index.ts";
 import type { SoloSession, SoloSnapshot } from "../../booth/contracts.ts";
@@ -10,18 +9,18 @@ import { useShotCount } from "../booth/hooks/useShotCount.ts";
 import { useShotFeedback } from "../booth/hooks/useShotFeedback.ts";
 import { BoothLayout } from "../booth/stages/BoothLayout.tsx";
 import { BoothTools } from "../booth/stages/BoothTools.tsx";
-import { ChoiceRow } from "../booth/stages/ChoiceRow.tsx";
 import { CoachTip } from "../booth/stages/CoachTip.tsx";
 import { Cue, ShotPosition } from "../booth/stages/Cue.tsx";
 import { Dock, Tool } from "../booth/stages/Dock.tsx";
 import { MoodField } from "../booth/stages/MoodField.tsx";
+import { PaceField } from "../booth/stages/PaceField.tsx";
 import { AnotherPose, GuideTool, Timer, TouchUpTool } from "../booth/stages/PoseHelp.tsx";
 import { PrivacyNote } from "../booth/stages/PrivacyNote.tsx";
 import { ShotRow } from "../booth/stages/ShotRow.tsx";
 import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
 import { CameraFeed, HalfMessage, ShutterFlash, WholeView } from "../booth/stages/Viewfinder.tsx";
 import styles from "./SoloShoot.module.css";
-import { soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
+import { sideOf, soloCurrentSlot, soloSlotPhotos } from "./solo-view.ts";
 
 interface SoloShootProps {
   readonly snapshot: SoloSnapshot;
@@ -67,7 +66,7 @@ export function SoloShoot({
   return (
     <BoothLayout
       onLeave={onLeave}
-      label={<ShotPosition slot={slot} of={snapshot.photos.length} />}
+      label={<ShotPosition slot={slot} of={snapshot.photos.length} side={sideOf(snapshot, slot)} />}
       tools={
         !shot && (
           <BoothTools booth={booth} onSwitchCamera={camera.switchFacing}>
@@ -85,7 +84,11 @@ export function SoloShoot({
                 onChange={(coach) => booth.changePreferences({ coach })}
               />
             )}
-            <MoodField mood={snapshot.mood} onChange={session.setMood} />
+            <MoodField
+              mood={snapshot.mood}
+              extra={{ "four-sides": "Four sides of me" }}
+              onChange={session.setMood}
+            />
           </BoothTools>
         )
       }
@@ -205,11 +208,6 @@ function Outline({ promptId, fits, isGroup, isDim, preferences }: OutlineProps) 
   return <PoseOutline promptId={promptId} className={className.filter(Boolean).join(" ")} />;
 }
 
-const PACE_NAMES: readonly { readonly value: Pace; readonly label: string }[] = [
-  { value: "step", label: "One by one" },
-  { value: "auto", label: "Auto" },
-];
-
 interface StartSoloProps {
   readonly snapshot: SoloSnapshot;
   readonly session: SoloSession;
@@ -221,13 +219,7 @@ function StartSolo({ snapshot, session, booth, canStart }: StartSoloProps) {
   const { pace } = booth.preferences;
   return (
     <>
-      <ChoiceRow
-        legend="After each photo"
-        legendHidden
-        options={PACE_NAMES}
-        value={pace}
-        onChange={(next) => booth.changePreferences({ pace: next })}
-      />
+      <PaceField pace={pace} onChange={(next) => booth.changePreferences({ pace: next })} />
       <Button disabled={!canStart} onClick={() => session.start(pace)}>
         {pace === "auto" ? "Start auto" : "I’m ready"}
       </Button>

@@ -1,14 +1,18 @@
 import { useCallback, useMemo, useState } from "react";
-import type { StripContent, StripRenderer } from "../../../booth/contracts.ts";
+import type { CoverContent, StripContent, StripRenderer } from "../../../booth/contracts.ts";
 import { createStripRenderer } from "../../../strip/index.ts";
 import { type Rendered, useRendered } from "./useRendered.ts";
 
-type Extra = "sheet" | "square" | "gif" | "reveal";
+type Extra = "sheet" | "square" | "cover" | "gif" | "reveal";
+
+/** What somebody decides about the front of their magazine. */
+export type CoverChoice = Pick<CoverContent, "title" | "front" | "words">;
 
 export interface StripPrints {
   readonly strip: Rendered;
   readonly sheet: Rendered;
   readonly square: Rendered;
+  readonly cover: Rendered;
   readonly gif: Rendered;
   readonly reveal: Rendered;
   /** Everything but the strip takes a moment, so it is made only once somebody asks. */
@@ -16,11 +20,15 @@ export interface StripPrints {
 }
 
 /** Draws the strip, and the other ways to keep it, for the content on screen. Null draws nothing. */
-export function useStripPrints(latest: StripContent | null): StripPrints {
+export function useStripPrints(
+  latest: StripContent | null,
+  cover: CoverChoice | null = null,
+): StripPrints {
   const [renderer] = useState<StripRenderer>(createStripRenderer);
   const [requested, setRequested] = useState<Readonly<Record<Extra, boolean>>>({
     sheet: false,
     square: false,
+    cover: false,
     gif: false,
     reveal: false,
   });
@@ -41,6 +49,13 @@ export function useStripPrints(latest: StripContent | null): StripPrints {
       [renderer, content, requested.square],
     ),
   );
+  const front = useRendered(
+    useMemo(
+      () =>
+        content && cover && requested.cover ? () => renderer.cover({ ...content, ...cover }) : null,
+      [renderer, content, cover, requested.cover],
+    ),
+  );
   const gif = useRendered(
     useMemo(
       () => (content && requested.gif ? () => renderer.gif(content) : null),
@@ -57,7 +72,7 @@ export function useStripPrints(latest: StripContent | null): StripPrints {
     (extra: Extra) => setRequested((current) => ({ ...current, [extra]: true })),
     [],
   );
-  return { strip, sheet, square, gif, reveal, request };
+  return { strip, sheet, square, cover: front, gif, reveal, request };
 }
 
 /** Room updates arrive for many reasons. Only a real change to the strip should draw it again. */

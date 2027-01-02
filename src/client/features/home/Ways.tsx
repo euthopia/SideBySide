@@ -15,7 +15,7 @@ export function Ways() {
   const pose = promptText(poseOf(dayOn(new Date())));
   return (
     <section className={styles.ways} aria-labelledby="ways-title">
-      <h2 id="ways-title">When are you both free?</h2>
+      <h2 id="ways-title">Together, or just you</h2>
       <ul>
         <Way
           to="/invite"
@@ -39,6 +39,12 @@ export function Ways() {
             picture={<img src={artPicture("letter")} alt="" loading="lazy" />}
           />
         )}
+        <Way
+          to="/solo/four-sides"
+          when="Just me"
+          what="Four sides of you: sweet, cool, chaotic and off guard. Then put one on a cover."
+          picture={<img src={artPicture("halo")} alt="" loading="lazy" />}
+        />
       </ul>
     </section>
   );

@@ -1,12 +1,18 @@
-import { partnerOf } from "@shared/booth/vocabulary.ts";
+import { type Pace, partnerOf } from "@shared/booth/vocabulary.ts";
 import type { Participant } from "@shared/room/state.ts";
 import { Check } from "lucide-react";
 import type { LiveSession } from "../../../booth/contracts.ts";
 import { Button } from "../../../ui/index.ts";
 import { MOOD_NAMES } from "../stages/MoodField.tsx";
+import { PaceField } from "../stages/PaceField.tsx";
 import { PrivacyNote } from "../stages/PrivacyNote.tsx";
 import styles from "./live.module.css";
 import { noticeText, partnerName, type SeatedRoom } from "./room-view.ts";
+
+const PACE_WORDS: Readonly<Record<Pace, string>> = {
+  step: "one by one",
+  auto: "one after another",
+};
 
 interface FramingControlsProps {
   readonly seated: SeatedRoom;
@@ -43,8 +49,11 @@ export function FramingControls({ seated, session, canBeReady }: FramingControls
         <p className={`${styles.soft} ${styles.centred}`}>
           {room.secret
             ? "Secret Pose is on. You won’t see each other."
-            : `${MOOD_NAMES[room.mood]} poses, ${room.countdown} seconds for each photo`}
+            : `${MOOD_NAMES[room.mood]} poses, ${room.countdown} seconds for each, ${PACE_WORDS[room.pace]}`}
         </p>
+      )}
+      {isHost && !hasBegun && !room.secret && (
+        <PaceField pace={room.pace} onChange={(pace) => session.send({ type: "set-pace", pace })} />
       )}
       {/* Each person's status sits under their own half of the frame. */}
       <div className={styles.halves}>
