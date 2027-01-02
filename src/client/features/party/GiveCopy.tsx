@@ -4,9 +4,10 @@ import { Gift } from "lucide-react";
 import { useState } from "react";
 import { ApiError } from "../../api/index.ts";
 import { failureMessage, useSubmission } from "../../app/hooks/index.ts";
-import { type GuestParty, give, takeBack } from "../../party/index.ts";
+import { type Contribution, type GuestParty, give, takeBack } from "../../party/index.ts";
 import { newId } from "../../sealed/index.ts";
 import { Button, Dialog, InlineNotice, TextArea, TextField } from "../../ui/index.ts";
+import { SwitchRow } from "../booth/stages/SwitchRow.tsx";
 import styles from "./party.module.css";
 import { LONGEST_WISH } from "./words.ts";
 
@@ -19,12 +20,9 @@ export interface Copy {
   readonly status: "kept" | "sent" | "given";
 }
 
-interface Words {
-  readonly from: string;
-  readonly wish: string;
-}
+type Words = Omit<Contribution, "strip">;
 
-const NO_WORDS: Words = { from: "", wish: "" };
+const NO_WORDS: Words = { from: "", wish: "", forEveryone: false };
 /** What was taken back stays gone, so giving it after all takes a new id. */
 export const newCopy = (words = NO_WORDS): Copy => ({ id: newId(), words, status: "kept" });
 
@@ -42,13 +40,15 @@ export function GiveCopy({ party, strip, copy, onChange }: GiveCopyProps) {
   const [asking, setAsking] = useState(false);
 
   if (copy.status === "given") {
-    return <Given party={party} copy={copy} onTakenBack={() => onChange(newCopy(copy.words))} />;
+    // Whether everybody may see it is asked afresh, because that may be why it was taken back.
+    const again = () => onChange(newCopy({ ...copy.words, forEveryone: false }));
+    return <Given party={party} copy={copy} onTakenBack={again} />;
   }
   if (!party.isOpen) return null;
   return (
     <section className={styles.give} aria-labelledby="give">
       <h2 id="give">Give {organiser} a copy</h2>
-      <p>Only {organiser} can open it.</p>
+      <p>Only {organiser} can open it, unless you say everybody may see it.</p>
       <Button
         disabled={!strip}
         icon={<Gift size={20} strokeWidth={1.5} aria-hidden />}
@@ -78,12 +78,13 @@ function GiveDialog({ party, strip, copy, onChange, onClose }: GiveDialogProps) 
   const { organiser } = party;
   const [from, setFrom] = useState(copy.words.from);
   const [wish, setWish] = useState(copy.words.wish);
+  const [forEveryone, setForEveryone] = useState(copy.words.forEveryone);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const close = () => !busy && onClose();
 
   const send = async () => {
-    const words = { from: from.trim(), wish: wish.trim() };
+    const words = { from: from.trim(), wish: wish.trim(), forEveryone };
     setBusy(true);
     setProblem(null);
     try {
@@ -91,6 +92,7 @@ function GiveDialog({ party, strip, copy, onChange, onClose }: GiveDialogProps) 
       onChange({ ...sending, status: "sent" });
       await give(party, { strip, ...words }, sending.id);
       onChange({ ...sending, status: "given" });
+      onClose();
     } catch (error) {
       setProblem(refusalOf(error, organiser));
       setBusy(false);
@@ -113,7 +115,10 @@ function GiveDialog({ party, strip, copy, onChange, onClose }: GiveDialogProps) 
         </>
       }
     >
-      <p>Everyone in the photos is happy for {organiser} to have them.</p>
+      <p>
+        Everyone in the photos is happy for {organiser} to have them
+        {forEveryone && ", and for everybody in the room to see them"}.
+      </p>
       <TextField
         label="Who it’s from"
         hint="Leave it out if you like."
@@ -129,6 +134,12 @@ function GiveDialog({ party, strip, copy, onChange, onClose }: GiveDialogProps) 
         maxLength={LONGEST_WISH}
         onChange={(event) => setWish(event.currentTarget.value)}
       />
+      <SwitchRow
+        label="Show it on the big screen"
+        hint="If there’s one at the party, everybody in the room sees your strip and your words."
+        checked={forEveryone}
+        onChange={setForEveryone}
+      />
       {problem && <InlineNotice tone="problem">{problem}</InlineNotice>}
     </Dialog>
   );
@@ -136,7 +147,10 @@ function GiveDialog({ party, strip, copy, onChange, onClose }: GiveDialogProps) 
 
 /** A try that may have arrived keeps its words, so new words have to take its place. */
 async function withWords(party: GuestParty, copy: Copy, words: Words): Promise<Copy> {
-  const isSame = copy.words.from === words.from && copy.words.wish === words.wish;
+  const isSame =
+    copy.words.from === words.from &&
+    copy.words.wish === words.wish &&
+    copy.words.forEveryone === words.forEveryone;
   if (copy.status !== "sent" || isSame) return { ...copy, words };
   await takeBack(party, copy.id);
   return newCopy(words);

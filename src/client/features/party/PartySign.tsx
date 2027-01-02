@@ -40,7 +40,7 @@ export function PartySign({ title, organiser, day, link, isBrief = false }: Part
           <li>Take four photos</li>
           <li>Keep your strip, and give {host} a copy</li>
         </ol>
-        <p className={styles.promise}>Only {host} can see what you give. No app, no account.</p>
+        <p className={styles.promise}>You decide who sees what you give. No app, no account.</p>
         <img className={styles.cake} src={artPicture("cake")} alt="" />
         <img className={styles.bow} src={artPicture("sailor-bow")} alt="" />
       </div>

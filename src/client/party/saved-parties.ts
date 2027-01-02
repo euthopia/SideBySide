@@ -8,6 +8,8 @@ const organisedSchema = v.object({
   /** So a list of them needs no connection. */
   title: v.string(),
   erasedAt: v.number(),
+  /** The ids of strips kept off the big screen. */
+  offScreen: v.optional(v.array(v.string()), []),
 });
 export type OrganisedParty = v.InferOutput<typeof organisedSchema>;
 
@@ -23,7 +25,8 @@ export type VisitedParty = v.InferOutput<typeof visitedSchema>;
 /** Parties this device organises. Losing these and the link loses the party. */
 const organised = savedList<OrganisedParty>("side-by-side.parties", organisedSchema);
 export const organisedParties = {
-  save: organised.save,
+  save: (party: Omit<OrganisedParty, "offScreen">): void =>
+    organised.save({ ...party, offScreen: [...(organised.find(party.id)?.offScreen ?? [])] }),
   find: organised.find,
   forget: organised.forget,
   /** Ones that have not been erased yet, newest first. */
@@ -46,4 +49,15 @@ export function forgetContribution(partyId: string, contributionId: string): voi
   const visit = visitedParties.find(partyId);
   if (!visit) return;
   visitedParties.save({ ...visit, given: visit.given.filter((id) => id !== contributionId) });
+}
+
+/** What the organiser took off the big screen, so that it stays off when the page is opened again. */
+export const hiddenFromScreen = (partyId: string): readonly string[] =>
+  organised.find(partyId)?.offScreen ?? [];
+export function hideFromScreen(partyId: string, contributionId: string): readonly string[] {
+  const party = organised.find(partyId);
+  if (!party) return [contributionId];
+  const offScreen = [...new Set([...party.offScreen, contributionId])];
+  organised.save({ ...party, offScreen });
+  return offScreen;
 }

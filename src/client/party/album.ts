@@ -1,3 +1,4 @@
+import { ApiError } from "../api/index.ts";
 import { thumbnail } from "../strip/index.ts";
 import { isGone } from "./gone.ts";
 import type { Contribution } from "./index.ts";
@@ -7,6 +8,8 @@ const AT_ONCE = 3;
 const KEPT = 6;
 /** Sharp on a phone, where the pictures on the wall are about a third of this. */
 const GLIMPSE_WIDTH = 320;
+/** Four of them side by side are wider than most televisions. */
+const POSTER_WIDTH = 720;
 
 /** What hangs on the wall. */
 export interface Glimpse {
@@ -14,10 +17,20 @@ export interface Glimpse {
   readonly picture: Blob;
 }
 
+/** What hangs on a big screen, sharp enough for the front row. */
+export interface Poster extends Pick<Contribution, "from" | "wish"> {
+  readonly picture: Blob;
+}
+
 export interface Album {
   open(id: string): Promise<Contribution>;
   /** A small copy, which is kept for as long as the page is. */
   glance(id: string): Promise<Glimpse>;
+  /**
+   * A larger copy, which is the caller’s to keep. Null when it will never be for a big screen: its guest
+   * didn't say so, or took it back, or it can't be read. Anything else is worth asking for again.
+   */
+  poster(id: string): Promise<Poster | null>;
   /**
    * Each of these in order, without any that their guests have just taken back. Whoever asks holds no
    * more of them than they choose to.
@@ -40,6 +53,15 @@ export function createAlbum(
   return {
     open: opened,
     glance: glimpses,
+    async poster(id) {
+      try {
+        const { strip, from, wish, forEveryone } = await opened(id);
+        return forEveryone ? { from, wish, picture: await shrink(strip, POSTER_WIDTH) } : null;
+      } catch (error) {
+        if (error instanceof ApiError && !isGone(error)) throw error;
+        return null;
+      }
+    },
     async *inOrder(ids) {
       for (const [index, id] of ids.entries()) {
         // The next ones are on their way while this one is looked at.

@@ -32,16 +32,17 @@ Use these words in code, tests and copy. If a name here stops fitting, change it
 | Moment               | What a day asks for when it isn’t a pose, such as “Show me your morning”.                                                           |
 | Envelope             | Holds the other half of today until this person chooses to open it.                                                                 |
 | Day                  | A calendar date as each person sees it. Finished once both halves are in.                                                           |
-| Party                | An occasion that collects strips from many phones for one person. Never called an event.                                            |
-| Organiser            | The person a party is for, and the only one who can open what it collects. “Host” on screen, which is what guests call them.        |
+| Party                | An occasion that collects strips from many phones for one person or a couple, weddings included. Never called an event.             |
+| Organiser            | Whoever a party is for, and the only one who can open what it collects. “Host” on screen. At a wedding, the couple.                 |
 | Guest pass           | What a party’s link or code carries. It lets anyone give, and nobody look.                                                          |
 | Contributor          | One phone that has given something to a party. It has no name unless it signs one.                                                  |
 | Contribution         | One finished strip, with an optional name and wish, locked to the organiser.                                                        |
 | Dare                 | Something playful a photo asks for instead of a pose, drawn from face-down cards at a party. Always fine to swap.                   |
 | Company              | Who a dare is for: one person, two, or a crowd.                                                                                     |
+| Big screen           | The organiser’s own page on a television, showing the strips whose guests said everybody may see them.                              |
 | Wish                 | A few words a contributor leaves with a strip.                                                                                      |
 | Letterbox            | The pair of keys behind a party: an address anyone may write to, and a key only the organiser has.                                  |
 | Keyring              | What opens everything in a party, kept sealed with the organiser’s own link.                                                        |
-| Party book           | Every strip and wish of a party as one PDF, made on the organiser’s own device.                                                     |
+| Guest book           | Every strip and wish of a party as one PDF, made on the organiser’s own device.                                                     |
 | Draft                | A print drawn only to choose by. What somebody keeps is never one.                                                                  |
 | Door                 | Whether a party still takes contributions. It closes by itself, or when the organiser says.                                         |

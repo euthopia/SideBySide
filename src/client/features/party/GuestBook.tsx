@@ -7,14 +7,14 @@ import { Button, InlineNotice, MeetingHeart, Screen, useBackButton } from "../..
 import { BookDesk } from "./BookDesk.tsx";
 import { counted } from "./counted.ts";
 
-interface PartyBookProps {
+interface GuestBookProps {
   readonly party: OrganisersParty;
   readonly album: Album;
   readonly onLeave: () => void;
 }
 
 /** Opens every strip, and then there is a book to make of them. */
-export function PartyBook({ party, album, onLeave }: PartyBookProps) {
+export function GuestBook({ party, album, onLeave }: GuestBookProps) {
   useBackButton(true, onLeave);
   // What the party had when the book was opened, so nothing moves while somebody is looking at it.
   const [ids] = useState(() => party.contributions.map(({ id }) => id));

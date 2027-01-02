@@ -39,14 +39,13 @@ export function GuestWelcome({ party, onStart, onDares }: GuestWelcomeProps) {
             Then, if you like, give {organiser} a copy with a few words.
           </p>
           <p className={styles.soft}>
-            Only {organiser} can open what you give. Other guests can’t, and neither can we. We
-            delete our copy on {formatDay(erasedAt)}.
+            Only {organiser} can open what you give. Other guests can’t, unless you say so, and
+            neither can we. We delete our copy on {formatDay(erasedAt)}.
           </p>
         </>
       ) : (
         <p>
-          It’s too late to give {organiser} a strip. You can still take one and keep it for
-          yourself.
+          No more strips for {organiser} just now. You can still take one and keep it for yourself.
         </p>
       )}
       <p>Not sure how to pose? Draw four dares, and the booth asks for those instead.</p>

@@ -109,11 +109,16 @@ describe("a party, from both sides", () => {
       paper: "red-thread",
       isOpen: true,
     });
-    await give(guest, { strip: strip(), from: "Theo", wish: "Happy birthday" });
+    await give(guest, {
+      strip: strip(),
+      from: "Theo",
+      wish: "Happy birthday",
+      forEveryone: true,
+    });
 
     const [id = ""] = server.kept.keys();
     const opened = await openContribution(found, id);
-    expect(opened).toMatchObject({ from: "Theo", wish: "Happy birthday" });
+    expect(opened).toMatchObject({ from: "Theo", wish: "Happy birthday", forEveryone: true });
     expect(new Uint8Array(await opened.strip.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
   });
 
@@ -139,7 +144,7 @@ describe("a party, from both sides", () => {
 
   it("remembers what this phone gave, and only it can take that back", async () => {
     const guest = await asGuestOf(await asOrganiser());
-    await give(guest, { strip: strip(), from: "", wish: "" });
+    await give(guest, { strip: strip(), from: "", wish: "", forEveryone: false });
     const [gift] = givenTo(guest.access.id);
     if (!gift) throw new Error("The gift should be remembered");
     expect(server.kept.get(gift)?.contributor).toMatch(/^[\w-]{43}$/);
@@ -150,7 +155,7 @@ describe("a party, from both sides", () => {
 
   it("is one guest, however many strips it gives at once", async () => {
     const guest = await asGuestOf(await asOrganiser());
-    const gift = { strip: strip(), from: "", wish: "" };
+    const gift = { strip: strip(), from: "", wish: "", forEveryone: false };
     await Promise.all([give(guest, gift), give(guest, gift)]);
     expect(new Set([...server.kept.values()].map(({ contributor }) => contributor)).size).toBe(1);
     expect(givenTo(guest.access.id).toSorted()).toEqual([...server.kept.keys()].toSorted());
@@ -158,7 +163,7 @@ describe("a party, from both sides", () => {
 
   it("doesn’t count a strip that was turned away, and keeps one whose answer was lost", async () => {
     const guest = await asGuestOf(await asOrganiser());
-    const gift = { strip: strip(), from: "", wish: "" };
+    const gift = { strip: strip(), from: "", wish: "", forEveryone: false };
     server.answers.PUT = () => refusal(409);
     await expect(give(guest, gift)).rejects.toThrow();
     expect(givenTo(guest.access.id)).toEqual([]);
@@ -177,7 +182,7 @@ describe("a party, from both sides", () => {
     };
     vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked, clear: () => undefined });
     const guest = await asGuestOf(found);
-    await give(guest, { strip: strip(), from: "", wish: "" });
+    await give(guest, { strip: strip(), from: "", wish: "", forEveryone: false });
     const [gift = ""] = givenTo(guest.access.id);
     await takeBack(guest, gift);
     expect(server.kept.size).toBe(0);
@@ -197,7 +202,7 @@ describe("a party, from both sides", () => {
 
   it("has nothing left to take back once it is over", async () => {
     const guest = await asGuestOf(await asOrganiser());
-    await give(guest, { strip: strip(), from: "", wish: "" });
+    await give(guest, { strip: strip(), from: "", wish: "", forEveryone: false });
     server.party.body = null;
     const [id = ""] = givenTo(PARTY_ID);
     await takeBack(guest, id);

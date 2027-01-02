@@ -1,4 +1,4 @@
-import { BookHeart, Printer, Share } from "lucide-react";
+import { BookHeart, Printer, Share, Tv } from "lucide-react";
 import { useCallback, useState } from "react";
 import { formatDay, formatDeadline } from "../../app/deadline.ts";
 import {
@@ -9,7 +9,8 @@ import {
   organiserLink,
 } from "../../party/index.ts";
 import { Button, CopyButton, Screen } from "../../ui/index.ts";
-import { PartyBook } from "./PartyBook.tsx";
+import { BigScreen } from "./BigScreen.tsx";
+import { GuestBook } from "./GuestBook.tsx";
 import { PartySettings } from "./PartySettings.tsx";
 import { PartySign } from "./PartySign.tsx";
 import { PrintedSign } from "./PrintedSign.tsx";
@@ -32,10 +33,11 @@ export function OrganisersSide({ party, onChanged }: OrganisersSideProps) {
   const { title, organiser, day, isOpen, closesAt, erasedAt, contributions, contributors } = party;
   const sign = { title, organiser, day, link: guestLink(party) };
   const hasStrips = contributions.length > 0;
-  const [inBook, setInBook] = useState(false);
-  const closeBook = useCallback(() => setInBook(false), []);
+  const [open, setOpen] = useState<"book" | "screen" | null>(null);
+  const close = useCallback(() => setOpen(null), []);
 
-  if (inBook) return <PartyBook party={party} album={album} onLeave={closeBook} />;
+  if (open === "book") return <GuestBook party={party} album={album} onLeave={close} />;
+  if (open === "screen") return <BigScreen party={party} album={album} onLeave={close} />;
 
   return (
     <Screen
@@ -70,12 +72,25 @@ export function OrganisersSide({ party, onChanged }: OrganisersSideProps) {
               : "Nobody gave a strip."}
         </p>
         {hasStrips && <StripWall party={party} album={album} onChanged={onChanged} />}
+        <div className={styles.keep}>
+          <Button
+            variant="secondary"
+            icon={<Tv size={20} strokeWidth={1.5} aria-hidden />}
+            onClick={() => setOpen("screen")}
+          >
+            Open the big screen
+          </Button>
+          <p className={styles.soft}>
+            For a television or a projector. It shows the strips whose guests said everybody may see
+            them.
+          </p>
+        </div>
         {hasStrips && (
           <div className={styles.keep}>
             <Button
               variant="secondary"
               icon={<BookHeart size={20} strokeWidth={1.5} aria-hidden />}
-              onClick={() => setInBook(true)}
+              onClick={() => setOpen("book")}
             >
               Make a guest book
             </Button>

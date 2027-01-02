@@ -2,6 +2,18 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.38.0 (2027-01-03)
+
+### Added
+
+- A big screen for the hall. The host opens it on a television or a projector, and strips drop in as guests give them, with their words and the code to join.
+- A guest is asked whether everybody may see their strip, for each one, and the answer is no until they say yes.
+- The host can take a strip down with one press, and it stays down on that screen.
+
+### Changed
+
+- The first page is lighter for somebody who has never been here.
+
 ## 0.37.0 (2027-01-03)
 
 ### Added

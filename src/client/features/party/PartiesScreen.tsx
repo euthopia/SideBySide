@@ -7,13 +7,13 @@ import { RestingScreen, useIsOn } from "../../switches/index.ts";
 import { Button, Screen } from "../../ui/index.ts";
 import { PlanParty } from "./PlanParty.tsx";
 import styles from "./party.module.css";
-import { PLAN_ANOTHER } from "./words.ts";
+import { PLAN_ANOTHER, WEDDING } from "./words.ts";
 
 /** Every party organised from this device, or how to plan one. */
 export default function PartiesScreen() {
   const [parties] = useState(() => organisedParties.current());
   const [planning, setPlanning] = useState(
-    parties.length === 0 || window.location.search === PLAN_ANOTHER,
+    parties.length === 0 || [PLAN_ANOTHER, WEDDING].includes(window.location.search),
   );
   const canPlan = useIsOn("parties");
   const [only] = parties;

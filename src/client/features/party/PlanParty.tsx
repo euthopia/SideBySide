@@ -118,7 +118,8 @@ export function PlanParty({ today }: { readonly today: Day }) {
           value={kind}
           onChange={(next) => {
             setKind(next);
-            setPaper(WORDS[next].paper);
+            // One they picked themselves stays.
+            if (paper === words.paper) setPaper(WORDS[next].paper);
           }}
         />
         <TextField

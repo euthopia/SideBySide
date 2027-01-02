@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api/index.ts";
 import { type Album, createAlbum } from "./album.ts";
 
-const contribution = (from: string) => ({ strip: new Blob([from]), from, wish: "" });
+const contribution = (from: string) => ({
+  strip: new Blob([from]),
+  from,
+  wish: "",
+  forEveryone: false,
+});
 
 describe("an album", () => {
   it("fetches each strip once, however often it is looked at", async () => {
@@ -26,6 +31,36 @@ describe("an album", () => {
     const opened = await Promise.all(ids.map(album.open));
     expect(opened.map(({ from }) => from)).toEqual(ids);
     expect(most).toBe(3);
+  });
+
+  it("gives a big screen a larger copy, with what its guest wrote", async () => {
+    const shrink = vi.fn(async () => new Blob(["large"]));
+    const album = createAlbum(async (id) => ({ ...contribution(id), forEveryone: true }), shrink);
+    expect(await album.poster("a")).toMatchObject({ from: "a" });
+    expect(shrink).toHaveBeenCalledWith(expect.any(Blob), 720);
+  });
+
+  it("gives a big screen nothing that its guest kept for the host, took back, or that can't be read", async () => {
+    const shrink = vi.fn(async () => new Blob(["large"]));
+    const failures = new Map([
+      ["gone", new ApiError(404, "unavailable")],
+      ["damaged", new Error("It does not open")],
+    ]);
+    const album = createAlbum(async (id) => {
+      const failure = failures.get(id);
+      if (failure) throw failure;
+      return { ...contribution(id), forEveryone: false };
+    }, shrink);
+    for (const id of ["private", "gone", "damaged"]) expect(await album.poster(id)).toBeNull();
+    expect(shrink).not.toHaveBeenCalled();
+  });
+
+  it("lets a big screen ask again after the connection drops", async () => {
+    const fetchOne = vi.fn(async (id: string) => ({ ...contribution(id), forEveryone: true }));
+    fetchOne.mockRejectedValueOnce(new ApiError(0, "network"));
+    const album = createAlbum(fetchOne, async (strip) => strip);
+    await expect(album.poster("a")).rejects.toThrow();
+    await expect(album.poster("a")).resolves.toMatchObject({ from: "a" });
   });
 
   it("tries again for one that failed", async () => {

@@ -68,7 +68,8 @@ export default function PrivacyScreen() {
         <p>
           Your strip stays on your phone unless you choose to give the host a copy. Anything you
           give, with your name and your words, is locked on your phone first, and only the host’s
-          own link can open it. Other guests can’t, and neither can we. We know how many strips and
+          own link can open it. Other guests see it only if you say yes to the big screen, which
+          runs on the host’s own device. We can’t open it either way. We know how many strips and
           phones there are, and nothing else about them. You can take yours back from the same
           phone. We delete everything 30 days after the party, or as soon as the host ends it.
         </p>

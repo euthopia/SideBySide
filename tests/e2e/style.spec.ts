@@ -23,7 +23,8 @@ test("a shared style opens that look, and the next booth starts with it", async 
   await host.page.getByRole("tab", { name: "Film" }).click();
   await host.page.getByRole("radio", { name: "Tokyo 2004" }).click({ force: true });
   await expect(guest.page.getByText(/On Tokyo 2004 film/)).toBeVisible();
-  await host.page.getByRole("radio", { name: "A little" }).click({ force: true });
+  // Not forced: while photos are still travelling, the bar at the bottom can stand over this.
+  await host.page.getByRole("radio", { name: "A little" }).click();
   await expect(guest.page.getByText(/On Tokyo 2004 film, just a little/)).toBeVisible();
   await expect(guest.page.getByRole("heading", { name: "Cherry Crush" })).toBeVisible();
 

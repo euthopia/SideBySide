@@ -38,8 +38,14 @@ import {
   visitedParties,
 } from "./saved-parties.ts";
 
-export { type Album, createAlbum, type Glimpse } from "./album.ts";
-export { type OrganisedParty, organisedParties } from "./saved-parties.ts";
+export { type Album, createAlbum, type Glimpse, type Poster } from "./album.ts";
+export { nextToOpen, type Showing, turnOver } from "./big-screen.ts";
+export {
+  hiddenFromScreen,
+  hideFromScreen,
+  type OrganisedParty,
+  organisedParties,
+} from "./saved-parties.ts";
 
 /** Parties, for the screens. Everything is locked on the way out and opened on the way in. */
 
@@ -74,6 +80,8 @@ export interface Contribution {
   /** Empty when it wasn't signed. */
   readonly from: string;
   readonly wish: string;
+  /** Whether its guest said everybody at the party may see it. */
+  readonly forEveryone: boolean;
 }
 
 export interface PartyPlan {
@@ -101,7 +109,12 @@ const keyringSchema = v.object({
   letterboxKey: v.string(),
 });
 type Keyring = v.InferOutput<typeof keyringSchema>;
-const wordsSchema = v.object({ from: v.string(), wish: v.string() });
+const wordsSchema = v.object({
+  from: v.string(),
+  wish: v.string(),
+  /** Nobody was asked before there was a big screen, and nobody said yes. */
+  forEveryone: v.optional(v.boolean(), false),
+});
 
 /** What is left for the strip itself once there are words and a seal around it. */
 const MAX_STRIP_BYTES = MAX_SEALED_CONTRIBUTION_BYTES - 4_000;
@@ -185,7 +198,7 @@ export const organiserLink = ({ access }: OrganisersParty): string => linkTo("pa
 
 export async function give(
   party: GuestParty,
-  { strip, from, wish }: Contribution,
+  { strip, ...words }: Contribution,
   /** The same one when trying again, so a lost answer never gives a strip twice. */
   id = newId(),
 ): Promise<void> {
@@ -199,7 +212,7 @@ export async function give(
         method: "PUT",
         headers: { ...asHolder(access), [CONTRIBUTOR_HEADER]: contributorKey },
         body: await sealLetter(
-          await pack({ from, wish }, [await jpegWithin(strip, MAX_STRIP_BYTES)]),
+          await pack(words, [await jpegWithin(strip, MAX_STRIP_BYTES)]),
           address,
         ),
       },
