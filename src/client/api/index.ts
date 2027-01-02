@@ -3,7 +3,6 @@ export { ApiError } from "./http.ts";
 export {
   createRoom,
   fileReport,
-  type KnockRequest,
   knock,
   lookupInvite,
   type Report,

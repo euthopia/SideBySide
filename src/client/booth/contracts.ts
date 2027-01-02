@@ -153,8 +153,6 @@ export interface MonthContent {
   readonly rows: readonly StripRow[];
 }
 
-export type StripLayout = "single" | "double";
-
 export interface StripRenderer {
   /** 1080 x 3240 JPEG. */
   strip(content: StripContent): Promise<Blob>;

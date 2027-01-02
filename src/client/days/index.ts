@@ -17,7 +17,7 @@ import { rememberDuo, type SavedDuo, savedDuos } from "./saved-duos.ts";
 
 export { type Month, monthBefore, monthOf, weeksOf } from "./month.ts";
 export { dailyReminder } from "./reminder.ts";
-export { rememberDuo, type SavedDuo, savedDuos } from "./saved-duos.ts";
+export { rememberDuo, savedDuos } from "./saved-duos.ts";
 export { DAYS_PER_STRIP, type StripProgress, stripProgress } from "./strips.ts";
 
 /** Day by Day, for the screens. Names and photos are sealed on the way out and opened on the way in. */

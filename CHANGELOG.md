@@ -2,6 +2,13 @@
 
 Every version, newest first. One that reached production also has a Git tag.
 
+## 0.16.0 (2027-01-02)
+
+### Removed
+
+- “Two files”, which saved the same strip twice. “Two on a sheet” is still there for cutting in half.
+- “Print it again”, which only played the printer once more.
+
 ## 0.15.0 (2027-01-02)
 
 ### Added

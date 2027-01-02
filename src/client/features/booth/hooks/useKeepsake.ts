@@ -3,8 +3,8 @@ import { type SaveAttempt, saveFiles } from "../deliver-files.ts";
 import type { Rendered } from "./useRendered.ts";
 import type { StripPrints } from "./useStripPrints.ts";
 
-/** How someone takes the strip home. Two files are two copies of the single strip. */
-export type PrintFormat = "strip" | "sheet" | "two-files";
+/** How someone takes the strip home. */
+export type PrintFormat = "strip" | "sheet";
 
 export interface Keepsake {
   readonly format: PrintFormat;
@@ -49,8 +49,6 @@ function printFiles(format: PrintFormat, blob: Blob | null): File[] {
       return [named("side-by-side")];
     case "sheet":
       return [named("side-by-side-two-copies")];
-    case "two-files":
-      return [named("side-by-side-1"), named("side-by-side-2")];
   }
 }
 

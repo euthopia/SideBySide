@@ -118,9 +118,6 @@ export function LiveKeep({
             sharing={(files) => sharing("gif", files)}
           />
           <div className={styles.afterwards}>
-            <Button variant="quiet" onClick={reveal.replay}>
-              Print it again
-            </Button>
             {!ending && (
               <EditAgain
                 partnerName={name}

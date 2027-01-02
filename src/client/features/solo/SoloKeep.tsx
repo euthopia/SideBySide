@@ -36,7 +36,6 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
     setSaved(true);
     track({ name: "saved", mode: "solo" });
   });
-  const [, secondCopy] = keepsake.files;
 
   return (
     <KeepStage
@@ -56,11 +55,7 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
         <>
           <ScreenTitle title="Your strip is ready" className={styles.title} />
           <SaveChoices keepsake={keepsake} />
-          <ShareAfterAsking
-            label={secondCopy ? "Send second copy" : "Share"}
-            group={group}
-            files={secondCopy ? [secondCopy] : keepsake.files}
-          />
+          <ShareAfterAsking label="Share" group={group} files={keepsake.files} />
           {saved && <FarAwayOffer />}
           {keepsake.attempt && <AnalyticsConsent />}
           <GifKeepsake
@@ -69,9 +64,6 @@ export function SoloKeep({ snapshot, session, prints, booth, onLeave }: SoloKeep
             sharing={(files) => <ShareAfterAsking label="Share GIF" group={group} files={files} />}
           />
           <div className={styles.afterwards}>
-            <Button variant="quiet" onClick={reveal.replay}>
-              Print it again
-            </Button>
             <Button variant="quiet" onClick={session.editAgain}>
               Edit again
             </Button>

@@ -8,13 +8,11 @@ import styles from "./SaveChoices.module.css";
 const FORMATS: readonly { readonly value: PrintFormat; readonly label: string }[] = [
   { value: "strip", label: "One strip" },
   { value: "sheet", label: "Two on a sheet" },
-  { value: "two-files", label: "Two files" },
 ];
 
 const SAVE_LABELS: Readonly<Record<PrintFormat, string>> = {
   strip: "Save strip",
   sheet: "Save sheet",
-  "two-files": "Save both",
 };
 
 /** Saving is always private and never waits for anyone. */
